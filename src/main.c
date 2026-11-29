@@ -62,7 +62,7 @@ static void update_juice(void) {
                      SPR1_SPARKLE, 7 | S_BANK1);
         }
     }
-    coin_glint(state == ST_WALK && (anim_frame & 63) < 10);   /* a coin on the ground glints now and then */
+    if (!(anim_frame & 3)) coin_glint(state == ST_WALK && (anim_frame & 63) < 10);   /* a coin glints now and then */
     if (shake) {
         shake--;
         SCX_REG = (shake & 2) ? 2 : 0;
@@ -482,7 +482,8 @@ static void open_dialogue(uint8_t d) {
     } else if (d == NO_DIALOGUE) {
         state = ST_WALK;
         save_write();
-        if (new_quest) {         /* the big moment: a quest is done */
+        if (poem_note()) state = ST_NOTEBOOK;   /* the poem just written: read it */
+        else if (new_quest) {  /* the big moment: a quest is done */
             uint8_t q = new_quest - 1;
             new_quest = 0;
             new_clue = 0;
@@ -519,18 +520,10 @@ static void open_dialogue(uint8_t d) {
             fanfare = 16;
             sparkle = SPARKLE_FRAMES;
         } else if (new_extra | new_secret) {   /* a side goal done, or a secret */
-            uint8_t sec = new_secret;
-            new_extra = new_secret = 0;
-            box_open(4);
-            box_print(1, 1, sec ? txt_secret_done : txt_extra_done);
-            box_tile(15, 1, txt_digits[sec ? secret_total() : extra_total()]);
-            box_print(16, 1, sec ? txt_secret_of : txt_extra_of);
-            if (sec) phrase_print(sec - 1);   /* its phrase for the poem */
-            else box_print(1, 2, txt_extra_more);
+            if (extra_note()) fanfare = 16;    /* a secret: a little two-note "ding" */
+            else sound_confirm();
             caption_timer = 240;
             caption_note = 1;
-            if (sec) fanfare = 16;         /* a little two-note "ding" */
-            else sound_confirm();
             sparkle = SPARKLE_FRAMES;
         }
         else if (frag_note()) {  /* a word for the poem */
@@ -733,7 +726,7 @@ void main(void) {
                 caption_timer = 240;
                 caption_note = 0;   /* a reminder: a call may replace it */
             }
-            update_barks();
+            if (!(anim_frame & 1)) update_barks();
             update_cat();
             update_ambience();
             music_play(room_song[cur_room]);   /* no-op while it already plays */
@@ -822,7 +815,7 @@ void main(void) {
             fanfare--;
             if ((fanfare & 7) == 7) sound_note(fanfare_x[fanfare >> 3], fanfare >= 8 ? 0x62 : 0x65);
         }
-        update_markers();
+        if (anim_frame & 1) update_markers();   /* every other frame: keeps walking at full speed */
         update_juice();
         hud_update(state == ST_WALK || state == ST_DIALOGUE);   /* carried items, top-left */
         rat_update(state == ST_WALK);

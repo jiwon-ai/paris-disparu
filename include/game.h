@@ -95,6 +95,7 @@ extern uint8_t clue_flags;
 #define X_MET_SINGER 0x10  /* (not a goal) heard the singer's first lines */
 #define X_MET_MEAT  0x40   /* (not a goal) the meat porter spoke once */
 #define X_STAYED    0x20   /* (not a goal) Fernand stays: the poem ends with it */
+#define X_POEM      0x80   /* (not a goal) the poem is written (a bench, a café table) */
 #define X_COUNT     3
 #define X_ALL       (X_TICKETS | X_BUTCHER | X_PAINTER)
 extern uint8_t extra_flags;

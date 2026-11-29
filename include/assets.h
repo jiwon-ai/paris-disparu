@@ -374,6 +374,9 @@ enum {
     DLG_WALKER,
     DLG_POODLE,
     DLG_FERNAND_WAIT,
+    DLG_SIT_WRITE,
+    DLG_SIT_DONE,
+    DLG_WORKER_GIVE,
     DLG_COUNT
 };
 
@@ -756,6 +759,13 @@ extern const uint8_t ui_text[];
 #define txt_tk_none (ui_text + 4750)
 #define txt_tk_0 (ui_text + 4764)
 #define txt_tk_1 (ui_text + 4782)
+#define txt_goal_11a (ui_text + 4801)
+#define txt_goal_11b (ui_text + 4820)
+#define txt_fw_sit (ui_text + 4838)
+#define txt_fw_done (ui_text + 4856)
+#define txt_poem_mine (ui_text + 4870)
+#define txt_poem_wait_a (ui_text + 4878)
+#define txt_poem_wait_b (ui_text + 4894)
 /* French (src/fr_data.c, bank FR_BANK; pages in FR_PAGE_BANK..) */
 #define FR_BANK 11
 #define FR_PAGE_BANK 12

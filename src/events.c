@@ -180,6 +180,8 @@ static uint8_t secret(uint8_t n, uint8_t dlg) {
 /* The ending needs the night looked at, not only the case solved (Jiwon
    2026-11-26: "it's odd that the game ends without digging up the secrets"):
    Fernand hears the poet's poem before he decides. */
+uint8_t poem_pending;
+
 uint8_t poem_ready(void) BANKED {
     return frag_total() >= POEM_WORDS && secret_total() >= POEM_SECRETS;
 }
@@ -343,7 +345,12 @@ uint8_t event_talk(uint8_t npc) BANKED {
         return CLUE(CLUE_BLEU) ? DLG_CAFE_BLEU_AGAIN : DLG_CAFE_AGAIN;
 
     case NPC_WORKER:
-        if (HAS(FLAG_SAW_PHONE) && !HAS(FLAG_HAS_JETON)) return DLG_WORKER_CUPS;
+        if (HAS(FLAG_SAW_PHONE) && !HAS(FLAG_HAS_JETON)) {
+            if (!HAS(FLAG_PHONE_DONE)) return DLG_WORKER_CUPS;
+            SET(FLAG_HAS_JETON);           /* won once: no cup game for every call */
+            new_item = ITEM_JETON;
+            return DLG_WORKER_GIVE;
+        }
         if (!HAS(FLAG_MET_WORKER)) { SET(FLAG_MET_WORKER); return DLG_WORKER_HELLO; }
         if (HAS(FLAG_PHONE_DONE)) return DLG_WORKER_PHONE;
         return DLG_WORKER_FERNAND;
@@ -416,7 +423,7 @@ uint8_t event_talk(uint8_t npc) BANKED {
 
     case NPC_FERNAND:   /* he only opens up to someone who understands */
         if ((clue_flags & CLUE_READY) == CLUE_READY)   /* the poem first (Jiwon 11-26) */
-            return poem_ready() ? DLG_FERNAND_TALK : DLG_FERNAND_WAIT;
+            return (extra_flags & X_POEM) ? DLG_FERNAND_TALK : DLG_FERNAND_WAIT;
         if (!CLUE(CLUE_COLTIN)) return DLG_FERNAND_HELLO;      /* says what is missing */
         return CLUE(CLUE_BLEU) ? DLG_FERNAND_PLATE : DLG_FERNAND_WHY;
     }
@@ -509,7 +516,14 @@ uint8_t event_examine(uint8_t id) BANKED {
         return DLG_HOTEL_SWITCH;
     }
     if (id & 0x80) return event_talk(id & 0x7F);
-    return curio_find(id);
+    {   /* a bench, a café table: with half the words, sit and write the poem
+           (Jiwon 2026-11-29) */
+        uint8_t d = curio_find(id);
+        if (d == id && (id == DLG_BENCH || id == DLG_CHAIRS || id == DLG_BRA_TABLE) &&
+            !(extra_flags & X_POEM) && poem_ready())
+            return DLG_SIT_WRITE;
+        return d;
+    }
 }
 
 uint8_t event_after(uint8_t dlg, uint8_t choice) BANKED {
@@ -532,6 +546,11 @@ uint8_t event_after(uint8_t dlg, uint8_t choice) BANKED {
         return EV_END;
     case DLG_END_BONUS:
         return EV_END;
+    case DLG_SIT_WRITE:            /* "Write the poem here?" */
+        if (choice != 0) break;
+        extra_flags |= X_POEM;
+        poem_pending = 1;
+        return DLG_SIT_DONE;
     case DLG_PHONE_USE:
     case DLG_HOTEL_SWITCH_USE:
         if (choice == 0) return EV_DIAL;

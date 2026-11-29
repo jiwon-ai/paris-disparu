@@ -24,12 +24,12 @@ static uint8_t quests_total(void) {
     for (i = 0; i < QUEST_COUNT; i++) n += quest_done(i);
     return n;
 }
-static const uint8_t * const goal_txt[22] = {
+static const uint8_t * const goal_txt[24] = {
     txt_goal_0a, txt_goal_0b, txt_goal_1a, txt_goal_1b,
     txt_goal_2a, txt_goal_2b, txt_goal_3a, txt_goal_3b,
     txt_goal_4a, txt_goal_4b, txt_goal_5a, txt_goal_5b,
     txt_goal_6a, txt_goal_6b, txt_goal_7a, txt_goal_7b,
-    txt_goal_8a, txt_goal_8b, txt_goal_9a, txt_goal_9b, txt_goal_10a, txt_goal_10b
+    txt_goal_8a, txt_goal_8b, txt_goal_9a, txt_goal_9b, txt_goal_10a, txt_goal_10b, txt_goal_11a, txt_goal_11b
 };
 static const uint8_t * const num_txt[4] = { txt_num_0, txt_num_1, txt_num_2, txt_num_3 };
 static const uint16_t num_flag[4] = {
@@ -38,7 +38,8 @@ static const uint16_t num_flag[4] = {
 
 /* What to do next, from the furthest step reached. */
 static uint8_t goal(void) {
-    if ((clue_flags & CLUE_READY) == CLUE_READY) return poem_ready() ? 3 : 10;
+    if ((clue_flags & CLUE_READY) == CLUE_READY)
+        return (extra_flags & X_POEM) ? 3 : poem_ready() ? 11 : 10;
     if (clue_flags & CLUE_COLTIN) {    /* the first missing clue */
         if (!(clue_flags & CLUE_BLEU)) {
             if (clue_flags & CLUE_COURIER) return 4;
@@ -53,9 +54,9 @@ static uint8_t goal(void) {
 }
 
 /* Who to talk to for each goal (a "!" is drawn over them). */
-static const uint8_t goal_who[11] = {
+static const uint8_t goal_who[12] = {
     NPC_STRANGER, NPC_CAFE, 0xFF, NPC_FERNAND, NPC_CAFE,
-    NPC_ROUX, NPC_CAFE, NPC_CAFE, NPC_ROUX, NPC_WORKER, 0xFF
+    NPC_ROUX, NPC_CAFE, NPC_CAFE, NPC_ROUX, NPC_WORKER, 0xFF, 0xFF
 };
 
 uint8_t goal_npc(void) BANKED {
@@ -196,8 +197,16 @@ static const uint8_t * const phrase_txt[9] = {
     txt_ph_0, txt_ph_1, txt_ph_2, txt_ph_3, txt_ph_4, txt_ph_5, txt_ph_6, txt_ph_7, txt_ph_8
 };
 
-void phrase_print(uint8_t n) BANKED {
-    box_print(1, 2, phrase_txt[n]);
+/* The note for a side goal done or a secret found (its phrase); 1 = a secret. */
+uint8_t extra_note(void) BANKED {
+    uint8_t sec = new_secret;
+    new_extra = new_secret = 0;
+    box_open(4);
+    box_print(1, 1, sec ? txt_secret_done : txt_extra_done);
+    box_tile(15, 1, digit_glyph(sec ? secret_total() : extra_total()));
+    box_print(16, 1, sec ? txt_secret_of : txt_extra_of);
+    box_print(1, 2, sec ? phrase_txt[sec - 1] : txt_extra_more);
+    return sec;
 }
 
 /* For each stanza the first word found; after stanzas 2, 5 and 7 the next
@@ -225,7 +234,7 @@ static void poem_show(void) {
     box_print(1, 15, txt_secrets);     /* each secret: a phrase */
     box_tile(15, 15, digit_glyph(secret_total()));
     box_print(16, 15, txt_secret_of);
-    box_print(1, 16, txt_fw_hint);
+    box_print(1, 16, (extra_flags & X_POEM) ? txt_fw_done : poem_ready() ? txt_fw_sit : txt_fw_hint);
     box_print(1, 17, txt_nb_extras);
     box_print(14, 17, txt_nb_close);
     box_flush();
@@ -254,6 +263,23 @@ static void poem_final(void) {
     box_print(1, y + 1, (extra_flags & X_STAYED) ? txt_pc_sb : txt_pc_gb);
     box_print(1, 17, txt_poem_end);
     box_flush();
+}
+
+/* Written at a bench or a café table: the poem, one verse left for Fernand.
+   Opened after the "write it" talk (events.c poem_pending); START closes. */
+uint8_t poem_note(void) BANKED {
+    uint8_t y;
+    if (!poem_pending) return 0;
+    poem_pending = 0;
+    box_open(SCREEN_H / 8);
+    box_print(1, 1, txt_poem_mine);
+    y = poem_print(3) + 1;
+    box_print(1, y, txt_poem_wait_a);
+    box_print(1, y + 1, txt_poem_wait_b);
+    box_print(14, 17, txt_nb_close);
+    box_flush();
+    sound_confirm();
+    return 1;
 }
 
 static uint8_t nb_page;

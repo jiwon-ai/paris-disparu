@@ -181,7 +181,7 @@ def dialogue(choice=None, max_pages=24):
             continue
         if not window_on() or window_row(1).startswith(("Up/Down", "Lift!", "Punch!", "New clue", "Extra done", "Secret found", "QUEST COMPLETE",
                                                         "Pour coffee", "Watch the", "Which cup", "Got ", "Catch him",
-                                                        "Curiosity", "Mystery solved", "You got")) \
+                                                        "Curiosity", "Mystery solved", "You got", "MY POEM")) \
                 or window_row(2) == "THE END":
             break
         if "▶" in window_row(2):
@@ -410,10 +410,14 @@ def get_jeton():
     push("up")
     tap("a", 0)
     lines = dialogue(choice=0)
-    check(any("cups" in l for l in lines), "the porter offers his cup game: %s" % lines[:1])
-    play_cups()
-    lines = dialogue()
-    check(any("jeton" in l for l in lines) and flags() & 0x0100, "won a jeton at the cups: %s" % lines[:1])
+    if flags() & 0x0200:                       # a call already made: he just gives one
+        check(any("You again" in l for l in lines) and flags() & 0x0100,
+              "the porter hands over a jeton, no game: %s" % lines[:1])
+    else:
+        check(any("cups" in l for l in lines), "the porter offers his cup game: %s" % lines[:1])
+        play_cups()
+        lines = dialogue()
+        check(any("jeton" in l for l in lines) and flags() & 0x0100, "won a jeton at the cups: %s" % lines[:1])
     got_note("jeton", "ITEM_JETON")
 
 
@@ -1040,6 +1044,46 @@ check(any("MED 7302" in window_row(r) for r in range(3, 7)), "Mme Roux's number 
 shot("04_notebook")
 tap("start", 10)
 cafe_to_street()
+# The 12th word, then sit at a café table and write the poem (Jiwon 11-29).
+goto(28, 80, "xy")
+goto(2, 80, "xy")
+push("up")
+tap("a", 0)
+lines = dialogue()
+check(any("Steamed-up" in l for l in lines), "the café window: %s" % lines[:1])
+if window_on() and window_row(1).startswith("A new word"):
+    tap("b", 4)
+for x, y, d, says in ((104, 80, "up", "Eustache"), (144, 90, "up", "PIPE")):   # two more words
+    goto(x, y, "yx")
+    push(d)
+    tap("a", 0)
+    lines = dialogue()
+    check(any(says.lower() in l.lower() for l in lines), "rue Rambuteau: %s" % lines[:1])
+    if window_on() and window_row(1).startswith("A new word"):
+        tap("b", 4)
+print("    words now %d" % sum(bin(mem[sym["_frag_flags"] + i]).count("1") for i in range(3)))
+goto(28, 80, "xy")
+street_to_cafe()
+goto(72, 104, "xy")
+goto(140, 104, "yx")
+push("down")
+tap("a", 0)
+lines = dialogue(choice=0)
+if window_on() and "Curiosity" in window_row(1):   # the chairs' curiosity first
+    tap("b", 4)
+    tap("a", 0)
+    lines = dialogue(choice=0)
+check(any("good spot" in l for l in lines) and any("fingers" in l for l in lines),
+      "at a café table: write the poem: %s" % lines[:3])
+poem_page = [window_row(r) for r in range(18)]
+check("MY POEM" in poem_page[1] and any("One verse left" in r for r in poem_page)
+      and any("coffee at the bar," in r for r in poem_page),
+      "the written poem: %r" % poem_page[1:17])
+shot("49_poem_written")
+check(mem[sym["_extra_flags"]] & 0x80, "the poem is written (X_POEM)")
+tap("start", 10)
+check(not window_on(), "START closes the poem page")
+cafe_to_street()
 street_to_quai()
 goto(40, 64, "yx")
 push("up")
@@ -1059,6 +1103,10 @@ check(room() == ROOM_PONT, "onto the bridge (room %d)" % room())
 push("down")
 tap("a", 0)
 lines = dialogue()
+if any("Tutankhamun" in l for l in lines):   # the stub from the café chair: his answer first
+    tap("b", 4)
+    tap("a", 0)
+    lines = dialogue()
 check(any("soup" in l for l in lines), "the painter gets his wife's message: %s" % lines[:1])
 check(window_on() and "3/3" in window_row(1), "all three extras done: %r" % window_row(1))
 tap("b", 4)
@@ -1095,6 +1143,8 @@ words = [mem[sym["_frag_flags"] + i] for i in range(3)]
 secrets = mem[sym["_secret_flags"]] | (mem[sym["_secret_flags"] + 1] << 8)
 nwords = sum(bin(b).count("1") for b in words)
 print("    words %d, secrets 0x%03x" % (nwords, secrets))
+xf = mem[sym["_extra_flags"]]
+mem[sym["_extra_flags"]] = xf & 0x7F  # as if not written yet
 for i in range(3):
     mem[sym["_frag_flags"] + i] = 0
 mem[sym["_frag_flags"]] = 0x0F        # 4 words
@@ -1107,6 +1157,10 @@ check("Finish your poem" in window_row(2) and "12 words" in window_row(3),
 tap("start", 10)
 for i in range(3):
     mem[sym["_frag_flags"] + i] = words[i]
+tap("start", 10)
+check("Write your poem on" in window_row(2), "enough words: go and write: %r %r" % (window_row(2), window_row(3)))
+tap("start", 10)
+mem[sym["_extra_flags"]] = xf
 check(nwords >= 12, "the walkthrough found 12+ words: %d" % nwords)
 tap("a", 70)
 shot("15_fernand")

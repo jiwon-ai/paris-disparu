@@ -76,7 +76,7 @@ closed in 1984. B before the question cancels the scene.
   Optional. Sources and status in HISTORICAL_RESEARCH, "Vanished Paris".
 
 - **A — Fernand's crates.** Accept with Oui/Non. Take crates one by one from
-  his cart (cabbages, apples, carrots), carry them inside at half speed, and
+  his cart (cabbages, apples, carrots), carry them inside, and
   put each on the stall whose sign matches. Wrong stall: a reaction, no penalty.
   When all three are delivered Fernand sends the player to the café.
 - **B — Café.** Workers who eat while the city sleeps; a coffee choice; the

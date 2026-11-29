@@ -797,4 +797,16 @@ Freshly clipped, a pompom on its tail. It looks at you as if you were the one on
 [fernand_wait]
 FERNAND: A poet, eh? Then read me your poem first.
 
-Not finished? The night hides more than words. Look closer.
+Not written yet? Sit on a bench, at a table. Write. Then come back.
+
+[sit_write]
+A good spot. You sit down. The night is all over your notebook.
+? Write | Later
+
+[sit_done]
+You write until your fingers are cold.
+
+It's a poem. Almost. One verse is missing, and it isn't yours.
+
+[worker_give]
+A PORTER: You again? Here, take one. You won it fair the first time.

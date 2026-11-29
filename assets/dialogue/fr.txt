@@ -784,4 +784,16 @@ Des paquets de cigarettes alignés comme des petites briques.
 [fernand_wait]
 FERNAND : Un poète ? Alors lis-moi ton poème d'abord.
 
-Pas fini ? La nuit cache plus que des mots. Regarde mieux.
+Pas encore écrit ? Assieds-toi sur un banc, à une table. Écris. Puis reviens.
+
+[sit_write]
+Bonne place. Tu t'assieds. La nuit remplit ton carnet.
+? Écrire | Après
+
+[sit_done]
+Tu écris jusqu'à en avoir les doigts gelés.
+
+C'est un poème. Presque. Il manque un vers, et ce n'est pas le tien.
+
+[worker_give]
+UN FORT : Encore toi ? Tiens, prends-en un. Tu l'as gagné la première fois.

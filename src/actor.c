@@ -24,7 +24,6 @@ player_t player;
 static uint8_t npc_count;
 uint8_t crowd_open;          /* the chase: everyone slips through the crowd */
 static uint8_t frame_count;
-static uint8_t slow_step;
 
 /* Walk cycle: stand, step, stand, other step. */
 static const uint8_t walk_cycle[4] = { 0, 1, 0, 2 };
@@ -101,9 +100,8 @@ uint8_t player_update(void) {
     }
     player.anim++;
 
-    /* Carrying a crate: half speed (parity kept across taps of the D-pad). */
-    slow_step ^= 1;
-    if (carrying != NO_CRATE && slow_step) return 0xFF;
+    /* Same speed everywhere, crate or not (Jiwon 2026-11-29: "too
+       frustrating"; it used to be half speed with a crate). */
 
     /* Walking into a door. */
     {

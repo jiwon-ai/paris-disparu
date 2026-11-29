@@ -274,7 +274,7 @@ uint8_t catch_update(void) BANKED {
 #define CHASE_OAM 16
 #define CHASE_SECONDS 30
 #define CH_RUN 150     /* frames of running ... */
-#define CH_REST 16     /* ... then out of breath */
+#define CH_REST 24     /* ... then out of breath */
 #define CH_DASH 24     /* frames of a dash past you */
 #define CH_SLIP 40     /* ... and after he wriggles free */
 #define CH_GRABS 3     /* grab him this many times */
