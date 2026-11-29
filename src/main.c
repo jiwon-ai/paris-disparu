@@ -510,10 +510,7 @@ static void open_dialogue(uint8_t d) {
             new_curio = 0;
             box_open(4);
             box_print(1, 1, solved ? txt_cu_solved : txt_cu_found);
-            if (solved) {
-                box_tile(16, 1, txt_digits[curio_total()]);
-                box_print(17, 1, txt_cu_of);
-            }
+            if (solved) secret_count(1);   /* curiosities count as secrets */
             box_print(1, 2, solved ? txt_cu_solved2 : txt_cu_found2);
             caption_timer = 240;
             caption_note = 1;

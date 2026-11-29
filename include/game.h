@@ -111,7 +111,7 @@ uint8_t extra_total(void) BANKED;
 #define SECRET_MOTH  8
 extern uint16_t secret_flags;
 extern uint8_t new_secret;     /* a secret was just found: show a note */
-uint8_t secret_total(void) BANKED;
+uint8_t secret_total(void) BANKED;   /* all 15: spots + curiosities explained + side goals */
 /* Curiosities: vanished objects found as "???", then shown to someone who
    knows what they are. Bit i = found, bit 4+i = identified. */
 #define CURIO_COUNT 3

@@ -109,7 +109,7 @@ static const uint8_t * const clock_txt[5] = {
     txt_clock_0, txt_clock_1, txt_clock_2, txt_clock_3, txt_clock_4
 };
 
-static void count_print(uint8_t x, uint8_t y, uint8_t n);
+static void count_print(uint8_t x, uint8_t y, uint8_t n, const uint8_t *of);
 
 void notebook_show(void) BANKED {
     uint8_t i, g = goal() * 2;
@@ -122,10 +122,9 @@ void notebook_show(void) BANKED {
     /* Words and secrets right under the goal, so they show on the first
        screen in Korean too (Jiwon 2026-11-29: "I can't see how many words"). */
     box_print(1, 5, txt_fw_title);     /* the poem so far: what the ending needs */
-    count_print(14, 5, frag_total());
+    count_print(14, 5, frag_total(), txt_fw_of);
     box_print(1, 6, txt_secrets);
-    box_tile(15, 6, digit_glyph(secret_total()));
-    box_print(16, 6, txt_secret_of);
+    count_print(14, 6, secret_total(), txt_secret_of);
     box_print(1, 7, (extra_flags & X_POEM) ? txt_fw_done : poem_ready() ? txt_fw_sit : txt_fw_hint);
     box_print(1, 8, txt_nb_quests);
     box_print(14, 8, clock_txt[dawn_stage]);   /* the hour: dawn comes with each quest */
@@ -187,10 +186,15 @@ static const uint8_t * const frag_line[FRAG_COUNT] = {
     txt_fl_16, txt_fl_17, txt_fl_18, txt_fl_19, txt_fl_20, txt_fl_21, txt_fl_22, txt_fl_23
 };
 
-static void count_print(uint8_t x, uint8_t y, uint8_t n) {   /* "nn/24" */
+static void count_print(uint8_t x, uint8_t y, uint8_t n, const uint8_t *of) {   /* "nn/24" */
     if (n > 9) box_tile(x, y, digit_glyph(n / 10));
     box_tile(x + 1, y, digit_glyph(n % 10));
-    box_print(x + 2, y, txt_fw_of);
+    box_print(x + 2, y, of);
+}
+
+/* The secrets count on a note's first row (curiosity explained). */
+void secret_count(uint8_t y) BANKED {
+    count_print(14, y, secret_total(), txt_secret_of);
 }
 
 /* Each secret gives a phrase, a colour or an image (Jiwon 2026-11-26:
@@ -205,9 +209,8 @@ uint8_t extra_note(void) BANKED {
     uint8_t sec = new_secret;
     new_extra = new_secret = 0;
     box_open(4);
-    box_print(1, 1, sec ? txt_secret_done : txt_extra_done);
-    box_tile(15, 1, digit_glyph(sec ? secret_total() : extra_total()));
-    box_print(16, 1, sec ? txt_secret_of : txt_extra_of);
+    box_print(1, 1, txt_secret_done);  /* side goals are secrets too */
+    count_print(14, 1, secret_total(), txt_secret_of);
     box_print(1, 2, sec ? phrase_txt[sec - 1] : txt_extra_more);
     return sec;
 }
@@ -231,14 +234,13 @@ static void poem_show(void) {
     uint8_t i;
     box_open(SCREEN_H / 8);
     box_print(1, 1, txt_fw_title);
-    count_print(14, 1, frag_total());
+    count_print(14, 1, frag_total(), txt_fw_of);
     for (i = 0; i < FRAG_COUNT; i++)
         box_print((i & 1) ? 10 : 1, 3 + (i >> 1), frag_has(i) ? frag_word[i] : txt_fw_none);
     box_print(1, 15, txt_secrets);     /* each secret: a phrase */
-    box_tile(15, 15, digit_glyph(secret_total()));
-    box_print(16, 15, txt_secret_of);
+    count_print(14, 15, secret_total(), txt_secret_of);
     box_print(1, 16, (extra_flags & X_POEM) ? txt_fw_done : poem_ready() ? txt_fw_sit : txt_fw_hint);
-    box_print(1, 17, txt_nb_extras);
+    box_print(1, 17, txt_nb_secrets);
     box_print(14, 17, txt_nb_close);
     box_flush();
 }
@@ -252,7 +254,7 @@ uint8_t frag_note(void) BANKED {
     box_print(1, 1, txt_fw_new);
     box_print(2, 2, frag_word[i - 1]);
     box_print(1, 3, txt_fw_title);
-    count_print(12, 3, frag_total());
+    count_print(12, 3, frag_total(), txt_fw_of);
     return 1;
 }
 
@@ -285,6 +287,7 @@ uint8_t poem_note(void) BANKED {
     return 1;
 }
 
+static void secrets_show(void);
 static uint8_t nb_page;
 
 void nb_open(void) BANKED {
@@ -294,39 +297,39 @@ void nb_open(void) BANKED {
 }
 
 void nb_turn(uint8_t right) BANKED {
-    nb_page = right ? (nb_page == 5 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 5);
+    nb_page = right ? (nb_page == 4 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 4);
     ticket_hide();
     switch (nb_page) {
     case 1:  ticket_show(); break;
     case 2:  poem_show(); break;
-    case 3:  extras_show(); break;
+    case 3:  secrets_show(); break;
     case 4:  album_show(); break;
-    case 5:  curio_show(); break;
     default: notebook_show();
     }
 }
 
-/* Third page: optional side goals, each with where to look. */
-static const uint8_t * const extra_txt[X_COUNT * 2] = {
-    txt_x_0, txt_x_0h, txt_x_1, txt_x_1h, txt_x_2, txt_x_2h
+/* Fourth page: every secret in one list (Jiwon 2026-11-29: "secrets and
+   mysteries are confusing"). Hidden spots show their phrase, curiosities
+   "??? ..." until someone explains them, side goals OK or --. */
+static const uint8_t * const curio_txt[CURIO_COUNT * 2] = {
+    txt_cu_0q, txt_cu_0, txt_cu_1q, txt_cu_1, txt_cu_2q, txt_cu_2
 };
+static const uint8_t * const side_txt[X_COUNT] = { txt_xs_0, txt_xs_1, txt_xs_2 };
 
-void extras_show(void) BANKED {
+static void secrets_show(void) {
     uint8_t i;
     box_open(SCREEN_H / 8);
-    box_print(1, 1, txt_x_title);
-    box_tile(15, 1, digit_glyph(extra_total()));
-    box_print(16, 1, txt_extra_of);
+    box_print(1, 1, txt_secrets);
+    count_print(14, 1, secret_total(), txt_secret_of);
+    for (i = 0; i < SECRET_COUNT; i++)
+        box_print(1, 2 + i, (secret_flags & ((uint16_t)1 << i)) ? phrase_txt[i] : txt_fw_none);
+    for (i = 0; i < CURIO_COUNT; i++)
+        box_print(1, 11 + i, (curio_flags & (0x10 << i)) ? curio_txt[i * 2 + 1]
+                           : (curio_flags & (1 << i)) ? curio_txt[i * 2] : txt_fw_none);
     for (i = 0; i < X_COUNT; i++) {
-        box_print(1, 3 + i * 3, (extra_flags & (1 << i)) ? txt_x_done : txt_x_todo);
-        box_print(5, 3 + i * 3, extra_txt[i * 2]);
-        box_print(5, 4 + i * 3, extra_txt[i * 2 + 1]);
+        box_print(1, 14 + i, (extra_flags & (1 << i)) ? txt_x_done : txt_x_todo);
+        box_print(4, 14 + i, side_txt[i]);
     }
-    box_print(1, 13, txt_x_note_1);
-    box_print(1, 14, txt_x_note_2);
-    box_print(1, 15, txt_secrets);
-    box_tile(15, 15, digit_glyph(secret_total()));
-    box_print(16, 15, txt_secret_of);
     box_print(1, 17, txt_nb_album);
     box_print(14, 17, txt_nb_close);
     box_flush();
@@ -365,7 +368,7 @@ void album_show(void) BANKED {
     }
     box_tile(16, 1, digit_glyph(n));
     box_print(17, 1, txt_nb_of);       /* "/5" */
-    box_print(1, 17, txt_nb_myst);
+    box_print(1, 17, txt_nb_prev);
     box_print(14, 17, txt_nb_close);
     box_flush();
 }
@@ -374,37 +377,6 @@ static uint8_t album_total(void) {
     uint8_t i, n = 0;
     for (i = 0; i < ALBUM_COUNT; i++) n += album_has(i);
     return n;
-}
-
-/* Fifth page: curiosities. Unknown: ???. Found: what it looks like and who
-   might know. Identified: what it was (facts: docs/HISTORICAL_RESEARCH.md). */
-static const uint8_t * const curio_txt[CURIO_COUNT * 4] = {
-    txt_cu_0q, txt_cu_0h, txt_cu_0, txt_cu_0f,
-    txt_cu_1q, txt_cu_1h, txt_cu_1, txt_cu_1f,
-    txt_cu_2q, txt_cu_2h, txt_cu_2, txt_cu_2f
-};
-
-void curio_show(void) BANKED {
-    uint8_t i, y;
-    box_open(SCREEN_H / 8);
-    box_print(1, 1, txt_cu_title);
-    box_tile(16, 1, digit_glyph(curio_total()));
-    box_print(17, 1, txt_cu_of);
-    for (i = 0; i < CURIO_COUNT; i++) {
-        y = 3 + i * 4;
-        if (curio_flags & (0x10 << i)) {
-            box_print(1, y, curio_txt[i * 4 + 2]);
-            box_print(1, y + 1, curio_txt[i * 4 + 3]);
-        } else if (curio_flags & (1 << i)) {
-            box_print(1, y, curio_txt[i * 4]);
-            box_print(1, y + 1, curio_txt[i * 4 + 1]);
-        } else {
-            box_print(1, y, txt_al_none);
-        }
-    }
-    box_print(1, 17, txt_nb_prev);
-    box_print(14, 17, txt_nb_close);
-    box_flush();
 }
 
 /* After the end screen: a look at the next episode. */
@@ -647,9 +619,8 @@ void end_show(void) BANKED {
     box_print(1, 4, txt_end_2);
     box_tile(14, 4, digit_glyph(clue_total()));
     box_print(15, 4, txt_of_6);
-    box_print(1, 5, txt_end_x);
-    box_tile(14, 5, digit_glyph(extra_total()));
-    box_print(15, 5, txt_extra_of);
+    box_print(1, 5, txt_fw_title);
+    count_print(14, 5, frag_total(), txt_fw_of);
     box_print(1, 6, txt_end_3);
     box_print(1, 7, txt_end_4);
     box_print(1, 8, txt_end_5);
@@ -658,14 +629,13 @@ void end_show(void) BANKED {
     box_print(1, 11, txt_end_8);
     box_print(1, 12, txt_end_9);
     box_print(1, 13, txt_secrets);
-    box_tile(15, 13, digit_glyph(secret_total()));
-    box_print(16, 13, txt_secret_of);
+    count_print(14, 13, secret_total(), txt_secret_of);
     box_print(1, 14, txt_end_10);
     {   /* everything found, out of 26 */
         static const uint8_t * const rank_txt[5] = {
             txt_rank_0, txt_rank_1, txt_rank_2, txt_rank_3, txt_rank_4
         };
-        uint8_t s = clue_total() + extra_total() + secret_total() + album_total() + curio_total()
+        uint8_t s = clue_total() + secret_total() + album_total()   /* secrets: spots, curiosities, side goals */
                     + (frag_total() >> 2);    /* words collected: up to 6 more */
         box_print(1, 15, txt_rank);
         box_print(7, 15, rank_txt[s < 9 ? 0 : s < 15 ? 1 : s < 21 ? 2 : s < 26 ? 3 : 4]);

@@ -186,8 +186,11 @@ uint8_t poem_ready(void) BANKED {
     return frag_total() >= POEM_WORDS && secret_total() >= POEM_SECRETS;
 }
 
+/* One list of secrets (Jiwon 2026-11-29, "secrets and mysteries are
+   confusing"): the hidden spots, the curiosities explained and the side
+   goals, out of SECRET_ALL. */
 uint8_t secret_total(void) BANKED {
-    uint8_t n = 0;
+    uint8_t n = curio_total() + extra_total();
     uint16_t x;
     for (x = secret_flags; x; x >>= 1) n += x & 1;
     return n;

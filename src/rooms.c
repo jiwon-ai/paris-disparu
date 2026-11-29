@@ -126,7 +126,7 @@ static const hotspot_t quai_hotspots[] = {
 /* --- ROOM_PONT: on the bridge --------------------------------------------- */
 static const npc_def_t pont_npcs[] = {
     { 80, 60, SPR_PAINTER_0, 2, NPC_PAINTER },
-    { 92, 100, SPR_FERNAND_0, 1, NPC_FERNAND },   /* bareheaded, looking at the water */
+    { 92, 100, SPR_FERNAND_0, 7, NPC_FERNAND },   /* bareheaded, his own rust jacket: the only fort not in the blue blouse (Jiwon 2026-11-29) */
     { 52, 56, SPR1_PLAYWRIGHT, 4 | S_BANK1, NPC_PLAYWRIGHT },   /* cameo */
 };
 static const hotspot_t pont_hotspots[] = {

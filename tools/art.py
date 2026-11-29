@@ -456,9 +456,12 @@ PORTER = [
 # Idle frame: head and shoulders bob down 1px (breathing).
 PORTER_IDLE = ["................"] + PORTER[0:7] + PORTER[8:]
 # Fernand tonight: no coltin (left at the cafe), no plate on the blouse (sold).
+# Not at work, so not in the blue blouse: his own jacket (palette 7, rust),
+# and a moustache, so he can't be taken for the other forts (Jiwon 2026-11-29).
 FERNAND = ["................", "................", "................",
-           ".....######.....", "....#ssssss#...."] + PORTER[5:9] + \
-          ["..#oooooooooo#.."] + PORTER[10:]
+           ".....######.....", "....#ssssss#....", PORTER[5],
+           ".....#s##s#.....", PORTER[7], PORTER[8],
+           "..#oooooooooo#.."] + PORTER[10:]
 FERNAND_IDLE = ["................"] + FERNAND[0:7] + FERNAND[8:]
 
 

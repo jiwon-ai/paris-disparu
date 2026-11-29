@@ -181,7 +181,7 @@ def dialogue(choice=None, max_pages=24):
             continue
         if not window_on() or window_row(1).startswith(("Up/Down", "Lift!", "Punch!", "New clue", "Extra done", "Secret found", "QUEST COMPLETE",
                                                         "Pour coffee", "Watch the", "Which cup", "Got ", "Catch him",
-                                                        "Curiosity", "Mystery solved", "You got", "MY POEM")) \
+                                                        "Curiosity", "Solved!", "You got", "MY POEM")) \
                 or window_row(2) == "THE END":
             break
         if "▶" in window_row(2):
@@ -427,8 +427,14 @@ def player_dir():
     return mem[sym["_player"] + 4]
 
 
+def found():
+    """Secrets in the notebook's one list: spots + curiosities explained + side goals (of 15)."""
+    s = mem[sym["_secret_flags"]] | (mem[sym["_secret_flags"] + 1] << 8)
+    return bin(s).count("1") + bin((mem[sym["_curio_flags"]] >> 4) & 7).count("1") + bin(mem[sym["_extra_flags"]] & 7).count("1")
+
+
 def secret(expect, n, presses=1):
-    """Examine what the player faces (presses times); the last look is secret n/9."""
+    """Examine what the player faces (presses times); the last look is a new secret."""
     for _ in range(presses):
         if window_on():
             tap("b", 4)    # a note (e.g. a new word) still up: dismiss it first
@@ -436,7 +442,7 @@ def secret(expect, n, presses=1):
         lines = dialogue()
         if DEBUG: print("   press", player(), player_dir(), lines[:1], window_on() and window_row(1))
     check(any(expect in l for l in lines) and window_on() and "Secret found" in window_row(1)
-          and "%d/9" % n in window_row(1), "secret %d: %r -> %s %r" % (n, expect, lines[:1], window_row(1)))
+          and "%d/15" % found() in window_row(1), "secret %d: %r -> %s %r" % (n, expect, lines[:1], window_row(1)))
     tap("b", 4)
 
 
@@ -612,7 +618,7 @@ goto(32, 96, "xy")                 # back down past the lamp
 tap("start", 10)
 tap("right", 10)
 tap("right", 10)
-check("Secrets found 3/9" in window_row(15), "the notebook counts the secrets: %r" % window_row(15))
+check("Secrets" in window_row(15) and "%d/15" % found() in window_row(15), "the notebook counts the secrets: %r" % window_row(15))
 tap("start", 10)
 
 print("rue Baltard: Dede and Fernand's crates")
@@ -918,10 +924,10 @@ for n in range(3):
         check(any("clean hole" in l for l in lines) and window_on(), "passenger %d: clean hole: %s" % (n + 1, lines[:1]))
 check(mem[sym["_punched"]] == 3, "three tickets punched (%d)" % mem[sym["_punched"]])
 check(any("river" in l for l in lines), "his hint: Fernand went towards the river: %s" % lines[-1:])
-check(window_on() and "Extra done" in window_row(1) and "1/3" in window_row(1), "side goal noted: %r" % window_row(1))
+check(window_on() and "Secret found" in window_row(1) and "%d/15" % found() in window_row(1), "side goal noted as a secret: %r" % window_row(1))
 tap("b", 4)
 tap("start", 10)
-check("MY WORDS" in window_row(5) and "Secrets found" in window_row(6),
+check("MY WORDS" in window_row(5) and "Secrets" in window_row(6),
       "notebook page 1 shows the poem's progress: %r %r" % (window_row(5), window_row(6)))
 tap("right", 10)
 tk = [window_row(r) for r in range(18)]
@@ -935,8 +941,8 @@ check("MY WORDS" in poem[1] and "/24" in poem[1] and any("coffee" in r for r in 
       and any("....." in r for r in poem), "notebook page 2, the words collected so far: %r" % poem[1:17])
 shot("45_poem")
 tap("right", 10)
-check("EXTRAS" in window_row(1) and window_row(3).startswith("OK") and window_row(6).startswith("--"),
-      "notebook page 2 lists the extras: %r %r" % (window_row(3), window_row(6)))
+check("Secrets" in window_row(1) and window_row(14).startswith("OK") and window_row(15).startswith("--"),
+      "notebook page 4: one list of secrets, side goals at the bottom: %r %r" % (window_row(14), window_row(15)))
 shot("19_extras")
 tap("right", 10)
 album = [window_row(r) for r in range(18)]
@@ -944,7 +950,7 @@ check("VANISHED PARIS" in album[1] and "Métro ticket" in album[9] and "punched 
       and album[12] == "???", "notebook page 3, the album: ticket found, plate not yet: %r" % album[1:13])
 shot("37_album")
 tap("left", 10)
-check("EXTRAS" in window_row(1), "left goes back a page: %r" % window_row(1))
+check("Secrets" in window_row(1), "left goes back a page: %r" % window_row(1))
 tap("start", 10)
 shot("18_punch")
 talk("river")
@@ -981,24 +987,26 @@ tap("start", 10)
 stage = mem[sym["_dawn_stage"]]
 check(window_row(8).endswith("0%d:00" % (3 + stage)), "the notebook shows the hour, %d quests in: %r" % (stage, window_row(8)))
 tap("left", 10)
+tap("left", 10)
 page = [window_row(r) for r in range(18)]
-check("MYSTERIES" in page[1] and "0/3" in page[1] and "green ticket" in page[3] and page[7] == "???",
-      "notebook page 4, mysteries: the ticket found, not yet explained: %r" % page[1:8])
+check("Secrets" in page[1] and "??? green ticket" in page[11] and "....." in page[12],
+      "secrets page: the ticket found, not yet explained: %r" % page[1:17])
 shot("38_mysteries")
 tap("start", 10)
 goto(84, 72, "yx")
 push("up")
 tap("a", 0)
 lines = dialogue()
-check(any("Green" in l for l in lines) and window_on() and "Mystery solved" in window_row(1)
-      and "1/3" in window_row(1) and mem[sym["_curio_flags"]] == 0x11,
+check(any("Green" in l for l in lines) and window_on() and "Solved!" in window_row(1)
+      and "%d/15" % found() in window_row(1) and mem[sym["_curio_flags"]] == 0x11,
       "the puncher knows: %s %r" % (lines[:1], window_row(1)))
 shot("39_mystery_solved")
 tap("b", 4)
 talk("river")
 tap("start", 10)
 tap("left", 10)
-check("1st-class ticket" in window_row(3) and "1991" in window_row(4), "solved: %r %r" % (window_row(3), window_row(4)))
+tap("left", 10)
+check("1st-class ticket" in window_row(11), "solved, on the secrets page: %r" % window_row(11))
 tap("start", 10)
 goto(104, 56, "xy")
 goto(136, 56, "xy")
@@ -1027,7 +1035,7 @@ for number, expect, n in (("ROQ 0614", "Butcher", 2), ("PAS 2508", "soup", None)
     get_jeton()
     phone(number, expect)
     if n:
-        check(window_on() and "Extra done" in window_row(1) and "%d/3" % n in window_row(1), "extra: %r" % window_row(1))
+        check(window_on() and "Secret found" in window_row(1) and "%d/15" % found() in window_row(1), "extra: %r" % window_row(1))
         tap("b", 4)
 get_jeton()
 phone("ODÉ 8400", "speaking clock")       # ODÉon 8400 (read): pencilled under the butcher
@@ -1110,7 +1118,7 @@ if any("Tutankhamun" in l for l in lines):   # the stub from the café chair: hi
     tap("a", 0)
     lines = dialogue()
 check(any("soup" in l for l in lines), "the painter gets his wife's message: %s" % lines[:1])
-check(window_on() and "3/3" in window_row(1), "all three extras done: %r" % window_row(1))
+check(window_on() and "Secret found" in window_row(1) and mem[sym["_extra_flags"]] & 7 == 7, "all three side goals done: %r" % window_row(1))
 tap("b", 4)
 # One more word for the poem on the bridge: the water.
 for x, y, d, says in ((66, 84, "left", "oldest bridge"),):
@@ -1187,7 +1195,7 @@ check(window_on() and poem[1] == "LES HALLES, DAWN" and poem[3] == "a lamp hums 
       and "the day begins." in poem and "EPISODE 1" in poem[17], "ending: the poem the words made: %r" % poem[1:18])
 shot("46_poem_final")
 tap("a", 30)
-check(window_on() and window_row(2) == "THE END" and "6/6" in window_row(4) and "3/3" in window_row(5) and "9/9" in window_row(13),
+check(window_on() and window_row(2) == "THE END" and "6/6" in window_row(4) and "MY WORDS" in window_row(5) and "%d/15" % found() in window_row(13),
       "end screen: %r %r %r" % (window_row(2), window_row(4), window_row(5)))
 check(window_row(15).startswith("Rank:") and window_row(15)[5:].strip() in ("Night owl", "True fort", "Paris legend"),
       "end screen rank (one of three curiosities): %r" % window_row(15))

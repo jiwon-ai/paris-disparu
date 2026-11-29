@@ -172,7 +172,7 @@ def dialogue(choice=None, max_pages=24):
             continue
         if not window_on() or window_row(1).startswith(("Up/Down", "Lift!", "Punch!", "New clue", "Extra done", "Secret found", "QUEST COMPLETE",
                                                         "Pour coffee", "Watch the", "Which cup", "Got ", "Catch him",
-                                                        "Curiosity", "Mystery solved", "You got")) \
+                                                        "Curiosity", "Solved!", "You got")) \
                 or window_row(2) == "THE END":
             break
         if "▶" in window_row(2):
@@ -414,14 +414,20 @@ def player_dir():
     return mem[sym["_player"] + 4]
 
 
+def found():
+    """Secrets in the notebook's one list: spots + curiosities explained + side goals (of 15)."""
+    s = mem[sym["_secret_flags"]] | (mem[sym["_secret_flags"] + 1] << 8)
+    return bin(s).count("1") + bin((mem[sym["_curio_flags"]] >> 4) & 7).count("1") + bin(mem[sym["_extra_flags"]] & 7).count("1")
+
+
 def secret(expect, n, presses=1):
-    """Examine what the player faces (presses times); the last look is secret n/9."""
+    """Examine what the player faces (presses times); the last look is a new secret."""
     for _ in range(presses):
         tap("a", 0)
         lines = dialogue()
         if DEBUG: print("   press", player(), player_dir(), lines[:1], window_on() and window_row(1))
     check(any(expect in l for l in lines) and window_on() and "Secret found" in window_row(1)
-          and "%d/9" % n in window_row(1), "secret %d: %r -> %s %r" % (n, expect, lines[:1], window_row(1)))
+          and "%d/15" % found() in window_row(1), "secret %d: %r -> %s %r" % (n, expect, lines[:1], window_row(1)))
     tap("b", 4)
 
 
