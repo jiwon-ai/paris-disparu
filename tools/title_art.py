@@ -30,7 +30,6 @@ AMBER = (30, 23, 8)     # sodium lamps and lit windows
 LIGHT = (31, 28, 16)
 CREAM = (27, 28, 28)    # zinc white
 AMBD = (9, 10, 12)
-GUIMARD = (9, 19, 12)  # métro entrance green (logo shadow)
 WETB = (5, 6, 11)
 STAR = (24, 24, 28)
 
@@ -41,7 +40,7 @@ PALETTES = [
     [DARK, IRON, AMBER, LIGHT],    # 3 pavilion glass and iron, lamp heads
     [DARK, SKY3, HAZE, LIGHT],     # 4 lamp glow over the haze
     [DARK, DARK, AMBD, CREAM],     # 5 font text ("Press START"): paper 1, ink 3
-    [SKY0, SKY1, GUIMARD, CREAM],    # 6 the logo: Guimard green and zinc white
+    [SKY0, SKY1, (9, 19, 12), CREAM],    # 6 the logo: Guimard green and zinc white
     [DARK, WETB, AMBD, AMBER],     # 7 wet setts and reflections
 ]
 
@@ -157,7 +156,7 @@ def draw_scene():
     title = "PARIS DISPARU"
     tw = len(title) * 11 - 1
     tx = (W - tw) // 2
-    text(d, tx, 10, title, GUIMARD, 2, 5.5)
+    text(d, tx, 10, title, AMBER, 2, 5.5)
     text(d, tx, 8, title, CREAM, 2, 5.5)
     sub = "LES HALLES  1967"
     text(d, (W - len(sub) * 6) // 2, 28, sub, AMBER)
