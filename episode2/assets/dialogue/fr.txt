@@ -332,7 +332,7 @@ TROMPETTE : Tu rejoues un morceau ?
 [trumpet_nomute]
 LA TROMPETTE : Sans sourdine, pas de douceur.
 
-Paris en 35. Jamais reparti. Et je la perds encore.
+Paris en 35. Revenu pour de bon en 48. Et je la perds encore.
 
 [jazz_win]
 LA TROMPETTE : Ouais ! Reviens !

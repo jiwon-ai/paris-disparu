@@ -337,7 +337,7 @@ TRUMPET: Sit in for one more?
 [trumpet_nomute]
 TRUMPET: Lost my mute. Can't play soft at three a.m.
 
-First played Paris in '35. Never left. Still lose my mute.
+Paris in '35. Back for good in '48. Still lose my mute.
 
 [jazz_win]
 TRUMPET: Yeah! Come back anytime.
