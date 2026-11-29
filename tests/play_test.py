@@ -119,7 +119,7 @@ def bubble():
 def shot(name):
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
-        pb.screen.image.resize((480, 432)).save(os.path.join(SHOTS, name + ".png"))
+        pb.screen.image.resize((480, 432), 0).save(os.path.join(SHOTS, name + ".png"))
 
 
 def walk(axis, target, limit=600):
