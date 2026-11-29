@@ -810,3 +810,6 @@ It's a poem. Almost. One verse is missing, and it isn't yours.
 
 [worker_give]
 A PORTER: You again? Here, take one. You won it fair the first time.
+
+[sit_notyet]
+A good spot to write. Not yet, though: the poem needs 12 words and 4 secrets. The notebook keeps count.

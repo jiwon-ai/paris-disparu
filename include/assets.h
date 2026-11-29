@@ -377,6 +377,7 @@ enum {
     DLG_SIT_WRITE,
     DLG_SIT_DONE,
     DLG_WORKER_GIVE,
+    DLG_SIT_NOTYET,
     DLG_COUNT
 };
 

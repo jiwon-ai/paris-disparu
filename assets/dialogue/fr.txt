@@ -797,3 +797,6 @@ C'est un poème. Presque. Il manque un vers, et ce n'est pas le tien.
 
 [worker_give]
 UN FORT : Encore toi ? Tiens, prends-en un. Tu l'as gagné la première fois.
+
+[sit_notyet]
+Un bon coin pour écrire. Pas encore : il faut 12 mots et 4 secrets. Le carnet les compte.

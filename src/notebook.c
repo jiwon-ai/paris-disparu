@@ -126,6 +126,7 @@ void notebook_show(void) BANKED {
     box_print(1, 6, txt_secrets);
     box_tile(15, 6, digit_glyph(secret_total()));
     box_print(16, 6, txt_secret_of);
+    box_print(1, 7, (extra_flags & X_POEM) ? txt_fw_done : poem_ready() ? txt_fw_sit : txt_fw_hint);
     box_print(1, 8, txt_nb_quests);
     box_print(14, 8, clock_txt[dawn_stage]);   /* the hour: dawn comes with each quest */
     for (i = 0; i < QUEST_COUNT; i++) {

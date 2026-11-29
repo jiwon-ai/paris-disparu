@@ -518,10 +518,14 @@ uint8_t event_examine(uint8_t id) BANKED {
     if (id & 0x80) return event_talk(id & 0x7F);
     {   /* a bench, a café table: with half the words, sit and write the poem
            (Jiwon 2026-11-29) */
-        uint8_t d = curio_find(id);
-        if (d == id && (id == DLG_BENCH || id == DLG_CHAIRS || id == DLG_BRA_TABLE) &&
+        uint8_t d;
+        if ((id == DLG_BENCH || id == DLG_CHAIRS || id == DLG_BRA_TABLE) &&
             !(extra_flags & X_POEM) && poem_ready())
-            return DLG_SIT_WRITE;
+            return DLG_SIT_WRITE;           /* before any curiosity there */
+        d = curio_find(id);
+        if (d == id && (id == DLG_BENCH || id == DLG_CHAIRS || id == DLG_BRA_TABLE) &&
+            !(extra_flags & X_POEM))
+            return DLG_SIT_NOTYET;          /* say it is a writing spot */
         return d;
     }
 }
