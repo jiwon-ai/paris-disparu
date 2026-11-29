@@ -23,13 +23,13 @@ SKY0 = (2, 2, 7)
 SKY1 = (4, 4, 11)
 SKY2 = (7, 6, 15)
 SKY3 = (12, 8, 16)
-HAZE = (13, 12, 17)     # city glow under the clouds: blue-grey, not terracotta (2026-11-29)
+HAZE = (24, 13, 8)
 DARK = (1, 1, 4)
 IRON = (6, 8, 13)
-AMBER = (30, 23, 8)     # sodium lamps and lit windows
+AMBER = (29, 19, 6)
 LIGHT = (31, 28, 16)
-CREAM = (27, 28, 28)    # zinc white
-AMBD = (9, 10, 12)
+CREAM = (29, 27, 21)
+AMBD = (14, 7, 4)
 WETB = (5, 6, 11)
 STAR = (24, 24, 28)
 
@@ -40,7 +40,7 @@ PALETTES = [
     [DARK, IRON, AMBER, LIGHT],    # 3 pavilion glass and iron, lamp heads
     [DARK, SKY3, HAZE, LIGHT],     # 4 lamp glow over the haze
     [DARK, DARK, AMBD, CREAM],     # 5 font text ("Press START"): paper 1, ink 3
-    [SKY0, SKY1, (9, 19, 12), CREAM],    # 6 the logo: Guimard green and zinc white
+    [SKY0, SKY1, AMBER, CREAM],    # 6 the logo
     [DARK, WETB, AMBD, AMBER],     # 7 wet setts and reflections
 ]
 

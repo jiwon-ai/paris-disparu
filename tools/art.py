@@ -21,10 +21,8 @@ BG_PALETTES = [
     [(12, 12, 15), (3, 3, 6), (28, 23, 9), (31, 31, 22)],
     # 4 shopfront red: night, dark red, red, cream
     [(5, 5, 11), (12, 3, 4), (22, 6, 6), (29, 25, 20)],
-    # 5 text box / painted signs: enamel green like a bouquiniste's box or
-    #   a Guimard metro railing, white letters (2026-11-29: the old cream
-    #   box read as another brand's colours)
-    [(4, 9, 7), (4, 9, 7), (10, 16, 12), (28, 29, 27)],
+    # 5 text box / painted signs: cream, cream, mid, ink
+    [(29, 28, 24), (29, 28, 24), (17, 15, 13), (3, 3, 6)],
     # 6 produce and wood: dark, brown, green, orange wood
     [(4, 4, 8), (14, 8, 4), (8, 18, 6), (26, 17, 7)],
     # 7 zinc roofs and enamel plaques: sky, dark zinc / plaque blue, zinc,
@@ -40,7 +38,7 @@ BG_DAY = [
     [(10, 10, 12), (15, 15, 17), (20, 19, 19), (25, 24, 23)],
     [(20, 19, 19), (3, 3, 6), (17, 17, 15), (23, 23, 21)],
     [(25, 22, 22), (14, 4, 5), (25, 8, 7), (30, 27, 22)],
-    [(4, 9, 7), (4, 9, 7), (10, 16, 12), (28, 29, 27)],
+    [(29, 28, 24), (29, 28, 24), (17, 15, 13), (3, 3, 6)],
     [(14, 13, 14), (17, 10, 5), (11, 21, 8), (28, 19, 9)],
     [(25, 22, 23), (9, 12, 19), (15, 18, 23), (27, 28, 30)],
 ]
