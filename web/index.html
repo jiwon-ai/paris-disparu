@@ -8,8 +8,8 @@
 <style>
   :root {
     --night: #121a2b; --night-2: #1b2640; --ink: #f3ead7; --muted: #b9b09c;
-    --shell: #e9e2d0; --shell-edge: #c9bfa6; --bezel: #2b2f3a; --lamp: #f2b54a;
-    --btn: #8a2d3b; --btn-down: #5e1c27; --dpad: #2a2d34;
+    --shell: #2f4a3c; --shell-edge: #1f3328; --bezel: #2b2f3a; --lamp: #f2b54a;
+    --btn: #c9a227; --btn-down: #8a6d14; --dpad: #2a2d34;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -73,13 +73,13 @@
   #dpad .r { top: calc(50% - 9px); right: 8px; border-left-color: #ccc; border-right-width: 0; }
   #dpad[data-dir~="up"] .u, #dpad[data-dir~="down"] .d, #dpad[data-dir~="left"] .l, #dpad[data-dir~="right"] .r { opacity: 1; border-width: 11px; }
   .meta { display: flex; gap: 14px; align-self: end; justify-self: center; margin-bottom: 2px; }
-  .meta button { width: 58px; height: 18px; border-radius: 9px; background: #777; color: transparent; transform: rotate(-24deg); }
-  .meta label { display: block; font-size: 10px; letter-spacing: .12em; color: #6c6555; text-align: center; margin-top: 6px; }
+  .meta button { width: 58px; height: 18px; border-radius: 9px; background: #8a948c; color: transparent; transform: rotate(-24deg); }
+  .meta label { display: block; font-size: 10px; letter-spacing: .12em; color: #c8d3c7; text-align: center; margin-top: 6px; }
   .ab { justify-self: end; display: flex; gap: 14px; transform: rotate(-24deg); margin-right: 4px; }
   .ab, .meta, .ab div, .meta div { pointer-events: none; }
   .ab div, .meta div { text-align: center; }
   #pad .ab button, #pad .meta button { pointer-events: auto; }
-  .ab button { width: 60px; height: 60px; border-radius: 50%; background: var(--btn); color: #f5d9de; font: 700 18px system-ui, sans-serif; box-shadow: 0 4px 0 var(--btn-down); }
+  .ab button { width: 60px; height: 60px; border-radius: 50%; background: var(--btn); color: #1f2a22; font: 700 18px system-ui, sans-serif; box-shadow: 0 4px 0 var(--btn-down); }
   .ab div:first-child { margin-top: 26px; }
   #pad button { border: 0; padding: 0; cursor: pointer; touch-action: none; }
   #pad button.down { transform: translateY(3px); box-shadow: none; filter: brightness(.85); }
@@ -87,8 +87,8 @@
 
   #tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
   #tools button {
-    font: 600 13px system-ui, sans-serif; color: #3a352a; background: rgba(255,255,255,.55);
-    border: 1px solid rgba(0,0,0,.15); border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    font: 600 13px system-ui, sans-serif; color: #e4ebe3; background: rgba(0,0,0,.28);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px 12px; cursor: pointer;
   }
   #tools button.has-save { border-color: var(--btn); }
 
