@@ -1093,6 +1093,14 @@ shot("49_poem_written")
 check(mem[sym["_extra_flags"]] & 0x80, "the poem is written (X_POEM)")
 tap("start", 10)
 check(not window_on(), "START closes the poem page")
+tap("start", 10)
+for _ in range(3):
+    tap("right", 10)
+check("MY POEM" in window_row(1) and any("coffee at the bar," in window_row(r) for r in range(18))
+      and "Secrets" in window_row(17), "the written poem is a notebook page: %r" % window_row(1))
+tap("right", 10)
+check("Secrets" in window_row(1), "then the secrets page: %r" % window_row(1))
+tap("start", 10)
 cafe_to_street()
 street_to_quai()
 goto(40, 64, "yx")
@@ -1108,6 +1116,12 @@ lines = dialogue()
 check(any("THIEF" in l for l in lines), "the thief drops the plate: %s" % lines[:2])
 quest_note("brass plate", 0x10, "ITEM_PLATE")
 goto(72, 60, "yx")
+for wy in (72, 84, 96, 48):        # where the chase ended can block the straight path
+    if player() == (72, 60):
+        break
+    goto(72, wy, "yx")
+    goto(72, 60, "yx")
+
 push("down")
 check(room() == ROOM_PONT, "onto the bridge (room %d)" % room())
 push("down")

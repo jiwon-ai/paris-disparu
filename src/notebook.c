@@ -240,7 +240,7 @@ static void poem_show(void) {
     box_print(1, 15, txt_secrets);     /* each secret: a phrase */
     count_print(14, 15, secret_total(), txt_secret_of);
     box_print(1, 16, (extra_flags & X_POEM) ? txt_fw_done : poem_ready() ? txt_fw_sit : txt_fw_hint);
-    box_print(1, 17, txt_nb_secrets);
+    box_print(1, 17, (extra_flags & X_POEM) ? txt_nb_poem : txt_nb_secrets);
     box_print(14, 17, txt_nb_close);
     box_flush();
 }
@@ -272,17 +272,24 @@ static void poem_final(void) {
 
 /* Written at a bench or a café table: the poem, one verse left for Fernand.
    Opened after the "write it" talk (events.c poem_pending); START closes. */
-uint8_t poem_note(void) BANKED {
+/* The written poem: right after writing it, and as a notebook page after
+   (Jiwon 2026-11-29: "I should be able to read my poem in the notebook"). */
+static void poem_page(const uint8_t *footer) {
     uint8_t y;
-    if (!poem_pending) return 0;
-    poem_pending = 0;
     box_open(SCREEN_H / 8);
     box_print(1, 1, txt_poem_mine);
     y = poem_print(3) + 1;
     box_print(1, y, txt_poem_wait_a);
     box_print(1, y + 1, txt_poem_wait_b);
+    if (footer) box_print(1, 17, footer);
     box_print(14, 17, txt_nb_close);
     box_flush();
+}
+
+uint8_t poem_note(void) BANKED {
+    if (!poem_pending) return 0;
+    poem_pending = 0;
+    poem_page(0);
     sound_confirm();
     return 1;
 }
@@ -297,13 +304,16 @@ void nb_open(void) BANKED {
 }
 
 void nb_turn(uint8_t right) BANKED {
-    nb_page = right ? (nb_page == 4 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 4);
+    do   /* page 3, the written poem, only once it is written */
+        nb_page = right ? (nb_page == 5 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 5);
+    while (nb_page == 3 && !(extra_flags & X_POEM));
     ticket_hide();
     switch (nb_page) {
     case 1:  ticket_show(); break;
     case 2:  poem_show(); break;
-    case 3:  secrets_show(); break;
-    case 4:  album_show(); break;
+    case 3:  poem_page(txt_nb_secrets); break;
+    case 4:  secrets_show(); break;
+    case 5:  album_show(); break;
     default: notebook_show();
     }
 }
