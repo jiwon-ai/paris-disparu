@@ -563,7 +563,8 @@ check(not window_on(), "closing with START does not also open the notebook")
 
 tap("start", 10)
 check(window_on() and "NOTEBOOK" in window_row(1) and "0/5" in window_row(1), "START opens the notebook: %r" % window_row(1))
-check("Quests" in window_row(5) and "Coffee rush" in window_row(6), "the notebook lists the quests: %r" % window_row(6))
+check("MY WORDS" in window_row(5) and "0/24" in window_row(5), "the word count is near the top of the notebook: %r" % window_row(5))
+check("Quests" in window_row(8) and "Coffee rush" in window_row(9), "the notebook lists the quests: %r" % window_row(9))
 check("café" in window_row(3), "goal: ask at the cafe: %r" % window_row(3))
 check("▶ Ticket" in window_row(17), "the notebook points to the ticket page: %r" % window_row(17))
 tap("right", 10)
@@ -919,8 +920,8 @@ check(any("river" in l for l in lines), "his hint: Fernand went towards the rive
 check(window_on() and "Extra done" in window_row(1) and "1/3" in window_row(1), "side goal noted: %r" % window_row(1))
 tap("b", 4)
 tap("start", 10)
-check("MY WORDS" in window_row(14) and "Secrets found" in window_row(15),
-      "notebook page 1 shows the poem's progress: %r %r" % (window_row(14), window_row(15)))
+check("MY WORDS" in window_row(5) and "Secrets found" in window_row(6),
+      "notebook page 1 shows the poem's progress: %r %r" % (window_row(5), window_row(6)))
 tap("right", 10)
 tk = [window_row(r) for r in range(18)]
 check("BACK OF MY TICKET" in tk[1] and "ROQ 0614" in tk[3] and item_shown(HDR["ITEM_TICKET"]),
@@ -977,7 +978,7 @@ lines = dialogue()
 check(any("bench" in l for l in lines) and not window_on(), "the bench again: just a bench: %s" % lines[:1])
 tap("start", 10)
 stage = mem[sym["_dawn_stage"]]
-check(window_row(5).endswith("0%d:00" % (3 + stage)), "the notebook shows the hour, %d quests in: %r" % (stage, window_row(5)))
+check(window_row(8).endswith("0%d:00" % (3 + stage)), "the notebook shows the hour, %d quests in: %r" % (stage, window_row(8)))
 tap("left", 10)
 page = [window_row(r) for r in range(18)]
 check("MYSTERIES" in page[1] and "0/3" in page[1] and "green ticket" in page[3] and page[7] == "???",

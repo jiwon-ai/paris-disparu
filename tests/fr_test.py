@@ -30,7 +30,7 @@ check(window_on() and "Retrouve Fernand," in window_row(1), "French opening capt
 shot("fr_02_street")
 tap("b", 4)
 tap("start", 10)
-check("CARNET" in window_row(1) and "Missions" in window_row(5), "French notebook: %r %r" % (window_row(1), window_row(5)))
+check("CARNET" in window_row(1) and "Missions" in window_row(8), "French notebook: %r %r" % (window_row(1), window_row(8)))
 shot("fr_04_notebook")
 tap("start", 10)
 street_to_baltard()

@@ -119,18 +119,20 @@ void notebook_show(void) BANKED {
     box_print(16, 1, txt_nb_of);
     box_print(1, 2, goal_txt[g]);
     box_print(1, 3, goal_txt[g + 1]);
-    box_print(1, 5, txt_nb_quests);
-    box_print(14, 5, clock_txt[dawn_stage]);   /* the hour: dawn comes with each quest */
+    /* Words and secrets right under the goal, so they show on the first
+       screen in Korean too (Jiwon 2026-11-29: "I can't see how many words"). */
+    box_print(1, 5, txt_fw_title);     /* the poem so far: what the ending needs */
+    count_print(14, 5, frag_total());
+    box_print(1, 6, txt_secrets);
+    box_tile(15, 6, digit_glyph(secret_total()));
+    box_print(16, 6, txt_secret_of);
+    box_print(1, 8, txt_nb_quests);
+    box_print(14, 8, clock_txt[dawn_stage]);   /* the hour: dawn comes with each quest */
     for (i = 0; i < QUEST_COUNT; i++) {
-        box_print(1, 6 + i, quest_done(i) ? txt_x_done : txt_x_todo);
-        box_print(4, 6 + i, quest_txt[i]);
+        box_print(1, 9 + i, quest_done(i) ? txt_x_done : txt_x_todo);
+        box_print(4, 9 + i, quest_txt[i]);
     }
-    box_print(1, 12, txt_nb_menu);     /* sound and quit: menu_pick() */
-    box_print(1, 14, txt_fw_title);    /* the poem so far: what the ending needs */
-    count_print(14, 14, frag_total());
-    box_print(1, 15, txt_secrets);
-    box_tile(15, 15, digit_glyph(secret_total()));
-    box_print(16, 15, txt_secret_of);
+    box_print(1, 15, txt_nb_menu);     /* sound and quit: menu_pick() */
     box_print(1, 17, txt_nb_tk);
     box_print(14, 17, txt_nb_close);
     box_flush();
