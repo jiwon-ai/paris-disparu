@@ -279,8 +279,7 @@ ui_keys = [k for k, _ in ui]
 EXCHANGES = []
 while "ex_%d" % len(EXCHANGES) in ui_keys:
     EXCHANGES.append(len(EXCHANGES))
-if len(EXCHANGES) < 2:
-    fail("ui.txt: the telephone exchanges ex_0.. are missing")
+
 
 # ---------------------------------------------------------------------------
 # Dialogue

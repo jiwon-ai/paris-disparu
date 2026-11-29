@@ -15,6 +15,8 @@ uint8_t item_note(void) BANKED;   /* picture over the open caption, or a "You go
 void hud_update(uint8_t on) BANKED; /* carried-item icons top-left; 0 hides them */
 void money_hud(uint8_t on) BANKED;  /* coin count top-right; 0 hides it */
 void encounter_place(void) BANKED;  /* entering a room: the stranger starts off screen */
-uint8_t encounter_update(uint8_t on) BANKED;   /* 1 tramp / 2 pickpocket reached the poet */
+uint8_t encounter_update(uint8_t on) BANKED;   /* 2: the pickpocket reached the poet */
+void icon_show(uint8_t k, uint8_t it, uint8_t x, uint8_t y) BANKED;   /* item icon k (0-3) as a sprite */
+void timer_hud(uint8_t n) BANKED;   /* countdown top right; 0xFF hides it */
 
 #endif

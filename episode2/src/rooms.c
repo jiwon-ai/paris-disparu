@@ -67,6 +67,7 @@ static const hotspot_t eglise_hotspots[] = {
     { 17, 10, 3, 1, DLG_EG_CHURCH },
 };
 static const hotspot_t eglise2_hotspots[] = {
+    {  0, 15, 1, 2, DLG_SECRET_PIGEON },
     {  1, 14, 10, 1, DLG_EG_BUS2 },
     { 11, 14, 6, 1, TALK(NPC_HORSES) },
     { 17, 10, 3, 1, DLG_EG_CHURCH },
@@ -103,20 +104,24 @@ static const hotspot_t quai_hotspots[] = {
 
 /* --- faubourg Saint-Martin ---------------------------------------------- */
 static const npc_def_t faubourg_npcs[] = {
-    { 64, 128, SPR_DRIVER_0, 1, NPC_HESSE },
-    { 128, 130, SPR1_TAXI, 1 | S_BANK1, NPC_CABBIE },
+    { 144, 112, SPR_DRIVER_0, 1, NPC_HESSE },
+    { 140, 132, SPR1_TAXI, 1 | S_BANK1, NPC_CABBIE },
     { 24, 134, SPR1_DOG, 4 | S_BANK1, NPC_DOG },
 };
 static const npc_def_t faubourg2_npcs[] = {
-    { 64, 128, SPR_DRIVER_0, 1, NPC_HESSE },
-    { 128, 130, SPR1_TAXI, 1 | S_BANK1, NPC_CABBIE },
+    { 144, 112, SPR_DRIVER_0, 1, NPC_HESSE },
+    { 140, 132, SPR1_TAXI, 1 | S_BANK1, NPC_CABBIE },
 };
 static const hotspot_t faubourg_hotspots[] = {
+    {  0, 11, 4, 1, DLG_FB_GATE },
     {  4, 15, 10, 1, DLG_FB_BUS },
-    { 14, 15, 6, 1, TALK(NPC_HORSES) },
+    { 14, 15, 4, 1, TALK(NPC_HORSES) },
+    { 18, 14, 2, 1, DLG_SECRET_POSTER },
 };
 static const hotspot_t faubourg2_hotspots[] = {
-    {  0, 15, 20, 1, DLG_FB_BUS2 },
+    {  0, 11, 4, 1, DLG_FB_GATE },
+    {  4, 15, 14, 1, DLG_FB_BUS2 },
+    { 18, 14, 2, 1, DLG_SECRET_POSTER },
 };
 static const door_t faubourg_doors[] = {
     { 0, 11, 3, 1, ROOM_COUR, 72, 116, DIR_UP },
@@ -156,6 +161,7 @@ static const npc_def_t bistro_npcs[] = {
     { 100, 116, SPR_DRIVER_0, 1, NPC_HESSE },
 };
 static const hotspot_t bistro_hotspots[] = {
+    {  2, 12, 3, 2, DLG_SECRET_SLEEPER },
     {  0, 9, 6, 1, DLG_BI_COUNTER },
     {  6, 9, 7, 1, DLG_SECRET_MIRROR },
     { 13, 9, 7, 1, DLG_BI_PIANO },
@@ -172,7 +178,8 @@ static const npc_def_t depot_npcs[] = {
 };
 static const hotspot_t depot_hotspots[] = {
     { 12, 14, 6, 1, DLG_DE_HORSES },
-    {  0, 12, 11, 1, DLG_DE_BUS },
+    {  0, 12, 2, 1, DLG_SECRET_STAR },
+    {  2, 12, 9, 1, DLG_DE_BUS },
     {  1, 14, 11, 1, DLG_DE_TABLE },
     { 11, 12, 1, 1, DLG_DE_SHED },
     { 12, 12, 8, 1, DLG_DE_SHED },
@@ -206,7 +213,7 @@ const room_def_t rooms[ROOM_COUNT] = {
     { faubourg_npcs, N(faubourg_npcs), faubourg_hotspots, N(faubourg_hotspots), faubourg_doors, N(faubourg_doors),
       { NO_EXIT, NO_EXIT, NO_EXIT, NO_EXIT }, AMBIENCE_CROWD },
     /* ROOM_FAUBOURG2 */
-    { faubourg2_npcs, N(faubourg2_npcs), faubourg2_hotspots, N(faubourg2_hotspots), 0, 0,
+    { faubourg2_npcs, N(faubourg2_npcs), faubourg2_hotspots, N(faubourg2_hotspots), faubourg_doors, N(faubourg_doors),
       { NO_EXIT, NO_EXIT, NO_EXIT, NO_EXIT }, AMBIENCE_CROWD },
     /* ROOM_COUR */
     { cour_npcs, N(cour_npcs), cour_hotspots, N(cour_hotspots), cour_doors, N(cour_doors),

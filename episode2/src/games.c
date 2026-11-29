@@ -1,5 +1,4 @@
-/* Quest mini-games: the café coffee rush, the porter's cup game, catching
-   Germaine's cabbages and chasing the thief on the quai. Each returns
+/* Mini-games: Lili's cups and the chase (the pickpocket, the hat). Each returns
    MG_RUNNING until it ends with MG_SUCCESS or MG_FAIL (see minigame.h).
    ROM bank 7: UI strings go through box_print, which maps bank 1 itself. */
 #pragma bank 7
@@ -25,7 +24,7 @@ static void put_digit(uint8_t x, uint8_t y, uint8_t n) {
 }
 
 /* ------------------------------------------------------------ cup game
-   A jeton goes under one of three cups; two cups at a time slide past each
+   A sou goes under one of three cups; two cups at a time slide past each
    other (one above, one below), so the eye can follow the jeton's cup; then
    pick the right one. */
 #define CUP_Y 3
@@ -111,18 +110,14 @@ uint8_t cups_update(void) BANKED {
 
 uint8_t cups_answer(void) BANKED { return cup_where; }   /* for the tests */
 
-/* ------------------------------------------------------------ the thief
-   Dawn on the quai: a pickpocket snatches Fernand's brass plate and runs.
-   Catch him (touch him) within CHASE_SECONDS. He is a little slower than
-   the player and always runs away from you, so corner him. No fighting:
-   you catch his sleeve and he drops the plate. Both stay on the quai's
-   pavement and road (CH_* bounds), so nobody leaves the room. */
+/* ------------------------------------------------------------ the chase
+   Catch the pickpocket (or, with chase_hat, the hat the wind took) before
+   the time runs out: walk into it. It is a little slower than the player
+   and always runs away from you, so corner it. Both stay on the walkable
+   ground of the room; the countdown is top right. */
 #define CHASE_OAM 16
-#define CHASE_SECONDS 30
-#define CH_X1 144      /* the street in front of the facades, above the box */
-#define CH_Y0 84
-#define CH_Y1 100
-int16_t thief_x, thief_y;            /* read by tests/play_test.py */
+int16_t thief_x, thief_y;            /* read by the tests */
+uint8_t chase_hat;                   /* 1: the hat on the quai */
 static uint8_t t_dir, t_hold, t_left, t_tick;
 static uint16_t t_time;
 static const int8_t t_dx[4] = { 0, 0, -1, 1 };   /* DIR_DOWN, UP, LEFT, RIGHT */
@@ -132,8 +127,8 @@ static uint8_t thief_free(int16_t x, int16_t y) {
     const room_def_t *r = &rooms[cur_room];
     const npc_def_t *n;
     uint8_t i;
-    if (x < 0 || x > CH_X1 || y < CH_Y0 || y > CH_Y1) return 0;
-    for (i = 0; i < r->npc_count; i++) {        /* people block him too */
+    if (x < 0 || x > 144 || y < 0 || y > 128) return 0;
+    for (i = 0; i < r->npc_count; i++) {        /* people block it too */
         n = &r->npcs[i];
         if (x + 12 >= n->x + 2 && x + 3 <= n->x + 13 && y + 15 >= n->y + 8 && y + 10 <= n->y + 15)
             return 0;
@@ -147,25 +142,26 @@ static uint16_t away(int16_t x, int16_t y) {     /* distance to the player */
     return (uint16_t)(dx < 0 ? -dx : dx) + (uint16_t)(dy < 0 ? -dy : dy);
 }
 
-static void chase_hud(void) {
-    put_digit(16, 1, t_left / 10);
-    put_digit(17, 1, t_left % 10);
+static void chase_end(void) {
+    move_sprite(CHASE_OAM, 0, 0);
+    move_sprite(CHASE_OAM + 1, 0, 0);
+    timer_hud(0xFF);
 }
 
 void chase_start(void) BANKED {
+    uint8_t k;
     seed = DIV_REG | 1;
-    if (player.y < CH_Y0) player.y = CH_Y0;
-    if (player.y > CH_Y1) player.y = CH_Y1;
-    thief_x = player.x < 72 ? player.x + 40 : player.x - 40;
     thief_y = player.y;
+    thief_x = player.x < 72 ? player.x + 40 : player.x - 40;
+    for (k = 0; k < 40 && !thief_free(thief_x, thief_y); k++)   /* free ground nearby */
+        thief_y += (k & 1) ? -(int16_t)k : (int16_t)k;
+    if (!thief_free(thief_x, thief_y)) { thief_x = player.x; thief_y = player.y; }
     t_dir = DIR_RIGHT;
     t_hold = 0;
     t_time = 0;
     t_tick = 0;
-    t_left = CHASE_SECONDS;
-    box_open(3);
-    box_print(1, 1, txt_chase_hud);
-    chase_hud();
+    t_left = chase_hat ? 20 : 30;
+    timer_hud(t_left);
 }
 
 uint8_t chase_update(void) BANKED {
@@ -173,14 +169,16 @@ uint8_t chase_update(void) BANKED {
     uint16_t v, bv;
     int16_t dx, dy, nx, ny;
 
-    player_update();                   /* exits ignored: the bounds keep him in */
-    if (player.y < CH_Y0) player.y = CH_Y0;
-    if (player.y > CH_Y1) player.y = CH_Y1;
-    if (player.x > CH_X1) player.x = CH_X1;
+    if (player_update() != 0xFF) {     /* no leaving the room during a chase */
+        if (player.x < 0) player.x = 0;
+        if (player.x > 144) player.x = 144;
+        if (player.y > 128) player.y = 128;
+    }
 
     /* Pick a new direction now and then, or when blocked: follow each free
        direction up to 24 px (until something blocks it) and take the one
-       that ends furthest from the player, so he avoids dead ends. */
+       that ends furthest from the player, so it avoids dead ends. The hat
+       changes its mind more often: the wind. */
     if (t_hold) t_hold--;
     if (!t_hold || !thief_free(thief_x + t_dx[t_dir], thief_y + t_dy[t_dir])) {
         best = t_dir;
@@ -193,14 +191,14 @@ uint8_t chase_update(void) BANKED {
                 ny += t_dy[i];
             }
             if (!n) continue;
-            v = away(nx, ny) + n + (rnd() & 7);
+            v = away(nx, ny) + n + (rnd() & (chase_hat ? 31 : 7));
             if (v > bv) {
                 bv = v;
                 best = i;
             }
         }
         t_dir = best;
-        t_hold = 12;
+        t_hold = chase_hat ? 8 : 12;
     }
     if ((t_time & 7) && thief_free(thief_x + t_dx[t_dir], thief_y + t_dy[t_dir])) {
         thief_x += t_dx[t_dir];        /* 7 steps in 8 frames: a bit slower */
@@ -210,25 +208,24 @@ uint8_t chase_update(void) BANKED {
     dx = thief_x - player.x;
     dy = thief_y - player.y;
     if (dx > -12 && dx < 12 && dy > -10 && dy < 10) {
-        move_sprite(CHASE_OAM, 0, 0);
-        move_sprite(CHASE_OAM + 1, 0, 0);
-        box_close();
+        chase_end();
         return MG_SUCCESS;
     }
     if (++t_tick == 60) {
         t_tick = 0;
         t_left--;
-        chase_hud();
+        timer_hud(t_left);
         if (t_left == 0) {
-            move_sprite(CHASE_OAM, 0, 0);
-            move_sprite(CHASE_OAM + 1, 0, 0);
-            box_close();
+            chase_end();
             return MG_FAIL;
         }
         if (t_left <= 5) sound_blip();
     }
     t_time++;
-    sprite16(CHASE_OAM, thief_x, thief_y, (t_time & 8) ? SPR1_THIEF_1 : SPR1_THIEF_0,
-             4 | S_BANK1 | (t_dir == DIR_LEFT ? S_FLIPX : 0));
+    if (chase_hat)                     /* the hat tumbles: flips as it goes */
+        sprite16(CHASE_OAM, thief_x, thief_y - ((t_time >> 3) & 3), SPR_HAT, 1 | ((t_time & 16) ? S_FLIPX : 0));
+    else
+        sprite16(CHASE_OAM, thief_x, thief_y, (t_time & 8) ? SPR1_THIEF_1 : SPR1_THIEF_0,
+                 4 | S_BANK1 | (t_dir == DIR_LEFT ? S_FLIPX : 0));
     return MG_RUNNING;
 }

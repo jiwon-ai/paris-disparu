@@ -189,30 +189,31 @@ CRIER = [   # the paper boy: cap, a bundle of papers under the arm
     "....###..###....",
 ]
 
-HORSE_0 = [   # a small grey horse led by the bridle (side view, facing right)
-    "...........##...",
-    "..........#oo#..",
-    ".........#ooso#.",
-    "........#ooooo##",
-    "........#oo#..#.",
-    ".#####.#ooo#....",
-    "#sssss#oooo#....",
-    "#osssssoooo#....",
-    "#oooooooooo#....",
+HORSE_0 = [   # a grey horse led by the bridle (side view, facing right)
+    "..........#.#...",
+    ".........#o#o#..",
+    "........#oooo#..",
+    "........#o#ooo#.",
+    ".......##oooooo#",
+    "......#s#oo####.",
+    ".....#ss#oo#....",
+    ".###.#s#ooo#....",
+    "#ooo##ooooo#....",
     "#oooooooooo#....",
     ".#oooooooo#.....",
     "..#o#..#o#......",
     "..#o#..#o#......",
     "..#o#..#o#......",
-    ".#ss#.#ss#......",
-    ".####.####......",
+    "..#s#..#s#......",
+    "..###..###......",
 ]
 HORSE_1 = list(HORSE_0)
 HORSE_1[11] = "..#o#...#o#....."
-HORSE_1[12] = ".#o#....#o#....."
+HORSE_1[12] = ".#o#.....#o#...."
 HORSE_1[13] = ".#o#.....#o#...."
-HORSE_1[14] = "#ss#.....#ss#..."
-HORSE_1[15] = "####.....####..."
+HORSE_1[14] = ".#s#.....#s#...."
+HORSE_1[15] = ".###.....###...."
+assert all(len(r) == 16 for r in HORSE_0 + HORSE_1)
 
 CAT_SIT = ["................"] * 5 + [
     "..........#..#..",
@@ -567,42 +568,27 @@ NOTE = [   # a music note for the polka (palette 7)
     "................",
     "................",
 ]
-CROISSANT = [   # a croissant (palette 7)
-    "................",
-    "................",
-    "................",
-    "................",
+CROISSANT = ["................"] * 4 + [   # a crescent, horns down
     "......####......",
     "....##oooo##....",
-    "...#oo#oo#oo#...",
-    "..#ooo#oo#ooo#..",
-    "..#sso#oo#oss#..",
-    "..#s#ss##ss#s#..",
-    "...#.#ssss#.#...",
-    "......####......",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-BRIOCHE = [   # a brioche with its little head (palette 7)
-    "................",
-    "................",
-    "................",
-    "................",
+    "...#o#oooo#o#...",
+    "..#oo#oooo#oo#..",
+    ".#so#.####.#os#.",
+    ".#s#........#s#.",
+    "..#..........#..",
+] + ["................"] * 5
+BRIOCHE = ["................"] * 2 + [   # a brioche with its little head
     "......####......",
     ".....#oooo#.....",
+    ".....#osoo#.....",
     "......####......",
     "....##oooo##....",
     "...#oooooooo#...",
-    "..#oo#oooo#oo#..",
-    "..#ssssssssss#..",
+    "..#oooooooooo#..",
     "..#s#s#s#s#s##..",
-    "...##########...",
-    "................",
-    "................",
-    "................",
-]
+    "...#s#s#s#s#s#..",
+    "....##########..",
+] + ["................"] * 4
 HAT = [   # the poet's hat, blown off (palette 0)
     "................",
     "................",
@@ -621,6 +607,30 @@ HAT = [   # the poet's hat, blown off (palette 0)
     "................",
     "................",
 ]
+
+# A motor-cab of 1913 (32x16, driving left): a long bonnet, the driver in
+# the open front seat, a closed cab body behind, big spoked wheels.
+CAB = [
+    "................................",
+    ".............###############....",
+    ".............#ooooooooooooo#....",
+    ".............#o#....##....o#....",
+    "..........##.#o#....##....o#....",
+    ".........#ss##o#....##....o#....",
+    ".........#ss#.#o###########o#...",
+    "...######.##..#oooooooooooo#....",
+    "..#oooooo#####ooooooooooooo#....",
+    ".#ss#ooooooooooooooooooooooo#...",
+    "#ssoooooooooooooooooooooooooo#..",
+    "#oooooo###oooooooooooo###oooo#..",
+    ".#ooo##sss##oooooooo##sss##o#...",
+    "..###.#s#s#.########.#s#s#.#....",
+    "......#sss#..........#sss#......",
+    ".......###............###.......",
+]
+assert all(len(r) == 32 for r in CAB) and len(CAB) == 16
+CAB_F = [r[:16] for r in CAB]
+CAB_B = [r[16:] for r in CAB]
 
 SPRITE_FRAMES = [
     ("PLAYER_DOWN_0", P_DOWN + LEGS_FRONT_STAND),
@@ -648,7 +658,10 @@ SPRITE_FRAMES = [
     ("CROISSANT", CROISSANT),
     ("BRIOCHE", BRIOCHE),
     ("HAT", HAT),
+    ("CAB_F", CAB_F),
+    ("CAB_B", CAB_B),
 ]
+
 
 BANK1_SPRITES = []
 BANK1_LOW_SPRITES = [      # the first LOW_FIXED (3) stay loaded; the rest are

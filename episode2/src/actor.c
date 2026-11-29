@@ -23,7 +23,6 @@ player_t player;
 
 static uint8_t npc_count;
 static uint8_t frame_count;
-static uint8_t slow_step;
 
 /* Walk cycle: stand, step, stand, other step. */
 static const uint8_t walk_cycle[4] = { 0, 1, 0, 2 };
@@ -99,9 +98,6 @@ uint8_t player_update(void) {
     }
     player.anim++;
 
-    /* Carrying a crate: half speed (parity kept across taps of the D-pad). */
-    slow_step ^= 1;
-    if (carrying != NO_CRATE && slow_step) return 0xFF;
 
     /* Walking into a door. */
     {
@@ -183,14 +179,6 @@ void actors_draw(void) {
         }
         ys[j] = y;
         order[j] = i;
-    }
-
-    if (carrying != NO_CRATE) {
-        /* Held above the head; OAM 0-1 so it is drawn over everything. */
-        draw16(0, player.x, player.y - 9, SPR_CRATE, 5 + carrying);
-    } else {
-        move_sprite(0, 0, 0);
-        move_sprite(1, 0, 0);
     }
 
     for (i = 0; i < count; i++) {

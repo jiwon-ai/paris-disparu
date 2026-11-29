@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Episode 2: headless play-through from the title to THE END in PyBoy.
+"""Episode 2 (1913) play-through in PyBoy: title, all five chapters, every
+mini-game played with the joypad (the test reads where the sou is, which
+flower Hesse calls, where the notes are...), the line choices, the poem and
+the ending. The poet is moved between talks by writing his position (the
+walking itself is checked separately in places_test.py), except for the
+escort past the motor-cabs, which is walked.
 
-Plays the main story the way a player would: talks to people, rides the
-métro, plays the mini-games for real (reading the screen to time the
-pétanque throw, find the red scarf, etc.) and checks the story flags after
-each step. Usage: python3 tests/story_test.py [ROM] [SHOT_DIR]
+Usage: python3 tests/story_test.py ROM [SCREENSHOT_DIR] [LINES]
+LINES: five digits 1-3, the line chosen at each chapter end (default 12312).
 """
 import io
 import os
@@ -13,9 +16,24 @@ import sys
 
 from pyboy import PyBoy
 
+ROM = sys.argv[1] if len(sys.argv) > 1 else "build/paris-disparu.gbc"
+SHOTS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] != "-" else None
+LINES = sys.argv[3] if len(sys.argv) > 3 else "12312"
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROM = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "build", "paris-disparu.gbc")
-SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import font  # noqa: E402
+
+FONT_BASE = 128
+CHARS = list(font.GLYPHS.keys())
+failures = []
+
+
+def check(cond, msg):
+    print(("  ok    " if cond else "  FAIL  ") + msg)
+    if not cond:
+        failures.append(msg)
+
+
 sym = {}
 for line in open(os.path.splitext(ROM)[0] + ".noi"):
     m = re.match(r"DEF (\S+) 0x([0-9A-Fa-f]+)", line)
@@ -26,332 +44,508 @@ for line in open(os.path.join(HERE, "..", "include", "assets.h")):
     m = re.match(r"#define (\w+) (\d+)", line.strip())
     if m:
         H[m.group(1)] = int(m.group(2))
+G = {}
 for line in open(os.path.join(HERE, "..", "include", "game.h")):
     m = re.match(r"#define (\w+)\s+(0x[0-9A-Fa-f]+|\d+)", line.strip())
     if m:
-        H[m.group(1)] = int(m.group(2), 0)
+        G[m.group(1)] = int(m.group(2), 0)
 
-ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_METRO, ST_DIAL, ST_END, ST_GAME, ST_HOWTO, ST_DAWN, ST_EPILOGUE = range(10)
 pb = PyBoy(ROM, window="null", cgb=True, sound_emulated=False, ram_file=io.BytesIO(bytes(8192)))
-M = pb.memory
-failures = []
-frames = 0
+mem = pb.memory
+ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_POEM, ST_ENDING, ST_END, ST_GAME, ST_HOWTO, ST_EPILOGUE = range(9)
 
 
-def check(cond, msg):
-    print(("  ok    " if cond else "  FAIL  ") + msg)
-    if not cond:
-        failures.append(msg)
+def s16(a):
+    v = mem[a] | (mem[a + 1] << 8)
+    return v - 0x10000 if v & 0x8000 else v
 
 
-def run(n=1):
-    global frames
-    for _ in range(n):
-        pb.tick()
-    frames += n
+def u8(name):
+    return mem[sym["_" + name]]
 
 
-def press(b, n=4, after=6):
+def state():
+    return u8("state")
+
+
+def room():
+    return u8("cur_room")
+
+
+def flags():
+    a = sym["_game_flags"]
+    return mem[a] | (mem[a + 1] << 8)
+
+
+def has(f):
+    return bool(flags() & G["F_" + f])
+
+
+def player():
+    a = sym["_player"]
+    return s16(a), s16(a + 2)
+
+
+def place(x, y, d):
+    """Put the poet at (x, y) facing d (0 down, 1 up, 2 left, 3 right)."""
+    a = sym["_player"]
+    mem[a], mem[a + 1] = x & 0xFF, (x >> 8) & 0xFF
+    mem[a + 2], mem[a + 3] = y & 0xFF, (y >> 8) & 0xFF
+    mem[a + 4] = d
+    tick(2)
+
+
+def tick(n=1):
+    pb.tick(n, True)
+
+
+def tap(b, wait=8):
     pb.button_press(b)
-    run(n)
+    tick(2)
     pb.button_release(b)
-    run(after)
+    tick(wait)
+
+
+def window_on():
+    return bool(mem[0xFF40] & 0x20)
+
+
+def wrow(r):
+    base = 0x9C00 if mem[0xFF40] & 0x40 else 0x9800
+    t = ""
+    for x in range(20):
+        i = mem[base + r * 32 + x] - FONT_BASE
+        t += CHARS[i] if 0 <= i < len(CHARS) else "|"
+    return t.strip("|").strip()
+
+
+def screen_text():
+    return " / ".join(wrow(r) for r in range(18) if wrow(r))
+
+
+n_shot = [0]
 
 
 def shot(name):
     if SHOTS:
-        pb.screen.image.save(os.path.join(SHOTS, name + ".png"))
+        os.makedirs(SHOTS, exist_ok=True)
+        n_shot[0] += 1
+        pb.screen.image.resize((480, 432)).save(os.path.join(SHOTS, "%02d_%s.png" % (n_shot[0], name)))
 
 
-def state():
-    return M[sym["_state"]]
+def name_of(dlg):
+    return dlg
 
 
-def room():
-    return M[sym["_cur_room"]]
-
-
-def flags16(name):
-    return M[sym[name]] | M[sym[name] + 1] << 8
-
-
-def clue(bit):
-    return bool(M[sym["_clue_flags"]] & bit)
-
-
-def has(bit):
-    return bool(flags16("_game_flags") & bit)
-
-
-def place(x, y):
-    p = sym["_player"]
-    M[p], M[p + 1], M[p + 2], M[p + 3] = x & 255, (x >> 8) & 255, y & 255, (y >> 8) & 255
-
-
-def win(x, y):
-    base = 0x9C00 if M[0xFF40] & 0x40 else 0x9800
-    return M[0, base + y * 32 + x]
-
-
-def oam(i):
-    a = 0xFE00 + i * 4
-    return M[a], M[a + 1], M[a + 2], M[a + 3]
-
-
-# ---------------------------------------------------------------- mini-games
-def play_petanque():
-    jack = next((c for c in range(1, 19) if win(c, 3) == H["GLYPH_DOT"]), None)
-    cur = next((c for c in range(2, 18) if win(c, 5) == H["GLYPH_BAR_CURSOR"]), None)
-    if jack is not None and cur == jack:
-        press("a", 2, 2)
-    else:
-        run(1)
-
-
-def play_find():
-    who = None
-    for i in range(6):
-        y, x, t, a = oam(24 + i * 2)
-        if y and (a & 7) == 6:
-            who = i
-    hand = oam(16)[1]
-    if who is None:
-        run(1)
-        return
-    target = [12, 36, 60, 84, 108, 132][who] + 8
-    if hand < target:
-        press("right", 2, 4)
-    elif hand > target:
-        press("left", 2, 4)
-    else:
-        press("a", 2, 4)
-
-
-def play_jazz():
-    if win(4, 3) == H["GLYPH_NOTE"] or win(3, 3) == H["GLYPH_NOTE"]:
-        press("a", 2, 6)
-    else:
-        run(1)
-
-
-def play_spam():
-    press("a", 2, 3)
-
-
-def play_game():
-    if room() == H["ROOM_BASPORT"] and any(oam(24 + i * 2)[0] for i in range(6)):
-        play_find()
-    elif win(3, 2) == H["GLYPH_ARROW_DOWN"] and win(3, 4) in (H["GLYPH_PIPE"], H["GLYPH_HEART"]):
-        play_jazz()
-    elif any(win(c, 5) in (H["GLYPH_BAR"], H["GLYPH_BAR_CURSOR"]) for c in range(2, 18)):
-        play_petanque()
-    else:
-        play_spam()
-
-
-def settle(limit=6000, choice=0):
-    """Press through dialogues, rule cards and games until walking again."""
-    quiet = 0
-    for _ in range(limit):
-        s = state()
-        if s == ST_WALK:
-            quiet += 1
-            run(1)
-            if quiet > 40:
-                return True
-            continue
-        quiet = 0
-        if s in (ST_DIALOGUE, ST_HOWTO):
+def read_dialogue(choice=0, shot_name=None, max_pages=40):
+    """Page through the open dialogue (and the ones that follow it).
+    choice: the option taken at every choice. Returns the text seen."""
+    seen = []
+    shot_done = False
+    for _ in range(max_pages):
+        tick(50)
+        st = state()
+        if st == ST_HOWTO:
+            seen.append("<howto %s>" % wrow(3))
+            shot("howto_" + wrow(3).replace(" ", "_")[:12])
+            tap("a", 10)
+            return seen
+        if st != ST_DIALOGUE or wrow(1) in ("A LINE FOR MY POEM", "THE ROUTE"):
+            return seen
+        if shot_name and not shot_done:
+            shot(shot_name)
+            shot_done = True
+        if any("▶" in wrow(r) for r in range(1, 5)):
+            seen.append("<choice %d>" % choice)
             if choice:
-                press("right", 2, 2)
-            press("a", 3, 8)
-        elif s == ST_GAME:
-            play_game()
-        elif s in (ST_METRO, ST_END, ST_DAWN, ST_EPILOGUE):
+                tap("right", 4)
+            tap("a", 10)
+            continue
+        seen.append(wrow(1) + " " + wrow(3))
+        tap("a", 4)
+    return seen
+
+
+def talk(x, y, choice=0, shot_name=None):
+    """Stand above the NPC at (x, y), face down, press A, read it all."""
+    place(x, y - 12, 0)
+    tap("a", 4)
+    return read_dialogue(choice, shot_name)
+
+
+def look(tx, ty, d=1, choice=0, shot_name=None):
+    """Stand below tile (tx, ty) facing up (d=1) and press A."""
+    if d == 1:
+        place(tx * 8 - 4, ty * 8 - 1, 1)
+    tap("a", 4)
+    return read_dialogue(choice, shot_name)
+
+
+def wait_walk(limit=900):
+    for _ in range(limit):
+        if state() == ST_WALK:
             return True
-        else:
-            press("b")
+        tick(1)
     return False
 
 
-def talk(x, y, choice=0):
-    """Stand below the NPC (or thing) at pixel (x, y), face up, press A."""
-    settle()
-    place(x, y + 8)
-    press("up", 2, 4)
-    place(x, y + 8)
-    press("a")
-    return settle(choice=choice)
+def close_caption():
+    tick(4)
+    if state() == ST_WALK and window_on():
+        tap("b", 6)
 
 
-def look(tx, ty):
-    """Examine the hotspot tile (tx, ty) from the tile below it."""
-    settle()
-    place(tx * 8 - 4, ty * 8 - 2)      # feet in row ty + 1, facing row ty
-    press("up", 2, 4)
-    place(tx * 8 - 4, ty * 8 - 2)
-    press("a")
-    return settle()
-
-
-def walk(direction, x, y, frames_=200):
-    settle()
-    place(x, y)
-    start = room()
-    pb.button_press(direction)
-    for _ in range(frames_):
-        run(1)
-        if room() != start:
+# ------------------------------------------------------------ mini-games
+def play_cups():
+    for _ in range(1200):
+        tick(1)
+        if wrow(1).startswith("Which cup"):
             break
-    pb.button_release(direction)
-    run(90)
-    settle()
+    tick(4)
+    shot("game_cups")
+    want = u8("cup_where")
+    if want == 0:
+        tap("left", 6)
+    elif want == 2:
+        tap("right", 6)
+    tap("a", 10)
 
 
-def ride(stop, hot=None):
-    """Use the métro at hotspot tile hot (x, y), buy if needed, ride to stop."""
-    for _ in range(3):
-        if hot:
-            look(*hot)
-        if state() == ST_METRO:
-            break
-        settle()
-    if state() != ST_METRO:
+def play_garland(miss=0):
+    for f in range(3000):
+        tick(1)
+        if f == 150:
+            shot("game_garland")
+        if state() != ST_GAME:
+            return
+        if u8("gl_timer") > 2 and u8("gl_timer") < 60:
+            k = ["left", "up", "right"][u8("gl_want")]
+            if miss:
+                k = ["right", "left", "up"][u8("gl_want")]
+            tap(k, 2)
+
+
+def play_polka():
+    a = sym["_pk_col"]
+    for f in range(4000):
+        tick(1)
+        if f == 400:
+            shot("game_polka")
+        if state() != ST_GAME:
+            return
+        if any(mem[a + i] == 3 for i in range(3)):
+            tap("a", 1)
+            tick(3)
+
+
+def play_chase():
+    for f in range(40 * 60):
+        if f == 60:
+            shot("game_chase")
+        if state() != ST_GAME:
+            return
+        tx, ty = s16(sym["_thief_x"]), s16(sym["_thief_y"])
+        px, py = player()
+        if abs(tx - px) > abs(ty - py):
+            b = "right" if tx > px else "left"
+        else:
+            b = "down" if ty > py else "up"
+        pb.button_press(b)
+        tick(3)
+        pb.button_release(b)
+
+
+def play_bakery():
+    seq = [mem[sym["_order_seq"] + i] for i in range(4)]
+    tick(30)
+    for b in seq:
+        tap("right" if b else "left", 10)
+    shot("game_bakery")
+    tick(100)
+
+
+def play_feed():
+    for i in range(8):
+        tap("a", 20)
+        if i == 3:
+            shot("game_feed")
+        tick(50)
+    tick(200)
+
+
+def play_order():
+    tick(30)
+    shot("game_order")
+    tick(370)
+
+
+def finish_game(kind):
+    """After a rules card or a talk that starts a game, play it."""
+    tick(20)
+    if state() == ST_HOWTO:
+        tap("a", 10)
+    if state() != ST_GAME:
+        print("  (no game for %s: state %d)" % (kind, state()))
         return False
-    run(30)
-    start = 1 if room() == H["ROOM_METRO"] else 0
-    for _ in range((stop - start) % 4):
-        press("down")
-    press("a")
-    run(150)
-    settle()
+    {"cups": play_cups, "garland": play_garland, "polka": play_polka, "chase": play_chase,
+     "bakery": play_bakery, "feed": play_feed, "order": play_order}[kind]()
     return True
 
 
-# ---------------------------------------------------------------- the story
-run(200)
-press("start")
-run(40)
-press("a")            # English
-run(40)
-for _ in range(6):
-    press("b", after=20)
-run(60)
-settle()
-check(room() == H["ROOM_BALTARD"], "new game starts in rue Baltard")
-shot("01_baltard")
+def choose_line(k):
+    """The line-choice screen: Down k-1 times, A."""
+    for _ in range(300):
+        tick(1)
+        if wrow(1) == "A LINE FOR MY POEM":
+            break
+    check(wrow(1) == "A LINE FOR MY POEM", "line choice screen")
+    shot("line_choice")
+    for _ in range(k - 1):
+        tap("down", 6)
+    tap("a", 20)
 
-talk(64, 40)
-check(has(H["F_MET_FERNAND"]), "Fernand: the plate is stolen")
-# Save and quit (notebook, SELECT, "Save and quit", Yes), then Continue
-settle()
-before = (room(), M[sym["_player"]], M[sym["_player"] + 2])
-press("start", after=60)
-check(state() == ST_NOTEBOOK, "START: the notebook")
-press("select", after=40)
-press("down")
-press("a", after=40)
-press("up")
-press("a", after=120)
-check(not has(H["F_MET_FERNAND"]), "save and quit: back at the title (RAM reset)")
-run(200)
-press("start")
-run(40)
-press("a")            # English
-run(40)
-press("a", after=90)  # Continue
-settle()
-check(has(H["F_MET_FERNAND"]) and (room(), M[sym["_player"]], M[sym["_player"] + 2]) == before,
-      "continue after quitting: same place and story")
-walk("down", 72, 124)
-check(room() == H["ROOM_QUAI"], "rue Baltard -> the quai")
-talk(40, 46)
-check(clue(H["K_TRAIL"]) and has(H["F_TICKET"]), "Mme Roux: red scarf, a métro ticket")
-walk("up", 72, 30)
-check(room() == H["ROOM_BALTARD"], "back to rue Baltard")
-walk("right", 72, 104)
-check(room() == H["ROOM_METRO"], "down into the métro")
-check(ride(H["STOP_CITE"], (4, 8)), "métro map opens with the ticket")
-check(room() == H["ROOM_FLEURS"], "ride to Cité")
-shot("02_cite")
 
-walk("left", 40, 124)
-check(room() == H["ROOM_DAUPHINE"], "Cité -> Place Dauphine")
-for _ in range(8):
-    talk(56, 96)
-    if clue(H["K_NAME"]):
-        break
-check(clue(H["K_NAME"]), "pétanque won: his name")
-walk("right", 120, 124)
-walk("right", 120, 124)
-check(room() == H["ROOM_NOTREDAME"], "-> Notre-Dame")
-talk(104, 112)
-check(has(H["F_NUMBER"]), "the clocharde: a phone number")
-walk("left", 40, 124)
-check(room() == H["ROOM_FLEURS"], "-> back to the flower market")
-check(ride(H["STOP_STMICHEL"], (3, 11)), "métro from Cité (buys a ticket)")
-check(room() == H["ROOM_STMICHEL"], "ride to Saint-Michel")
-shot("03_stmichel")
+def route():
+    for _ in range(300):
+        tick(1)
+        if wrow(1) == "THE ROUTE":
+            break
+    check(wrow(1) == "THE ROUTE", "route map")
+    tick(30)
+    shot("route")
+    tap("a", 20)
+    wait_walk()
+    tick(60)
 
-look(7, 11)
-check(has(H["F_MUTE"]), "the fountain: a trumpet mute")
-walk("right", 120, 124)
-check(room() == H["ROOM_HUCHETTE"], "-> rue de la Huchette")
-talk(88, 92)
-check(has(H["F_INSIDE"]), "the doorman lets you in")
-walk("up", 76, 92)
-check(room() == H["ROOM_CAVEAU"], "-> the jazz cellar")
-for _ in range(8):
-    talk(72, 40)
-    if clue(H["K_HIDE"]):
+
+# ------------------------------------------------------------ boot
+tick(240)
+shot("title")
+tap("start", 30)
+check(wrow(5) == "LANGUAGE", "language menu")
+tap("a", 30)
+shot("intro")
+for _ in range(3):
+    tap("a", 20)
+wait_walk()
+tick(60)
+check(room() == H["ROOM_GRENIER"], "starts in the attic")
+check(u8("money") == 2, "two sous")
+shot("attic")
+close_caption()
+
+# chapter 0
+print(read_dialogue() or "", end="")
+talk(88, 94)                                  # the cat
+look(13, 10)                                  # the desk
+look(11, 10)                                  # secret: rain
+check(mem[sym["_secret_flags"]] & 1, "secret: rain on the skylight")
+place(72, 120, 0)
+pb.button_press("down"); tick(40); pb.button_release("down"); tick(60)
+check(room() == H["ROOM_RUE"], "down to the street")
+shot("rue")
+t = talk(44, 98, shot_name="pichon")
+check(any("PICHON" in s for s in t), "Mme Pichon talks")
+t = talk(96, 108, choice=0)                   # buy L'Auto
+check(has("PAPER") and u8("money") == 1, "bought L'Auto (one sou)")
+close_caption()
+talk(118, 126)                                # the painter
+place(150, 120, 3)
+pb.button_press("right"); tick(30); pb.button_release("right"); tick(60)
+check(room() == H["ROOM_PLACE"], "right: place Saint-Sulpice")
+shot("place")
+place(150, 120, 3)
+pb.button_press("right"); tick(30); pb.button_release("right"); tick(60)
+check(room() == H["ROOM_EGLISE"], "right: the omnibus")
+shot("eglise")
+
+# chapter 1
+t = talk(140, 104, shot_name="hesse")
+check(has("ASKED") and u8("chapter") == 1, "Hesse asks for flowers: chapter 1")
+place(4, 128, 2)
+pb.button_press("left"); tick(20); pb.button_release("left"); tick(60)
+check(room() == H["ROOM_PLACE"], "back to the square")
+talk(36, 106)                                 # mimosa
+check(has("MIMOSA"), "mimosa")
+close_caption()
+talk(128, 100, choice=1)                      # "Large"
+check(has("ROSES"), "roses")
+close_caption()
+talk(96, 124, choice=0)                       # Lili: cups
+finish_game("cups")
+read_dialogue()
+check(has("VIOLETS"), "violets (cups won)")
+close_caption()
+talk(56, 128)                                 # the man with a pipe
+check(u8("extra_flags") & G["X_PIPE"], "extra: the man with a pipe")
+close_caption()
+look(12, 12)                                  # secret: lions
+place(150, 120, 3)
+pb.button_press("right"); tick(30); pb.button_release("right"); tick(60)
+t = talk(140, 104, choice=0)                  # Hesse: ready
+finish_game("garland")
+read_dialogue()
+wait_walk()
+tick(60)
+check(has("DRESSED") and room() == H["ROOM_EGLISE2"], "garland: the omnibus is dressed")
+shot("eglise2")
+close_caption()
+look(0, 15, d=1)
+t = talk(140, 104, choice=0)                  # Go: noon bell
+choose_line(int(LINES[0]))
+route()
+check(u8("chapter") == 2 and room() == H["ROOM_IMPERIALE"], "chapter 2 on the upper deck")
+shot("imperiale")
+close_caption()
+
+# chapter 2
+talk(140, 98)                                 # conductor: ticket
+check(mem[sym["_album_flags"]] & 0x20, "album: ticket")
+close_caption()
+look(14, 11)                                  # wreath 2: ribbon
+close_caption()
+place(72, 130, 0)
+pb.button_press("down"); tick(30); pb.button_release("down"); tick(40)
+check(room() == H["ROOM_IMPERIALE"], "stairs closed before the song")
+read_dialogue()
+talk(40, 100, choice=0)
+finish_game("polka")
+t = read_dialogue()
+check(has("SANG"), "polka sung")
+place(72, 124, 0)
+pb.button_press("down"); tick(40); pb.button_release("down"); tick(60)
+check(room() == H["ROOM_QUAI"], "down to the quai")
+shot("quai")
+talk(52, 98, choice=0)                        # postcard
+check(has("CARD"), "postcard")
+close_caption()
+look(2, 11, choice=0)                         # parapet: the wind
+finish_game("chase")
+read_dialogue()
+check(u8("extra_flags") & G["X_HAT"], "extra: caught the hat")
+close_caption()
+place(140, 110, 3)
+tap("a", 4)
+read_dialogue(choice=0)
+choose_line(int(LINES[1]))
+route()
+check(u8("chapter") == 3 and room() == H["ROOM_FAUBOURG"], "chapter 3, faubourg Saint-Martin")
+shot("faubourg")
+close_caption()
+
+# chapter 3
+talk(144, 112)
+check(has("HORSES_ASK"), "Hesse needs horses")
+place(10, 100, 1)
+pb.button_press("up"); tick(30); pb.button_release("up"); tick(60)
+check(room() == H["ROOM_COUR"], "through the gate: the yard")
+shot("cour")
+talk(76, 84)
+check(has("LEADING"), "leading the horses")
+for _ in range(60):
+    tick(1)
+place(72, 120, 0)
+pb.button_press("down"); tick(60); pb.button_release("down"); tick(60)
+check(room() == H["ROOM_FAUBOURG"], "back in the faubourg with the horses")
+# walk: wait in the alcove, let a cab pass, then go along the road
+place(8, 120, 0)
+tick(10)
+n_shot_cab = [0]
+spooked = 0
+for attempt in range(6):
+    while u8("cab_on"):
+        tick(1)
+    tick(5)
+    for _ in range(300):
+        px, py = player()
+        if py < 120:
+            b = "down"
+        else:
+            b = "right"
+        pb.button_press(b); tick(1); pb.button_release(b)
+        if u8("cab_on") and abs(s16(sym["_cab_x"]) - player()[0]) < 60 and not n_shot_cab[0]:
+            shot("escort_cab")
+            n_shot_cab[0] = 1
+        if state() != ST_WALK or room() != H["ROOM_FAUBOURG"]:
+            break
+    if room() == H["ROOM_FAUBOURG2"] or has("FOUR"):
         break
-check(clue(H["K_HIDE"]), "jazz won: where he sleeps")
-shot("04_caveau")
-walk("down", 76, 124)
-check(room() == H["ROOM_HUCHETTE"], "back up to the street")
-walk("left", 40, 124)
-check(room() == H["ROOM_STMICHEL"], "-> Saint-Michel")
-check(ride(H["STOP_STGERMAIN"], (16, 11)), "métro from Saint-Michel")
-check(room() == H["ROOM_STGERMAIN"], "ride to Saint-Germain")
-walk("right", 120, 124)
-check(room() == H["ROOM_TERRASSE"], "-> the café terrace")
-talk(48, 96)
-check(clue(H["K_HEART"]), "the old poet: why he took it")
-walk("left", 100, 86)
-check(room() == H["ROOM_STGERMAIN"], "-> back to the church")
-check(ride(H["STOP_STMICHEL"], (3, 11)), "métro from Saint-Germain (free when broke)")
-check(room() == H["ROOM_STMICHEL"], "back to Saint-Michel")
-walk("left", 16, 104)
-check(room() == H["ROOM_BASPORT"], "down to the low quay")
-for _ in range(4):
-    talk(72, 96)
-    if clue(H["K_PLATE"]):
+    if state() == ST_DIALOGUE:
+        spooked += 1
+        shot("spooked")
+        read_dialogue()
+        place(8, 120, 0)
+check(has("FOUR"), "four horses (spooked %d times)" % spooked)
+shot("faubourg2")
+read_dialogue(choice=1)                       # Wait: look around first
+wait_walk()
+close_caption()
+talk(144, 112, choice=0)                      # Board
+choose_line(int(LINES[2]))
+route()
+check(u8("chapter") == 4 and room() == H["ROOM_ALLEMAGNE"], "chapter 4, rue d'Allemagne")
+shot("allemagne")
+close_caption()
+
+# chapter 4
+place(36, 100, 1)
+pb.button_press("up"); tick(30); pb.button_release("up"); tick(60)
+check(room() == H["ROOM_BISTRO"], "into the bistro")
+shot("bistro")
+talk(52, 80)
+finish_game("order")
+read_dialogue()
+check(has("ORDER"), "the patron's order")
+talk(124, 80)                                 # the man in velvet
+check(u8("extra_flags") & G["X_VELVET"], "extra: the man in velvet")
+close_caption()
+place(72, 118, 0)
+pb.button_press("down"); tick(40); pb.button_release("down"); tick(60)
+check(room() == H["ROOM_ALLEMAGNE"], "out of the bistro")
+talk(128, 100)
+finish_game("bakery")
+read_dialogue()
+check(has("BREAD"), "croissants from the baker")
+close_caption()
+place(36, 100, 1)
+pb.button_press("up"); tick(30); pb.button_release("up"); tick(60)
+talk(100, 116, choice=0)
+choose_line(int(LINES[3]))
+route()
+check(u8("chapter") == 5 and room() == H["ROOM_DEPOT"], "chapter 5, the depot")
+shot("depot")
+close_caption()
+
+# chapter 5
+talk(16, 134)                                 # columnist
+check(u8("extra_flags") & G["X_COLUMN"], "extra: the columnist")
+close_caption()
+talk(104, 118, choice=0)
+finish_game("feed")
+read_dialogue()
+check(has("FED"), "the horses' lunch")
+choose_line(int(LINES[4]))
+for _ in range(200):
+    tick(1)
+    if state() == ST_POEM:
         break
-check(clue(H["K_PLATE"]), "found Lulu: the plate")
-shot("05_lulu")
-walk("right", 140, 104)
-check(room() == H["ROOM_STMICHEL"], "back up to Saint-Michel")
-check(ride(H["STOP_HALLES"], (16, 11)), "métro home")
-check(room() == H["ROOM_METRO"], "ride to Les Halles")
-walk("down", 76, 124)
-check(room() == H["ROOM_BALTARD"], "up to rue Baltard")
-talk(64, 40)
-check(has(H["F_SOLVED"]), "the plate goes back to Fernand")
-for _ in range(3000):           # flowers, dawn, epilogue, the end
-    s = state()
-    if s == ST_END:
-        break
-    if s == ST_GAME:
-        play_game()
-    else:
-        press("a" if s != ST_WALK else "start", 3, 10)
-shot("06_end")
-check(state() == ST_END, "THE END screen reached")
-press("start", after=30)          # the next episode's hook
-check(state() == ST_END, "START: the hook")
-press("start", after=90)          # its footer: START: title
-check(not has(H["F_SOLVED"]), "START again: back at the title")
-print("%d frames (%.1f min of play)" % (frames, frames / 60 / 60))
-pb.stop(save=False)
-print("FAILED: %d" % len(failures) if failures else "ALL OK")
+check(state() == ST_POEM, "the poem")
+tick(30)
+shot("poem")
+print("  poem: " + screen_text())
+tap("a", 30)
+check(state() == ST_ENDING, "ending")
+shot("ending")
+print("  ending: " + screen_text())
+tap("a", 30)
+check(state() == ST_EPILOGUE, "epilogue")
+shot("epilogue")
+tap("a", 30)
+check(state() == ST_END, "end screen")
+shot("end")
+print("  end: " + screen_text())
+tap("start", 30)
+shot("teaser")
+
+print("\n%d failure(s)" % len(failures))
 sys.exit(1 if failures else 0)

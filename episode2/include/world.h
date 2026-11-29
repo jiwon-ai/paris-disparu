@@ -33,11 +33,13 @@ typedef struct {
 } npc_def_t;
 
 #define AMBIENCE_NONE   0
-#define AMBIENCE_STREET 1   /* market noise louder towards the east */
-#define AMBIENCE_MARKET 2   /* constant, busy */
-#define AMBIENCE_HALL   3   /* inside the pavilion, echoing */
+#define AMBIENCE_STREET 1   /* now and then a knock */
+#define AMBIENCE_CROWD  2   /* constant, busy */
+#define AMBIENCE_HOOVES 3   /* hooves on the setts */
 #define AMBIENCE_CAFE   4   /* cups and saucers */
 #define AMBIENCE_RIVER  5   /* water against the quay */
+#define AMBIENCE_FOUNTAIN 6 /* the fountain */
+#define AMBIENCE_RAIN   7   /* rain on the skylight */
 
 typedef struct {
     const npc_def_t *npcs;
@@ -55,9 +57,7 @@ extern uint8_t cur_room;
 
 void world_load(uint8_t room);
 void world_reload_tiles(void);   /* scenery tiles of cur_room back into VRAM bank 1 */
-extern uint8_t dawn_stage;                       /* quests done, 0-4: the clock and the sky */
-void world_dawn(uint8_t stage);
-extern palette_color_t bg_live[32];             /* tonight's background palettes */                  /* set it and recolour the night now */
+extern palette_color_t bg_live[32];             /* the room's background palettes */
 uint8_t world_solid(int16_t px, int16_t py);     /* pixel coordinates */
 uint8_t world_hotspot(int16_t px, int16_t py);   /* hotspot id or NO_DIALOGUE */
 uint8_t world_door(int16_t px, int16_t py);      /* door index or NO_EXIT */

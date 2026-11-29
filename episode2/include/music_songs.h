@@ -3,12 +3,17 @@
 #define MUSIC_SONGS_H
 
 #define SONG_TITLE 1
-#define SONG_STREET 2
-#define SONG_MARKET 3
-#define SONG_CAFE 4
-#define SONG_RIVER 5
-#define SONG_METRO 6
-#define SONG_GAME 7
-#define SONG_COUNT 7
+#define SONG_ATTIC 2
+#define SONG_STREET 3
+#define SONG_CHURCH 4
+#define SONG_POLKA 5
+#define SONG_RIDE 6
+#define SONG_RIVER 7
+#define SONG_GALLOP 8
+#define SONG_CAFE 9
+#define SONG_DEPOT 10
+#define SONG_FINAL 11
+#define SONG_GAME 12
+#define SONG_COUNT 12
 
 #endif

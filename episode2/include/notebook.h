@@ -5,30 +5,33 @@
 #include <stdint.h>
 
 /* Full-screen pages on the window layer. */
-void notebook_show(void) BANKED;   /* START: goal, clues found, phone numbers known */
-uint16_t ambience_play(uint8_t r) BANKED;   /* a room sound; frames to the next */
-void coin_note(void) BANKED;
-void rat_update(uint8_t walking) BANKED;
-void bubble_update(uint8_t npc) BANKED;
-extern uint8_t npc_tile[8];                /* VRAM bank-1 tile of each NPC of this room */
-uint8_t pool_tile(uint8_t f) BANKED;     /* VRAM bank-1 tile of sprite f, loaded if needed */
-void pool_load(void) BANKED;               /* copy this room's bank-1 sprites into VRAM */    /* speech bubble over NPC npc (NO_BARK: none) */   /* the rat by the Bourse (OAM 18-19) */            /* caption: a coin picked up */
-void day_start(void) BANKED;        /* ending: daybreak on the quai */
-uint8_t day_update(uint8_t pressed) BANKED;   /* 1 when the player goes on */
-void end_show(void) BANKED;        /* the mystery is solved */
-void goal_print(uint8_t y) BANKED; /* current goal, two rows, in the open box */
-void intro_show(uint8_t page) BANKED;
-void extras_show(void) BANKED;
+void notebook_show(void) BANKED;   /* START: chapter, goal, quests, coins */
 void nb_open(void) BANKED;             /* START: the notebook's first page */
-void nb_turn(uint8_t right) BANKED;    /* left/right: notebook, poem, extras, album, mysteries */
-void epilogue_show(void) BANKED;   /* 3 March 1969: the lorries leave */
+void nb_turn(uint8_t right) BANKED;    /* left/right: notebook, poem, extras, album */
+void extras_show(void) BANKED;
+void album_show(void) BANKED;
+void goal_print(uint8_t y) BANKED;     /* current goal, two rows, in the open box */
+uint8_t goal_npc(void) BANKED;         /* NPC_* to talk to next, or 0xFF */
 uint8_t howto_has(uint8_t ev) BANKED;  /* a rules card exists for EV_* */
-void album_show(void) BANKED;   /* the vanished-Paris objects found */
-uint16_t notebook_number(void) BANKED;  /* the next phone number known, cycling (0 if none) */
-extern uint8_t notebook_exch;          /* ... and its exchange */
-uint8_t goal_npc(void) BANKED;          /* NPC_* to talk to next, or 0xFF */
-void howto_show(uint8_t ev) BANKED;     /* rules card before a mini-game (EV_*) */
-void teaser_show(void) BANKED;  /* explanation after the title, pages 0-2 */
+void howto_show(uint8_t ev) BANKED;    /* rules card before a mini-game (EV_*) */
+
+/* End of a chapter and the ending (blocking screens unless noted). */
+void line_choose(uint8_t c) BANKED;    /* chapter c (1-5): choose its line */
+void route_show(uint8_t c) BANKED;     /* the route map, the omnibus at stop c */
+void chapter_caption(void) BANKED;     /* caption: chapter title and goal (not blocking) */
+void poem_final(void) BANKED;          /* the finished poem (not blocking) */
+void ending_show(void) BANKED;         /* the depot hears it: one of three endings */
+void epilogue_show(void) BANKED;       /* Sunday 12 January 1913 */
+void end_show(void) BANKED;            /* the score */
+void teaser_show(void) BANKED;         /* the next episode */
+void intro_show(uint8_t page) BANKED;  /* explanation after the title, pages 0-2 */
+
+uint16_t ambience_play(uint8_t r) BANKED;   /* a room sound; frames to the next */
+void coin_note(void) BANKED;           /* caption: a coin picked up */
+void bubble_update(uint8_t npc) BANKED; /* speech bubble over NPC npc (NO_BARK: none) */
+extern uint8_t npc_tile[8];            /* VRAM bank-1 tile of each NPC of this room */
+uint8_t pool_tile(uint8_t f) BANKED;   /* VRAM bank-1 tile of sprite f, loaded if needed */
+void pool_load(void) BANKED;           /* copy this room's bank-1 sprites into VRAM */
 
 #define MENU_BACK 0xFF
 uint8_t menu_pick(const uint8_t *title, const uint8_t *sub,

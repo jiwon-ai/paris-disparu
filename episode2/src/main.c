@@ -16,7 +16,7 @@
 #include "ko.h"
 #include "world.h"
 
-enum { ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_METRO, ST_DIAL, ST_END, ST_GAME, ST_HOWTO, ST_DAWN, ST_EPILOGUE };
+enum { ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_POEM, ST_ENDING, ST_END, ST_GAME, ST_HOWTO, ST_EPILOGUE };
 
 uint8_t state;   /* not static: the PyBoy tests read it */
 static uint8_t cur_dialogue;
@@ -70,13 +70,6 @@ static void update_juice(void) {
     }
 }
 static const uint16_t fanfare_x[4] = { 1985, 1964, 1949, 1923 };   /* C7 G6 E6 C6, played backwards */
-
-static const uint8_t * const quest_name[QUEST_COUNT - 1] = {
-    txt_q_0, txt_q_1, txt_q_2, txt_q_3, txt_q_4
-};
-static const uint8_t * const quest_got[QUEST_COUNT - 1] = {
-    txt_q_0r, txt_q_1r, txt_q_2r, txt_q_3r, txt_q_4r
-};
 
 static uint8_t rng = 0x5A;
 
@@ -218,7 +211,7 @@ static void intro(void) {
    magic word and a checksum, so blank or random RAM reads as "no save". */
 #define SAVE_SIZE (13 + EVENT_SAVE_SIZE + 1)
 static uint8_t save_buf[SAVE_SIZE];
-static const uint8_t save_magic[4] = { 'P', 'E', '2', '1' };   /* Episode 2 */
+static const uint8_t save_magic[4] = { 'P', 'E', '1', '3' };   /* Episode 2, 1913 */
 
 static uint8_t save_sum(void) {
     uint8_t i, s = 0xA5;
@@ -285,7 +278,7 @@ static uint8_t continue_menu(void) {
     return sel == 0;
 }
 
-/* Key art: a night view of Les Halles (tools/title_art.py). Its tiles use
+/* Key art: the last omnibus (tools/title_art.py). Its tiles use
    VRAM bank 1, so the scenery tiles are reloaded afterwards. */
 static void title_screen(void) {
     uint8_t y, t = 0;
@@ -331,12 +324,7 @@ static void close_caption(void) {
     bark_from = NO_BARK;
 }
 
-/* Dawn creeps in with each quest done (the clock runs 3 a.m. to 7 a.m.). */
-static uint8_t dawn_now(void) {
-    uint8_t i, n = 0;
-    for (i = 0; i < QUEST_COUNT - 1; i++) n += quest_done(i);
-    return n;
-}
+static uint8_t escorting;         /* the horses' footsteps are set up */
 
 static void enter_room(uint8_t room) {
     close_caption();             /* nothing from the previous room stays behind */
@@ -346,6 +334,8 @@ static void enter_room(uint8_t room) {
     player_unstick();
     event_enter_room(room);
     encounter_place();
+    escort_reset();
+    escorting = (game_flags & F_LEADING) != 0;
     bark_armed = 0xFF;
     ambience_timer = 20;
     actors_draw();
@@ -358,9 +348,9 @@ static void change_room(uint8_t exit_code) {
     if (exit_code & PLAYER_DOOR) {
         const door_t *d = &rooms[cur_room].doors[exit_code & 0x3F];
         dest = d->room;
-        if (dest == ROOM_CAVEAU && !(game_flags & F_INSIDE)) {   /* the doorman */
-            player.y += 6;
-            open_dialogue(event_talk(NPC_DOORMAN));
+        if (dest == ROOM_QUAI && !(game_flags & F_SANG)) {   /* not while it rolls */
+            player.y -= 6;
+            open_dialogue(DLG_STAIRS_WAIT);
             return;
         }
         player_place(d->to_x, d->to_y, d->to_dir);
@@ -373,8 +363,25 @@ static void change_room(uint8_t exit_code) {
         default:        player.y = -9; break;
         }
     }
-    enter_room(dest);
+    enter_room(event_room(dest));
     save_write();
+}
+
+/* End of a chapter: a line for the poem, the route, the next chapter. */
+static void next_chapter(void) {
+    box_close();
+    actors_hide();
+    escort_hide();
+    line_choose(chapter);
+    route_show(chapter);
+    event_chapter_start();
+    player_place(chapter_x, chapter_y, DIR_UP);
+    enter_room(event_room(chapter_room));
+    save_write();
+    chapter_caption();
+    caption_timer = 360;
+    caption_note = 1;
+    fanfare = 32;
 }
 
 /* Start whatever an interaction returned: text, or an interactive sequence. */
@@ -419,58 +426,47 @@ static void open_dialogue(uint8_t d) {
         state = ST_HOWTO;
         return;
     }
-    if (d == EV_METRO) {
-        metro_start();
-        state = ST_METRO;
-    } else if (d == EV_DIAL) {
-        dial_start();
-        state = ST_DIAL;
-    } else if (d == EV_CUPS || d == EV_CHASE || d == EV_PETANQUE || d == EV_JAZZ
-               || d == EV_FIND || d == EV_TOSS) {
+    if (d == EV_CUPS || d == EV_CHASE || d == EV_GARLAND || d == EV_POLKA || d == EV_HAT
+        || d == EV_FEED || d == EV_ORDER || d == EV_BAKERY) {
         game_ev = d;
-        music_play(SONG_GAME);
+        music_play(d == EV_POLKA ? SONG_POLKA : SONG_GAME);
+        escort_hide();
         if (d == EV_CUPS) cups_start();
-        else if (d == EV_CHASE) { chase_start(); shake = 16; }   /* the bump */
-        else if (d == EV_PETANQUE) petanque_start();
-        else if (d == EV_JAZZ) jazz_start();
-        else if (d == EV_FIND) find_start();
-        else toss_start();
+        else if (d == EV_CHASE || d == EV_HAT) {
+            chase_hat = d == EV_HAT;
+            chase_start();
+            if (!chase_hat) shake = 16;   /* the bump */
+        }
+        else if (d == EV_GARLAND) garland_start();
+        else if (d == EV_POLKA) polka_start();
+        else if (d == EV_FEED) feed_start();
+        else if (d == EV_ORDER) order_start();
+        else bakery_start();
         state = ST_GAME;
-    } else if (d == EV_END) {    /* dawn over the flower bed, then the poem */
-        save_erase();
+    } else if (d == EV_CHAPTER) {
+        next_chapter();
+        state = ST_WALK;
+    } else if (d == EV_END) {    /* the last line, then the poem */
         box_close();
-        music_play(SONG_TITLE);
-        player_place(120, 100, DIR_UP);
-        enter_room(ROOM_EUSTACHE);
-        day_start();
-        state = ST_DAWN;
+        actors_hide();
+        line_choose(chapter);
+        save_erase();
+        music_play(SONG_FINAL);
+        poem_final();
+        state = ST_POEM;
     } else if (d == NO_DIALOGUE) {
         state = ST_WALK;
         save_write();
-        if (new_quest) {         /* the big moment: a quest is done */
-            uint8_t q = new_quest - 1;
-            new_quest = 0;
-            new_clue = 0;
-            box_open(6);
-            box_print(1, 1, txt_quest_done);
-            box_print(1, 2, quest_name[q]);
-            box_print(1, 3, quest_got[q]);
-            box_print(1, 4, txt_poem_new);     /* each quest: a line of the poem */
-            world_dawn(dawn_now());        /* an hour later: the sky pales */
-            caption_timer = 300;
-            caption_note = 1;
+        if (event_room(cur_room) != cur_room) {   /* the bus dressed, four horses */
+            int16_t x = player.x, y = player.y;
+            enter_room(event_room(cur_room));
+            encounter = 0;               /* the same street: nobody new comes up */
+            player.x = x;
+            player.y = y;
             fanfare = 32;
             sparkle = SPARKLE_FRAMES;
-        } else if (new_clue) {   /* tell the player the notebook changed */
-            new_clue = 0;
-            box_open(5);
-            box_print(1, 1, txt_new_clue);
-            goal_print(2);                 /* what to do next, at a glance */
-            caption_timer = 240;
-            caption_note = 1;
-            sound_confirm();
-            sparkle = SPARKLE_FRAMES;
-        } else if (new_extra | new_secret) {   /* a side goal done, or a secret */
+        }
+        if (new_extra | new_secret) {   /* a side goal done, or a secret */
             uint8_t sec = new_secret;
             new_extra = new_secret = 0;
             box_open(4);
@@ -507,16 +503,6 @@ static void open_dialogue(uint8_t d) {
     }
 }
 
-/* Moving water on the quai (Episode 1 tiles only). */
-static void animate_river(void) {
-    anim_frame++;
-    if (cur_room == ROOM_QUAI && !ko_borrowed && (anim_frame & 31) == 0) {
-        VBK_REG = VBK_ATTRIBUTES;     /* scenery tiles are in VRAM bank 1 */
-        set_bkg_data(TILE_WATER, 1, water_frames + ((anim_frame >> 5) & 1) * 16);
-        VBK_REG = VBK_TILES;
-    }
-}
-
 /* Lamp light breathes a little: palette 3 (street lamps) colours 2-3
    move between three close levels at random. */
 static const palette_color_t lamp_glow[3][2] = {
@@ -526,7 +512,8 @@ static const palette_color_t lamp_glow[3][2] = {
 };
 static void flicker_lamps(void) {
     uint8_t k;
-    if (anim_frame & 7) return;
+    anim_frame++;
+    if ((anim_frame & 7) || cur_room != ROOM_DEPOT) return;
     k = next_random() & 3;
     if (k == 3) k = 0;
     set_bkg_palette_entry(3, 2, lamp_glow[k][0]);
@@ -569,10 +556,12 @@ static void update_barks(void) {
    (one every 1-4 s), never a continuous noise. */
 /* Music for each room, in ROOM_* order (tools/music.py). */
 static const uint8_t room_song[ROOM_COUNT] = {
-    SONG_MARKET, SONG_STREET, SONG_CAFE, SONG_RIVER, SONG_METRO,   /* Les Halles */
-    SONG_STREET, SONG_STREET, SONG_STREET,                         /* Cité */
-    SONG_STREET, SONG_CAFE, SONG_GAME, SONG_RIVER,                 /* Saint-Michel */
-    SONG_STREET, SONG_CAFE                                         /* Saint-Germain */
+    SONG_ATTIC, SONG_STREET, SONG_STREET,          /* grenier, rue, place */
+    SONG_CHURCH, SONG_CHURCH,                      /* the omnibus at Saint-Sulpice */
+    SONG_RIDE, SONG_RIVER,                         /* the deck, the quai */
+    SONG_GALLOP, SONG_GALLOP, SONG_GALLOP,         /* faubourg, faubourg2, the yard */
+    SONG_STREET, SONG_CAFE,                        /* rue d'Allemagne, the bistro */
+    SONG_DEPOT
 };
 
 static void update_ambience(void) {
@@ -602,20 +591,19 @@ void main(void) {
         music_set_muted(save_buf[11]);
         player_place((int16_t)(save_buf[5] | ((uint16_t)save_buf[6] << 8)),
                      (int16_t)(save_buf[7] | ((uint16_t)save_buf[8] << 8)), save_buf[9]);
-        dawn_stage = dawn_now();
-        enter_room(save_buf[4]);
+        enter_room(event_room(save_buf[4]));
         box_open(5);
         box_print(1, 1, txt_save_back);
         goal_print(2);
     } else {
         intro();
-        player_place(72, 120, DIR_UP);
-        dawn_stage = 0;
-        money = 2;                         /* two coins in the poet's pocket */
-        enter_room(ROOM_BALTARD);
-        box_open(4);
+        player_place(72, 112, DIR_DOWN);
+        money = 2;                         /* two sous in the poet's pocket */
+        enter_room(ROOM_GRENIER);
+        box_open(5);
         box_print(1, 1, txt_caption);
         box_print(1, 2, txt_caption_2);
+        box_print(1, 3, txt_caption_3);
     }
     caption_timer = CAPTION_FRAMES;
     caption_note = 0;
@@ -679,15 +667,32 @@ void main(void) {
                 caption_note = 0;   /* a reminder: a call may replace it */
             }
             update_barks();
-            {
-                uint8_t who = encounter_update(1);
-                if (who == 2) {             /* the pickpocket: one coin gone */
-                    if (money) money--;
-                    shake = 12;
-                    open_dialogue(DLG_PICKPOCKET);
-                } else if (who) {
-                    open_dialogue(DLG_TRAMP_HELLO);
+            if (encounter_update(1) == 2) {   /* the pickpocket: one sou gone */
+                if (money) money--;
+                shake = 12;
+                open_dialogue(DLG_PICKPOCKET);
+                break;
+            }
+            if ((game_flags & F_LEADING) && (cur_room == ROOM_COUR || cur_room == ROOM_FAUBOURG)) {
+                uint8_t e;
+                if (!escorting) { escort_reset(); escorting = 1; }
+                e = escort_update();
+                if (e == ESC_SPOOKED) {     /* back to the gate, horses and all */
+                    shake = 16;
+                    player_place(6, 100, DIR_DOWN);
+                    escort_reset();
+                    open_dialogue(DLG_SPOOKED);
+                } else if (e == ESC_DELIVERED) {
+                    uint8_t d = event_delivered();
+                    escorting = 0;
+                    enter_room(event_room(cur_room));
+                    sparkle = SPARKLE_FRAMES;
+                    fanfare = 32;
+                    open_dialogue(d);
                 }
+            } else if (escorting) {
+                escort_hide();
+                escorting = 0;
             }
             update_ambience();
             music_play(room_song[cur_room]);   /* no-op while it already plays */
@@ -703,26 +708,6 @@ void main(void) {
                 open_dialogue(event_after(cur_dialogue, dialogue_choice));
             }
             break;
-
-        case ST_METRO: {
-            uint8_t r = metro_update();
-            if (r == MG_SUCCESS) {
-                event_metro(metro_choice);
-                sound_confirm();
-                player_place(metro_x, metro_y, DIR_DOWN);
-                enter_room(metro_room);
-                save_write();
-                state = ST_WALK;
-            } else if (r == MG_FAIL) state = ST_WALK;
-            break;
-        }
-
-        case ST_DIAL: {
-            uint8_t r = dial_update();
-            if (r == MG_SUCCESS) open_dialogue(event_dial_result(dial_number()));
-            else if (r == MG_FAIL) state = ST_WALK;   /* hung up: token kept */
-            break;
-        }
 
         case ST_NOTEBOOK:
             if (joy_pressed & (J_START | J_B)) {
@@ -746,24 +731,37 @@ void main(void) {
         case ST_GAME: {
             uint8_t r;
             if (game_ev == EV_CUPS) r = cups_update();
-            else if (game_ev == EV_CHASE) r = chase_update();
-            else if (game_ev == EV_PETANQUE) r = petanque_update();
-            else if (game_ev == EV_JAZZ) r = jazz_update();
-            else if (game_ev == EV_FIND) r = find_update();
-            else r = toss_update();
+            else if (game_ev == EV_CHASE || game_ev == EV_HAT) r = chase_update();
+            else if (game_ev == EV_GARLAND) r = garland_update();
+            else if (game_ev == EV_POLKA) r = polka_update();
+            else if (game_ev == EV_FEED) r = feed_update();
+            else if (game_ev == EV_ORDER) r = order_update();
+            else r = bakery_update();
             if (r != MG_RUNNING) open_dialogue(event_game_result(game_ev, r == MG_SUCCESS));
             break;
         }
 
-        case ST_DAWN:         /* daybreak; A/START after the caption: the end screen */
-            if (day_update(joy_pressed)) {
+        case ST_POEM:         /* the finished poem; A: what the depot does */
+            if (joy_pressed & (J_UP | J_DOWN)) {
+                if (box_more()) sound_blip();
+            } else if (joy_pressed & (J_A | J_START)) {
+                ending_show();
+                sound_confirm();
+                state = ST_ENDING;
+            }
+            break;
+
+        case ST_ENDING:       /* A: the next day */
+            if (joy_pressed & (J_UP | J_DOWN)) {
+                if (box_more()) sound_blip();
+            } else if (joy_pressed & (J_A | J_START)) {
                 epilogue_show();
                 sound_confirm();
                 state = ST_EPILOGUE;
             }
             break;
 
-        case ST_EPILOGUE:     /* 3 March 1969; START: the end screen */
+        case ST_EPILOGUE:     /* Sunday 12 January 1913; A: the end screen */
             if (joy_pressed & (J_UP | J_DOWN)) {
                 if (box_more()) sound_blip();
             } else if (joy_pressed & (J_START | J_A)) {
@@ -784,17 +782,16 @@ void main(void) {
             }
             break;
         }
-        actors_draw();
-        animate_river();
+        if (state < ST_POEM || state == ST_GAME || state == ST_HOWTO) actors_draw();
         if (fanfare) {           /* four rising notes, 8 frames apart */
             fanfare--;
             if ((fanfare & 7) == 7) sound_note(fanfare_x[fanfare >> 3], fanfare >= 8 ? 0x62 : 0x65);
         }
         update_markers();
         update_juice();
-        hud_update(state == ST_WALK || state == ST_DIALOGUE);   /* carried items, top-left */
+        if (state != ST_GAME) hud_update(state == ST_WALK || state == ST_DIALOGUE);   /* carried items, top-left */
         money_hud(state == ST_WALK || state == ST_NOTEBOOK);
         bubble_update(state == ST_WALK ? bark_from : NO_BARK);
-        if (state != ST_END && state != ST_DAWN) flicker_lamps();
+        flicker_lamps();
     }
 }

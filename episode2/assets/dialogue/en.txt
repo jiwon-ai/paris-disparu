@@ -18,10 +18,10 @@ Four stone lions guard the fountain. One of them looks bored stiff. You know the
 A poster: GRAND BALL, SATURDAY. Someone has drawn a moustache on the dancer.
 
 [secret_pigeon]
-A pigeon on the steps, with a sprig of mimosa in its beak. It looks very proud of itself.
+A pigeon on the lamp, with a sprig of mimosa in its beak. It looks very proud of itself.
 
 [secret_sleeper]
-The man on the bench is fast asleep. The singing doesn't wake him. Nothing will.
+The man at this table is fast asleep. The piano doesn't wake him. Nothing will.
 
 [secret_river]
 The river is fat and brown and in a hurry, like a man late for a funeral.
@@ -36,7 +36,7 @@ In the mirror the whole bistro, back to front. Even the clock is going home.
 The lamplighter's ladder leans on the post. Too early to light up. He must be in the bistro too.
 
 [secret_star]
-Through the glass roof, the first star. It came for the funeral.
+Up through the tall window, a patch of blue. The rain has stopped for the funeral.
 
 # ---------------------------------------------------------------- things to look at
 [gr_bed]
@@ -97,8 +97,13 @@ A wreath hangs on the rail. Its ribbon says: AU DERNIER OMNIBUS HIPPOMOBILE! PRI
 
 The man beside you laughs so hard his bowler falls off.
 
+[im_wreath_again]
+The ribbon flaps in the wind: PRIEZ POUR LUI!
+
 [im_wreath2]
 PRIEZ POUR LUI! Pray for him. You do, a little.
+
+A loose end of ribbon flutters into your hand. You keep it.
 
 [im_stairs]
 The little spiral stair. Going down it is easy. Coming up, everyone becomes a philosopher.
@@ -214,7 +219,7 @@ THE PAINTER: Go and see your funeral. I have a guitar to take apart.
 [hesse_hello]
 HESSE: Careful there, you're standing on Bijou's shadow.
 
-Thirty-six years I've driven this route. Today's the last.
+Thirty-six years with the Company. Today's my last.
 
 The gentleman from L'Auto wants the bus dressed up. Flowers, he says. Flowers!
 
@@ -240,7 +245,8 @@ HESSE: Hm. Bijou's wearing a rose on her ear. Again?
 ? Again | Wait
 
 [hesse_dressed]
-HESSE: Up you go, lad. Best seat in Paris, and today it's free.
+HESSE: Up you go, lad. Best seat in Paris, and today it's free. Ready?
+? Go | Wait
 
 [auto_hello]
 L'AUTO MAN: Progress, young man! Progress with a capital P and a bigger horn!
@@ -288,7 +294,7 @@ Here: roses from my wreath. He was run over by an omnibus, you know. Not fatally
 THE LADY: I shall follow the funeral in a motorcar. One must be modern, even in mourning.
 
 [lili_hello]
-LILI: I've got violets. You can have them if you guess which hand the sou is in.
+LILI: I've got violets. You can have them if you find the sou under my cups.
 
 Ready?
 ? Ready | No
@@ -352,6 +358,9 @@ There. Punched. Keep it: you won't get another like it.
 [conductor_again]
 CONDUCTOR: Thirty years I've punched tickets. Tomorrow they want me on a motorbus. It smells of petrol and hurry.
 
+[stairs_wait]
+CONDUCTOR: Not while we're rolling, young man. Sit down. Sing, if you must.
+
 [river_stop]
 The omnibus slows down by the river. Too many people on the road.
 
@@ -394,7 +403,8 @@ We need two more horses. There's a carter in the yard through that gate.
 HESSE: Two more horses, lad. The yard, through the big gate.
 
 [hesse_four]
-HESSE: Four! Look at them go, two and two. We'll get there yet.
+HESSE: Four! Look at them, two and two. We'll get there yet. All aboard?
+? Board | Wait
 
 [carter_hello]
 CARTER: Hesse wants horses? For the funeral? Ha.
@@ -465,10 +475,18 @@ MAN IN VELVET: This piece is called "Slow Music for an Omnibus That Is Already L
 [velvet_again]
 MAN IN VELVET: Do not applaud. It encourages me.
 
+[hesse_bistro]
+HESSE: One glass, then the last stretch. The girls are hungry. So am I.
+
+[hesse_go4]
+HESSE: Ready, lad? The girls can smell the croissants from here.
+? Go | Wait
+
 [bread_back]
 You carry the warm bags out. The whole street smells of butter.
 
 HESSE: Croissants? For my girls? Climb up, lad. Last stretch!
+? Go | Wait
 
 # ---------------------------------------------------------------- chapter 5: the depot
 [hesse_depot]
@@ -477,9 +495,11 @@ HESSE: Here we are. Home.
 Thirty-six years. You know what I'll miss? Their breathing in the morning. That's all.
 
 Give them their croissants, lad. You've earned it. They've earned it more.
+? Feed | Wait
 
 [hesse_feed]
 HESSE: Go on, the croissants. Bijou first, she sulks.
+? Feed | Wait
 
 [feed_done]
 HESSE: Look at them. Pompon's got crumbs on her nose.
@@ -524,13 +544,13 @@ PAPER BOY: L'AUTO! The last omnibus!
 HESSE: You there! Lad! Over here!
 
 [bark_flowers]
-FLOWER SELLER: Mimosa! A bit of sun!
+FLOWER SELLER: Mimosa! Sun!
 
 [bark_lady]
 THE LADY: Young man! My hat!
 
 [bark_lili]
-LILI: Guess which hand!
+LILI: Find the sou!
 
 [bark_singer]
 THE SINGER: Sing with us!

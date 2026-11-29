@@ -38,6 +38,9 @@ CHORDS = {   # root, third, fifth (pitch classes as note names, octave added bel
     "G": ("G", "B", "D"), "Am": ("A", "C", "E"), "A": ("A", "C#", "E"),
     "Bb": ("Bb", "D", "F"), "Gm": ("G", "Bb", "D"), "C7": ("C", "E", "Bb"),
     "B": ("B", "D#", "F#"),
+    "Bbm": ("Bb", "Db", "F"), "F7": ("F", "A", "Eb"), "Db": ("Db", "F", "Ab"),
+    "Ebm": ("Eb", "Gb", "Bb"), "G7": ("G", "B", "F"), "D7": ("D", "F#", "C"),
+    "A7": ("A", "C#", "G"), "Bm": ("B", "D", "F#"),
 }
 
 
@@ -75,30 +78,67 @@ SONGS = [
      "G#5:2 B5:2 E6:2 | D6:3 C6:1 B5:2 | C6:2 A5:2 E5:2 | A5:6 |"
      "A5:2 C6:2 F6:2 | E6:4 C6:2 | D6:2 F5:2 A5:2 | C6:4 A5:2 |"
      "E5:2 A5:2 C6:2 | B5:2 G#5:2 E5:2 | A5:6 | A4:2 C5:2 E5:2"),
-    ("STREET", 10, "waltz",
-     "C Am F G C Am Dm G",
-     "E5:4 G5:2 | A5:4 E5:2 | F5:2 A5:2 C6:2 | B5:4 r:2 |"
-     "C6:4 G5:2 | E5:4 A5:2 | F5:2 E5:2 D5:2 | D5:4 r:2"),
-    ("MARKET", 6, "polka",
-     "G G D D D D G G C C G G D D G G",
-     "D5:1 G5:1 B5:1 G5:1 | D6:2 B5:2 | A5:1 F#5:1 A5:1 D6:1 | C6:2 A5:2 |"
-     "F#5:1 A5:1 C6:1 A5:1 | F#5:2 D5:2 | G5:1 A5:1 B5:1 C6:1 | D6:2 r:2 |"
-     "E6:1 C6:1 G5:1 C6:1 | E6:2 C6:2 | D6:1 B5:1 G5:1 B5:1 | D6:2 B5:2 |"
-     "A5:1 B5:1 C6:1 A5:1 | F#5:2 A5:2 | G5:2 B5:1 D6:1 | G5:2 r:2"),
+    # the attic: slow, sparse, rain on the skylight
+    ("ATTIC", 14, "waltz",
+     "D Bm G A D Bm Em A",
+     "F#5:6 | D5:4 E5:2 | B4:6 | A4:4 r:2 |"
+     "F#5:4 A5:2 | B5:4 F#5:2 | G5:2 E5:2 B4:2 | C#5:6"),
+    # the street on a Saturday morning
+    ("STREET", 9, "waltz",
+     "C C G G7 G7 G7 C C F F C A7 Dm G7 C C",
+     "G5:2 E5:2 C5:2 | E5:3 D5:1 C5:2 | B4:2 D5:2 G5:2 | F5:6 |"
+     "F5:2 D5:2 B4:2 | D5:3 C5:1 B4:2 | C5:2 E5:2 G5:2 | C6:6 |"
+     "A5:2 C6:2 A5:2 | F5:3 E5:1 F5:2 | G5:2 E5:2 C5:2 | C#5:2 E5:2 A5:2 |"
+     "F5:2 A5:2 D6:2 | B5:3 A5:1 G5:2 | C6:2 G5:2 E5:2 | C5:6"),
+    # before Saint-Sulpice: stately, like a hymn
+    ("CHURCH", 12, "waltz",
+     "G C G D G C D G",
+     "B5:4 A5:2 | G5:4 E5:2 | D5:6 | F#5:4 A5:2 |"
+     "G5:2 B5:2 D6:2 | E6:4 C6:2 | A5:2 F#5:2 A5:2 | G5:6"),
+    # the funeral march sung as a polka (Chopin's march, public domain,
+    # bars 1-8; the rest is original)
+    ("POLKA", 6, "polka",
+     "Bbm Bbm F7 Bbm Bbm Bbm F7 Bbm Bbm Bbm Ebm F7 Db F7 Bbm Bbm",
+     "Bb4:2 Bb4:1 Bb4:1 | Bb4:2 Db5:1 C5:1 | C5:1 Bb4:1 Bb4:1 A4:1 | Bb4:4 |"
+     "Bb4:2 Bb4:1 Bb4:1 | Bb4:2 Db5:1 C5:1 | C5:1 Bb4:1 Bb4:1 A4:1 | Bb4:2 r:2 |"
+     "F5:1 Eb5:1 Db5:1 C5:1 | Db5:2 Bb4:2 | Eb5:1 Db5:1 C5:1 Bb4:1 | C5:2 F4:2 |"
+     "Db5:1 F5:1 Ab5:1 F5:1 | Eb5:1 C5:1 A4:1 C5:1 | Bb4:1 Db5:1 F5:1 Db5:1 | Bb4:2 r:2"),
+    # up on the deck, rolling
+    ("RIDE", 8, "waltz",
+     "D D A A A7 A7 D D G G D D A7 A7 D D",
+     "A5:2 F#5:2 D5:2 | F#5:2 A5:2 D6:2 | C#6:3 B5:1 A5:2 | E5:6 |"
+     "G5:2 E5:2 C#5:2 | E5:2 G5:2 A5:2 | F#5:2 A5:2 D6:2 | A5:6 |"
+     "B5:2 D6:2 B5:2 | G5:3 F#5:1 G5:2 | A5:2 F#5:2 D5:2 | A5:6 |"
+     "G5:2 E5:2 C#5:2 | E5:3 G5:1 B5:2 | D6:2 A5:2 F#5:2 | D5:6"),
+    ("RIVER", 12, "waltz",
+     "Dm Bb Gm A Dm Bb Gm A",
+     "A5:6 | F5:4 D5:2 | G5:4 Bb5:2 | A5:6 |"
+     "D6:4 C6:2 | Bb5:4 F5:2 | G5:2 Bb5:2 D6:2 | C#6:6"),
+    # faubourg Saint-Martin: horses at a trot
+    ("GALLOP", 5, "polka",
+     "G G D7 D7 D7 D7 G G C C G G D7 D7 G G",
+     "D5:1 G5:1 B5:1 G5:1 | D5:1 G5:1 B5:2 | C6:1 A5:1 F#5:1 A5:1 | D5:2 r:2 |"
+     "C5:1 F#5:1 A5:1 F#5:1 | C5:1 F#5:1 A5:2 | B5:1 G5:1 D5:1 G5:1 | B5:2 r:2 |"
+     "E5:1 G5:1 C6:1 G5:1 | E6:2 C6:2 | D6:1 B5:1 G5:1 B5:1 | D6:2 G5:2 |"
+     "F#5:1 A5:1 C6:1 A5:1 | F#5:1 E5:1 D5:2 | G5:1 B5:1 D6:1 B5:1 | G5:2 r:2"),
     ("CAFE", 8, "waltz",
      "F F C7 C7 C7 C7 F F Bb Bb F F C7 C7 F F",
      "C5:2 F5:2 A5:2 | C6:3 A5:1 F5:2 | G5:2 Bb5:2 E5:2 | G5:6 |"
      "E5:2 G5:2 Bb5:2 | D6:3 C6:1 Bb5:2 | A5:2 C6:2 F5:2 | F5:6 |"
      "D6:2 Bb5:2 F5:2 | D6:4 C6:2 | C6:2 A5:2 F5:2 | A5:4 G5:2 |"
      "Bb5:2 G5:2 E5:2 | G5:2 Bb5:2 C6:2 | A5:2 G5:2 E5:2 | F5:6"),
-    ("RIVER", 12, "waltz",
-     "Dm Bb Gm A Dm Bb Gm A",
-     "A5:6 | F5:4 D5:2 | G5:4 Bb5:2 | A5:6 |"
-     "D6:4 C6:2 | Bb5:4 F5:2 | G5:2 Bb5:2 D6:2 | C#6:6"),
-    ("METRO", 10, "polka",
-     "Em Em C C Am Am B B",
-     "E5:2 r:2 | G5:1 F#5:1 E5:2 | r:2 G5:2 | E5:4 |"
-     "A5:2 r:2 | C6:1 B5:1 A5:2 | F#5:2 D#5:2 | B4:4"),
+    # the depot: home, warm and a little sad
+    ("DEPOT", 10, "waltz",
+     "F Dm Bb C7 F Dm Gm C7 F F7 Bb Bbm F C7 F F",
+     "A5:4 C6:2 | D6:4 A5:2 | Bb5:2 D6:2 F6:2 | E6:6 |"
+     "F6:2 C6:2 A5:2 | D6:4 F5:2 | G5:2 Bb5:2 D6:2 | C6:6 |"
+     "A5:2 C6:2 F6:2 | Eb6:4 C6:2 | D6:2 Bb5:2 F5:2 | Db6:4 Bb5:2 |"
+     "C6:2 A5:2 F5:2 | G5:2 Bb5:2 E5:2 | F5:6 | F5:4 r:2"),
+    # the poem
+    ("FINAL", 11, "waltz",
+     "Am F C G Am F G C",
+     "E5:4 A5:2 | C6:4 A5:2 | G5:2 E5:2 C5:2 | D5:6 |"
+     "E5:2 A5:2 C6:2 | F6:4 E6:2 | D6:2 B5:2 G5:2 | C6:6"),
     ("GAME", 5, "polka",
      "C C G G F G C C",
      "C5:1 E5:1 G5:1 E5:1 | C6:2 G5:2 | B4:1 D5:1 G5:1 D5:1 | B5:2 G5:2 |"

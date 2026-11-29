@@ -51,18 +51,31 @@ uint8_t item_note(void) BANKED {
 #define HUD_TILE 240
 static const uint8_t hud_oam[HUD_MAX] = { 22, 23, 32, 33 };
 static const uint8_t hud_order[] = {        /* most useful first */
-    ITEM_PLATE, ITEM_TICKET, ITEM_JETON, ITEM_MUTE, ITEM_VIOLET
+    ITEM_CROISSANT, ITEM_MIMOSA, ITEM_ROSE, ITEM_VIOLETS
 };
 static uint16_t hud_now = 0xFFFF;           /* bit ITEM_*: drawn now */
 
 static uint16_t held(void) {
     uint16_t m = 0;
-    if ((clue_flags & K_PLATE) && !(game_flags & F_SOLVED)) m |= 1 << ITEM_PLATE;
-    if (game_flags & F_TICKET) m |= 1 << ITEM_TICKET;
-    if (game_flags & F_JETON) m |= 1 << ITEM_JETON;
-    if ((game_flags & (F_MUTE | F_INSIDE)) == F_MUTE) m |= 1 << ITEM_MUTE;
-    if (game_flags & F_VIOLET) m |= 1 << ITEM_VIOLET;
+    if (!(game_flags & F_DRESSED)) {
+        if (game_flags & F_MIMOSA) m |= 1 << ITEM_MIMOSA;
+        if (game_flags & F_ROSES) m |= 1 << ITEM_ROSE;
+        if (game_flags & F_VIOLETS) m |= 1 << ITEM_VIOLETS;
+    }
+    if ((game_flags & (F_BREAD | F_FED)) == F_BREAD) m |= 1 << ITEM_CROISSANT;
     return m;
+}
+
+/* A carried-item icon (8x16) as a free sprite, for the mini-games: HUD
+   slot k (its tiles and OAM), at OAM position x, y. */
+void icon_show(uint8_t k, uint8_t it, uint8_t x, uint8_t y) BANKED {
+    VBK_REG = 1;
+    set_sprite_data(HUD_TILE + k * 2, 2, item_icon + (uint16_t)(it - 1) * 32);
+    VBK_REG = 0;
+    set_sprite_tile(hud_oam[k], HUD_TILE + k * 2);
+    set_sprite_prop(hud_oam[k], item_pal[it - 1] | S_BANK1);
+    move_sprite(hud_oam[k], x, y);
+    hud_now = 0xFFFF;                       /* the HUD redraws itself afterwards */
 }
 
 void hud_update(uint8_t on) BANKED {
@@ -84,8 +97,8 @@ void hud_update(uint8_t on) BANKED {
     for (; k < HUD_MAX; k++) move_sprite(hud_oam[k], 0, 0);
 }
 
-/* A random encounter (events.c sets encounter): a tramp or a pickpocket
-   walks up to the poet from the far side of the screen. */
+/* A random encounter (events.c sets encounter): a pickpocket walks up to
+   the poet from the far side of the screen. */
 #define ENC_OAM 36
 static int16_t enc_x, enc_y;
 
@@ -97,18 +110,17 @@ void encounter_place(void) BANKED {
 uint8_t encounter_update(uint8_t on) BANKED {
     uint8_t who;
     if (!encounter || !on) {
-        move_sprite(ENC_OAM, 0, 0);
-        move_sprite(ENC_OAM + 1, 0, 0);
+        if (!(game_flags & F_LEADING)) {    /* the motor-cab uses these slots */
+            move_sprite(ENC_OAM, 0, 0);
+            move_sprite(ENC_OAM + 1, 0, 0);
+        }
         return 0;
     }
     if (enc_x < player.x - 14) enc_x += 2;
     else if (enc_x > player.x + 14) enc_x -= 2;
     if (enc_y < player.y) enc_y++;
     else if (enc_y > player.y) enc_y--;
-    if (encounter == 2)                  /* the thief's sprite stays loaded */
-        sprite16(ENC_OAM, enc_x, enc_y, SPR1_THIEF_0, 4 | S_BANK1 | (enc_x > player.x ? S_FLIPX : 0));
-    else                                 /* a tramp in an old grey coat */
-        sprite16(ENC_OAM, enc_x, enc_y, SPR_STRANGER_0, 4 | (enc_x > player.x ? S_FLIPX : 0));
+    sprite16(ENC_OAM, enc_x, enc_y, SPR1_THIEF_0, 4 | S_BANK1 | (enc_x > player.x ? S_FLIPX : 0));
     if (enc_x < player.x - 14 || enc_x > player.x + 14 || enc_y != player.y) return 0;
     who = encounter;
     encounter = 0;
@@ -147,7 +159,7 @@ void money_hud(uint8_t on) BANKED {
         return;
     }
     if (money_shown != money) {
-        if (money_shown == 0xFF) glyph_sprite(MONEY_TILE, GLYPH_COIN);
+        if (money_shown >= 0xFE) glyph_sprite(MONEY_TILE, GLYPH_COIN);
         glyph_sprite((uint8_t)(MONEY_TILE + 2), (uint8_t)(GLYPH_DIGIT0 + money));
         money_shown = money;
         set_sprite_tile(MONEY_OAM, MONEY_TILE);
@@ -155,6 +167,26 @@ void money_hud(uint8_t on) BANKED {
         set_sprite_prop(MONEY_OAM, 3 | S_BANK1);
         set_sprite_prop(MONEY_OAM + 1, 3 | S_BANK1);
     }
+    move_sprite(MONEY_OAM, 148, 20);
+    move_sprite(MONEY_OAM + 1, 156, 20);
+}
+
+/* A two-digit countdown top right, for the chases (the money count's
+   sprites and tiles; it redraws itself afterwards). 0xFF hides it. */
+void timer_hud(uint8_t n) BANKED {
+    if (n == 0xFF) {
+        move_sprite(MONEY_OAM, 0, 0);
+        move_sprite(MONEY_OAM + 1, 0, 0);
+        money_shown = 0xFF;
+        return;
+    }
+    glyph_sprite(MONEY_TILE, (uint8_t)(GLYPH_DIGIT0 + n / 10));
+    glyph_sprite((uint8_t)(MONEY_TILE + 2), (uint8_t)(GLYPH_DIGIT0 + n % 10));
+    money_shown = 0xFE;
+    set_sprite_tile(MONEY_OAM, MONEY_TILE);
+    set_sprite_tile(MONEY_OAM + 1, (uint8_t)(MONEY_TILE + 2));
+    set_sprite_prop(MONEY_OAM, 3 | S_BANK1);
+    set_sprite_prop(MONEY_OAM + 1, 3 | S_BANK1);
     move_sprite(MONEY_OAM, 148, 20);
     move_sprite(MONEY_OAM + 1, 156, 20);
 }

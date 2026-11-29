@@ -159,39 +159,28 @@
 #define TILE_POSTER_1 121
 #define TILE_POSTER_2 122
 #define TILE_POSTER_3 123
-#define SPRITE_TILE_COUNT 128
+#define SPRITE_TILE_COUNT 108
 #define SPR1_MARK 232   /* VRAM bank 1: use palette | S_BANK1 */
 #define SPR1_PRESS 234   /* VRAM bank 1: use palette | S_BANK1 */
 #define SPR1_THIEF_0 0   /* VRAM bank 1, low tiles */
 #define SPR1_THIEF_1 4   /* VRAM bank 1, low tiles */
 #define SPR1_SPARKLE 8   /* VRAM bank 1, low tiles */
-#define SPR1_MUSICIAN 12   /* VRAM bank 1, low tiles */
-#define SPR1_DANCER 16   /* VRAM bank 1, low tiles */
-#define SPR1_FLOWER 20   /* VRAM bank 1, low tiles */
-#define SPR1_CLOCHARDE 24   /* VRAM bank 1, low tiles */
-#define SPR1_OLDMAN 28   /* VRAM bank 1, low tiles */
-#define SPR1_DOORMAN 32   /* VRAM bank 1, low tiles */
-#define SPR1_TRUMPET 36   /* VRAM bank 1, low tiles */
-#define SPR1_OLDPOET 40   /* VRAM bank 1, low tiles */
-#define SPR1_NOVELIST 44   /* VRAM bank 1, low tiles */
-#define SPR1_PLAYWRIGHT 48   /* VRAM bank 1, low tiles */
-#define SPR1_CRITIC 52   /* VRAM bank 1, low tiles */
-#define SPR1_YOUNG_MAN 56   /* VRAM bank 1, low tiles */
-#define SPR1_ROUX 60   /* VRAM bank 1, low tiles */
-#define SPR1_COOK 64   /* VRAM bank 1, low tiles */
-#define SPR1_FORT2 68   /* VRAM bank 1, low tiles */
-#define SPR1_SLEEPER 72   /* VRAM bank 1, low tiles */
-#define SPR1_WORKER_CAFE 76   /* VRAM bank 1, low tiles */
-#define SPR1_WAITER 80   /* VRAM bank 1, low tiles */
-#define SPR1_ACTOR 84   /* VRAM bank 1, low tiles */
-#define SPR1_CHANTEUSE 88   /* VRAM bank 1, low tiles */
-#define SPR1_PHILOSOPHER 92   /* VRAM bank 1, low tiles */
-#define SPR1_FILMMAKER 96   /* VRAM bank 1, low tiles */
-#define SPR1_WRITER 100   /* VRAM bank 1, low tiles */
-#define SPR1_ARCHIVIST 104   /* VRAM bank 1, low tiles */
-#define SPR1_POETCAT 108   /* VRAM bank 1, low tiles */
-#define SPR1_PREVERT 112   /* VRAM bank 1, low tiles */
-#define LOW_TILE_COUNT 116   /* all pool sprites, in ROM */
+#define SPR1_CONCIERGE 12   /* VRAM bank 1, low tiles */
+#define SPR1_FLOWERS 16   /* VRAM bank 1, low tiles */
+#define SPR1_LADY 20   /* VRAM bank 1, low tiles */
+#define SPR1_GIRL 24   /* VRAM bank 1, low tiles */
+#define SPR1_POET2 28   /* VRAM bank 1, low tiles */
+#define SPR1_PAINTER 32   /* VRAM bank 1, low tiles */
+#define SPR1_PASSENGER 36   /* VRAM bank 1, low tiles */
+#define SPR1_BOOKSELLER 40   /* VRAM bank 1, low tiles */
+#define SPR1_CARTER 44   /* VRAM bank 1, low tiles */
+#define SPR1_TAXI 48   /* VRAM bank 1, low tiles */
+#define SPR1_PATRON 52   /* VRAM bank 1, low tiles */
+#define SPR1_PIANIST 56   /* VRAM bank 1, low tiles */
+#define SPR1_BAKER 60   /* VRAM bank 1, low tiles */
+#define SPR1_JOURNALIST 64   /* VRAM bank 1, low tiles */
+#define SPR1_DOG 68   /* VRAM bank 1, low tiles */
+#define LOW_TILE_COUNT 72   /* all pool sprites, in ROM */
 #define TILE_CHAIR 117
 #define TILE_TABLE 38
 #define PAL_CHAIR 5
@@ -201,25 +190,16 @@
 /* VRAM bank 1 sprite tiles of the item picture (12 from ITEM_TILE) */
 #define ITEM_TILE 52
 #define NO_ITEM 0
-#define EXCH_COUNT 9
-#define EX_ALE 0
-#define EX_ARC 1
-#define EX_BRE 2
-#define EX_CAR 3
-#define EX_MED 4
-#define EX_ODE 5
-#define EX_OPE 6
-#define EX_PAS 7
-#define EX_ROQ 8
-#define ITEM_PLATE 1
-#define ITEM_JETON 2
-#define ITEM_TICKET 3
-#define ITEM_AZALEA 4
-#define ITEM_PAVE 5
-#define ITEM_SHARD 6
-#define ITEM_VIOLET 7
-#define ITEM_MUTE 8
-#define ITEM_NOTE 9
+#define EXCH_COUNT 0
+#define ITEM_PAPER 1
+#define ITEM_MIMOSA 2
+#define ITEM_ROSE 3
+#define ITEM_VIOLETS 4
+#define ITEM_RIBBON 5
+#define ITEM_TICKET 6
+#define ITEM_POSTCARD 7
+#define ITEM_HORSESHOE 8
+#define ITEM_CROISSANT 9
 #define ITEM_COIN 10
 #define GLYPH_DOT 236
 #define GLYPH_PIPE 233
@@ -242,178 +222,192 @@
 #define SPR_PLAYER_SIDE_0 24
 #define SPR_PLAYER_SIDE_1 28
 #define SPR_PLAYER_SIDE_2 32
-#define SPR_PORTER_0 36
-#define SPR_PORTER_1 40
-#define SPR_MERCHANT_0 44
-#define SPR_MERCHANT_1 48
-#define SPR_CAFE_0 52
-#define SPR_CAFE_1 56
-#define SPR_STRANGER_0 60
-#define SPR_STRANGER_1 64
-#define SPR_CRATE 68
-#define SPR_BARGE_L 72
-#define SPR_BARGE_R 76
-#define SPR_PAINTER_0 80
-#define SPR_PAINTER_1 84
-#define SPR_FERNAND_0 88
-#define SPR_FERNAND_1 92
-#define SPR_PHOTO_0 96
-#define SPR_PHOTO_1 100
-#define SPR_CAT_SIT 104
-#define SPR_CAT_RUN 108
-#define SPR_PUNCHER_0 112
-#define SPR_PUNCHER_1 116
-#define SPR_SINGER_0 120
-#define SPR_SINGER_1 124
+#define SPR_DRIVER_0 36
+#define SPR_DRIVER_1 40
+#define SPR_SINGER_0 44
+#define SPR_SINGER_1 48
+#define SPR_CONDUCTOR_0 52
+#define SPR_CONDUCTOR_1 56
+#define SPR_CRIER_0 60
+#define SPR_CRIER_1 64
+#define SPR_HORSE_0 68
+#define SPR_HORSE_1 72
+#define SPR_CAT_SIT 76
+#define SPR_CAT_RUN 80
+#define SPR_NOTE 84
+#define SPR_CROISSANT 88
+#define SPR_BRIOCHE 92
+#define SPR_HAT 96
+#define SPR_CAB_F 100
+#define SPR_CAB_B 104
 
-#define ROOM_BALTARD 0
-#define ROOM_EUSTACHE 1
-#define ROOM_CAFE 2
-#define ROOM_QUAI 3
-#define ROOM_METRO 4
-#define ROOM_FLEURS 5
-#define ROOM_NOTREDAME 6
-#define ROOM_DAUPHINE 7
-#define ROOM_STMICHEL 8
-#define ROOM_HUCHETTE 9
-#define ROOM_CAVEAU 10
-#define ROOM_BASPORT 11
-#define ROOM_STGERMAIN 12
-#define ROOM_TERRASSE 13
-#define ROOM_COUNT 14
+#define ROOM_GRENIER 0
+#define ROOM_RUE 1
+#define ROOM_PLACE 2
+#define ROOM_EGLISE 3
+#define ROOM_EGLISE2 4
+#define ROOM_IMPERIALE 5
+#define ROOM_QUAI 6
+#define ROOM_FAUBOURG 7
+#define ROOM_FAUBOURG2 8
+#define ROOM_COUR 9
+#define ROOM_ALLEMAGNE 10
+#define ROOM_BISTRO 11
+#define ROOM_DEPOT 12
+#define ROOM_COUNT 13
 
 enum {
-    DLG_SECRET_RIBBON,
-    DLG_SECRET_OWL,
-    DLG_SECRET_LOVERS,
-    DLG_SECRET_SHARD,
-    DLG_SECRET_DRAGON,
-    DLG_SECRET_DRUMSTICK,
-    DLG_SECRET_SLEEPCAT,
-    DLG_SECRET_MOON,
-    DLG_SECRET_BELLS,
-    DLG_SECRET_INITIALS,
-    DLG_FERNAND_HELLO,
-    DLG_FERNAND_WAIT,
-    DLG_FERNAND_TRAIL,
-    DLG_FERNAND_BACK,
-    DLG_BARK_FERNAND,
-    DLG_BARK_FERNAND_TRAIL,
-    DLG_ROUX_HELLO,
-    DLG_ROUX_AGAIN,
-    DLG_BARK_ROUX,
-    DLG_PORTER_HELLO,
-    DLG_PORTER_AGAIN,
-    DLG_PORTER_NO,
+    DLG_SECRET_RAIN,
+    DLG_SECRET_LIONS,
+    DLG_SECRET_POSTER,
+    DLG_SECRET_PIGEON,
+    DLG_SECRET_SLEEPER,
+    DLG_SECRET_RIVER,
+    DLG_SECRET_TROUGH,
+    DLG_SECRET_MIRROR,
+    DLG_SECRET_LADDER,
+    DLG_SECRET_STAR,
+    DLG_GR_BED,
+    DLG_GR_DESK,
+    DLG_GR_STOVE,
+    DLG_GR_BOOKS,
+    DLG_GR_DOOR,
+    DLG_RU_BAKERY,
+    DLG_RU_COLUMN,
+    DLG_RU_LAMP,
+    DLG_PL_FOUNTAIN,
+    DLG_PL_TOWER,
+    DLG_PL_STALL,
+    DLG_EG_BUS,
+    DLG_EG_BUS2,
+    DLG_EG_CHURCH,
+    DLG_EG_HORSES,
+    DLG_EG_HORSES2,
+    DLG_IM_ROOFS,
+    DLG_IM_WREATH,
+    DLG_IM_WREATH_AGAIN,
+    DLG_IM_WREATH2,
+    DLG_IM_STAIRS,
+    DLG_QU_RIVER,
+    DLG_QU_BOXES,
+    DLG_QU_PARAPET,
+    DLG_QU_WIND,
+    DLG_QU_WIND_AGAIN,
+    DLG_QU_BUS,
+    DLG_FB_GATE,
+    DLG_FB_BUS,
+    DLG_FB_BUS2,
+    DLG_CO_STABLE,
+    DLG_CO_HAY,
+    DLG_AL_BISTRO,
+    DLG_AL_BAKERY,
+    DLG_BI_PIANO,
+    DLG_BI_COUNTER,
+    DLG_DE_SHED,
+    DLG_DE_TABLE,
+    DLG_DE_BUS,
+    DLG_DE_HORSES,
+    DLG_CAT_HELLO,
+    DLG_CAT_AGAIN,
+    DLG_PICHON_HELLO,
+    DLG_PICHON_AGAIN,
+    DLG_PICHON_LATE,
+    DLG_CRIER_HELLO,
+    DLG_CRIER_BUY,
+    DLG_CRIER_NO,
+    DLG_CRIER_POOR,
+    DLG_CRIER_AGAIN,
+    DLG_PAINTER_HELLO,
+    DLG_PAINTER_AGAIN,
+    DLG_HESSE_HELLO,
+    DLG_HESSE_WAIT,
+    DLG_HESSE_FLOWERS,
+    DLG_HESSE_NOTYET,
+    DLG_GARLAND_WIN,
+    DLG_GARLAND_LOSE,
+    DLG_HESSE_DRESSED,
+    DLG_AUTO_HELLO,
+    DLG_AUTO_AGAIN,
+    DLG_AUTO_DRESSED,
+    DLG_NOON_BELL,
+    DLG_FLOWERS_HELLO,
+    DLG_FLOWERS_AGAIN,
+    DLG_LADY_HELLO,
+    DLG_LADY_LOVELY,
+    DLG_LADY_LARGE,
+    DLG_LADY_AGAIN,
+    DLG_LILI_HELLO,
+    DLG_LILI_NO,
     DLG_CUPS_WIN,
     DLG_CUPS_LOSE,
-    DLG_CUPS_BROKE,
-    DLG_MUSICIAN_HELLO,
-    DLG_MUSICIAN_AGAIN,
-    DLG_BARK_MUSICIAN,
-    DLG_DANCER_HELLO,
-    DLG_CAFE_HELLO,
-    DLG_CAFE_AGAIN,
-    DLG_CAFE_JETON,
-    DLG_CAFE_NOMONEY,
-    DLG_PHONE_LOOK,
-    DLG_PHONE_USE,
-    DLG_CALL_CLOCK,
-    DLG_CALL_NONE,
-    DLG_CALL_NOTES,
-    DLG_CALL_MOTHER,
-    DLG_CALL_DRUMMER,
-    DLG_CALL_EDITOR,
-    DLG_FLOWERBED,
-    DLG_FLOWERBED_TAKE,
-    DLG_CRATES_PYRAMID,
-    DLG_EUSTACHE_LIT,
-    DLG_METRO_WINDOW,
-    DLG_METRO_WINDOW_OK,
-    DLG_METRO_WINDOW_POOR,
-    DLG_METRO_WINDOW_FREE,
-    DLG_METRO_PLATFORM,
-    DLG_METRO_NOTICKET,
-    DLG_METRO_SIGN,
-    DLG_CITE_HELLO,
-    DLG_FLOWER_SELLER_HELLO,
-    DLG_FLOWER_SELLER_BUY,
-    DLG_FLOWER_SELLER_NO,
-    DLG_FLOWER_SELLER_POOR,
-    DLG_STALLS_CLOSED,
-    DLG_PETANQUE_HELLO,
-    DLG_PETANQUE_AGAIN,
-    DLG_PETANQUE_WIN,
-    DLG_PETANQUE_LOSE,
-    DLG_PETANQUE_AFTER,
-    DLG_PETANQUE_OTHER,
-    DLG_BARK_PETANQUE,
-    DLG_CLOCHARDE_HELLO,
-    DLG_CLOCHARDE_VIOLET,
-    DLG_CLOCHARDE_AGAIN,
-    DLG_BARK_CLOCHARDE,
-    DLG_ND_FACADE,
-    DLG_ND_POEM,
-    DLG_DIG_FENCE,
-    DLG_DAUPHINE_TREES,
-    DLG_METRO_CITE,
-    DLG_FOUNTAIN,
-    DLG_FOUNTAIN_MUTE,
-    DLG_STUDENT_HELLO,
-    DLG_STUDENT_AGAIN,
-    DLG_BARK_STUDENT,
-    DLG_DOORMAN_HELLO,
-    DLG_DOORMAN_MUTE,
-    DLG_DOORMAN_AFTER,
-    DLG_BARK_DOORMAN,
-    DLG_TRUMPET_HELLO,
-    DLG_TRUMPET_AGAIN,
-    DLG_TRUMPET_NOMUTE,
-    DLG_JAZZ_WIN,
-    DLG_JAZZ_LOSE,
-    DLG_TRUMPET_AFTER,
-    DLG_CELLAR_CROWD,
-    DLG_CELLAR_POEM,
-    DLG_HUCHETTE_GUTTER,
-    DLG_HUCHETTE_STREET,
-    DLG_SM_PAVE,
-    DLG_SM_PAVE_TAKE,
-    DLG_BASPORT_STAIRS,
-    DLG_METRO_SM,
-    DLG_SG_CHURCH,
-    DLG_OLD_POET_HELLO,
-    DLG_OLD_POET_TWO,
-    DLG_OLD_POET_DONE,
-    DLG_OLD_POET_AGAIN,
-    DLG_BARK_OLD_POET,
-    DLG_WAITER2_HELLO,
-    DLG_PHILOSOPHER2_HELLO,
-    DLG_SG_TABAC,
-    DLG_SG_DOG,
-    DLG_SG_TERRACE,
-    DLG_SG_POEM,
-    DLG_BOOKSHOP,
-    DLG_BOOKSHOP_CARD,
-    DLG_METRO_SG,
-    DLG_LULU_HIDDEN,
-    DLG_LULU_HELLO,
-    DLG_LULU_PARTIAL,
-    DLG_LULU_TALK,
-    DLG_LULU_MOTHER,
-    DLG_LULU_AFTER,
-    DLG_BARK_LULU,
-    DLG_TRAMP_HELLO,
-    DLG_TRAMP_GIVE,
-    DLG_TRAMP_NO,
-    DLG_TRAMP_POOR,
+    DLG_LILI_AGAIN,
+    DLG_PIPE_HELLO,
+    DLG_PIPE_HELLO2,
+    DLG_PIPE_AGAIN,
+    DLG_SINGER_HELLO,
+    DLG_SINGER_LATER,
+    DLG_POLKA_WIN,
+    DLG_POLKA_LOSE,
+    DLG_SINGER_AGAIN,
+    DLG_FATMAN_HELLO,
+    DLG_CONDUCTOR_HELLO,
+    DLG_CONDUCTOR_AGAIN,
+    DLG_STAIRS_WAIT,
+    DLG_RIVER_STOP,
+    DLG_BOOKS_HELLO,
+    DLG_BOOKS_BUY,
+    DLG_BOOKS_NO,
+    DLG_BOOKS_POOR,
+    DLG_BOOKS_AGAIN,
+    DLG_HAT_WIN,
+    DLG_HAT_LOSE,
+    DLG_HESSE_HEAVY,
+    DLG_HESSE_HEAVY_AGAIN,
+    DLG_HESSE_FOUR,
+    DLG_CARTER_HELLO,
+    DLG_CARTER_AGAIN,
+    DLG_CARTER_AFTER,
+    DLG_CABBIE_HELLO,
+    DLG_CABBIE_AGAIN,
+    DLG_SPOOKED,
+    DLG_DOG_HELLO,
+    DLG_PATRON_HELLO,
+    DLG_PATRON_ORDER,
+    DLG_ORDER_DONE,
+    DLG_PATRON_WAIT,
+    DLG_PATRON_AFTER,
+    DLG_BAKER_HELLO,
+    DLG_BAKER_NOORDER,
+    DLG_BAKERY_WIN,
+    DLG_BAKERY_LOSE,
+    DLG_BAKER_AFTER,
+    DLG_VELVET_HELLO,
+    DLG_VELVET_HELLO2,
+    DLG_VELVET_AGAIN,
+    DLG_HESSE_BISTRO,
+    DLG_HESSE_GO4,
+    DLG_BREAD_BACK,
+    DLG_HESSE_DEPOT,
+    DLG_HESSE_FEED,
+    DLG_FEED_DONE,
+    DLG_COLUMNIST_HELLO,
+    DLG_COLUMNIST_HELLO2,
+    DLG_COLUMNIST_AGAIN,
+    DLG_AUTO_DEPOT,
     DLG_PICKPOCKET,
     DLG_CHASE_WIN,
     DLG_CHASE_LOSE,
-    DLG_FOUND_COIN,
-    DLG_END_DAWN,
-    DLG_POETCAT,
-    DLG_PREVERT_HELLO,
-    DLG_PREVERT_AGAIN,
+    DLG_ME_ATTIC,
+    DLG_BARK_PICHON,
+    DLG_BARK_CRIER,
+    DLG_BARK_HESSE,
+    DLG_BARK_FLOWERS,
+    DLG_BARK_LADY,
+    DLG_BARK_LILI,
+    DLG_BARK_SINGER,
+    DLG_BARK_CARTER,
+    DLG_BARK_PATRON,
+    DLG_BARK_HESSE_FEED,
     DLG_COUNT
 };
 
@@ -429,7 +423,7 @@ extern const uint8_t * const room_tiles[ROOM_COUNT];   /* bank ROOM_BANK */
 extern const uint8_t * const room_attrs[ROOM_COUNT];
 extern const uint8_t * const room_solid[ROOM_COUNT];
 extern const uint8_t room_tileset[ROOM_COUNT];   /* bank ROOM_BANK; 0 = shared env tiles */
-#define TILESET_COUNT 10
+#define TILESET_COUNT 14
 extern const uint8_t tileset_bank[TILESET_COUNT];   /* bank ROOM_BANK */
 extern const uint8_t tileset_count[TILESET_COUNT];
 extern const uint8_t * const tileset_tiles[TILESET_COUNT];
@@ -461,295 +455,323 @@ extern const uint8_t ui_text[];
 #define txt_intro_a0 (ui_text + 88)
 #define txt_intro_a1 (ui_text + 106)
 #define txt_intro_a2 (ui_text + 122)
-#define txt_intro_a3 (ui_text + 141)
-#define txt_intro_a4 (ui_text + 160)
-#define txt_intro_a8 (ui_text + 178)
-#define txt_intro_a5 (ui_text + 195)
-#define txt_intro_a6 (ui_text + 214)
-#define txt_intro_a7 (ui_text + 231)
-#define txt_intro_b0 (ui_text + 246)
-#define txt_intro_b1 (ui_text + 254)
-#define txt_intro_b2 (ui_text + 270)
-#define txt_intro_b3 (ui_text + 287)
-#define txt_intro_b4 (ui_text + 299)
-#define txt_intro_b5 (ui_text + 312)
-#define txt_intro_b6 (ui_text + 328)
-#define txt_intro_b7 (ui_text + 346)
-#define txt_intro_b8 (ui_text + 361)
-#define txt_intro_c0 (ui_text + 373)
-#define txt_intro_c1 (ui_text + 382)
-#define txt_intro_c2 (ui_text + 395)
-#define txt_intro_c3 (ui_text + 414)
-#define txt_intro_c4 (ui_text + 428)
-#define txt_intro_c7 (ui_text + 445)
-#define txt_intro_c5 (ui_text + 459)
-#define txt_intro_c6 (ui_text + 475)
-#define txt_intro_more (ui_text + 492)
-#define txt_caption (ui_text + 509)
-#define txt_caption_2 (ui_text + 528)
-#define txt_new_clue (ui_text + 545)
-#define txt_nb_title (ui_text + 562)
-#define txt_nb_quests (ui_text + 571)
-#define txt_nb_coins (ui_text + 578)
-#define txt_nb_phone (ui_text + 585)
-#define txt_nb_ph_1 (ui_text + 599)
-#define txt_nb_ph_2 (ui_text + 616)
-#define txt_nb_close (ui_text + 632)
-#define txt_nb_next (ui_text + 638)
-#define txt_nb_poem (ui_text + 646)
-#define txt_nb_extras (ui_text + 653)
-#define txt_nb_album (ui_text + 662)
-#define txt_nb_prev (ui_text + 670)
-#define txt_of_6 (ui_text + 678)
-#define txt_goal_0a (ui_text + 681)
-#define txt_goal_0b (ui_text + 699)
-#define txt_goal_1a (ui_text + 714)
-#define txt_goal_1b (ui_text + 732)
-#define txt_goal_2a (ui_text + 748)
-#define txt_goal_2b (ui_text + 766)
-#define txt_goal_3a (ui_text + 783)
-#define txt_goal_3b (ui_text + 802)
-#define txt_goal_4a (ui_text + 817)
-#define txt_goal_4b (ui_text + 835)
-#define txt_goal_5a (ui_text + 852)
-#define txt_goal_5b (ui_text + 869)
-#define txt_goal_6a (ui_text + 887)
-#define txt_goal_6b (ui_text + 906)
-#define txt_goal_7a (ui_text + 921)
-#define txt_goal_7b (ui_text + 937)
-#define txt_goal_8a (ui_text + 955)
-#define txt_goal_8b (ui_text + 974)
-#define txt_goal_9a (ui_text + 992)
-#define txt_goal_9b (ui_text + 1008)
-#define txt_goal_10a (ui_text + 1020)
-#define txt_goal_10b (ui_text + 1035)
-#define txt_q_0 (ui_text + 1048)
-#define txt_q_1 (ui_text + 1058)
-#define txt_q_2 (ui_text + 1068)
-#define txt_q_3 (ui_text + 1085)
-#define txt_q_4 (ui_text + 1101)
-#define txt_q_5 (ui_text + 1109)
-#define txt_quest_done (ui_text + 1114)
-#define txt_q_0r (ui_text + 1130)
-#define txt_q_1r (ui_text + 1147)
-#define txt_q_2r (ui_text + 1162)
-#define txt_q_3r (ui_text + 1181)
-#define txt_q_4r (ui_text + 1200)
-#define txt_num_0 (ui_text + 1216)
-#define txt_num_1 (ui_text + 1231)
-#define txt_num_2 (ui_text + 1249)
-#define txt_num_3 (ui_text + 1265)
-#define txt_num_4 (ui_text + 1282)
-#define txt_clock_0 (ui_text + 1300)
-#define txt_clock_1 (ui_text + 1306)
-#define txt_clock_2 (ui_text + 1312)
-#define txt_clock_3 (ui_text + 1318)
-#define txt_clock_4 (ui_text + 1324)
-#define txt_clock_5 (ui_text + 1330)
-#define txt_end_1 (ui_text + 1336)
-#define txt_end_2 (ui_text + 1344)
-#define txt_end_x (ui_text + 1352)
-#define txt_end_al (ui_text + 1360)
-#define txt_end_3 (ui_text + 1367)
-#define txt_end_4 (ui_text + 1385)
-#define txt_end_5 (ui_text + 1404)
-#define txt_end_6 (ui_text + 1420)
-#define txt_end_7 (ui_text + 1438)
-#define txt_end_11 (ui_text + 1448)
-#define txt_rank (ui_text + 1464)
-#define txt_rank_0 (ui_text + 1470)
-#define txt_rank_1 (ui_text + 1478)
-#define txt_rank_2 (ui_text + 1488)
-#define txt_rank_3 (ui_text + 1498)
-#define txt_rank_4 (ui_text + 1512)
-#define txt_dmg_1 (ui_text + 1525)
-#define txt_dmg_2 (ui_text + 1543)
-#define txt_dial_1 (ui_text + 1559)
-#define txt_dial_2 (ui_text + 1575)
-#define txt_dial_3 (ui_text + 1592)
-#define txt_digits (ui_text + 1611)
-#define txt_bark_hint (ui_text + 1622)
-#define txt_al_title (ui_text + 1630)
-#define txt_al_of (ui_text + 1645)
-#define txt_al_none (ui_text + 1648)
-#define txt_al_0 (ui_text + 1652)
-#define txt_al_0f (ui_text + 1665)
-#define txt_al_1 (ui_text + 1681)
-#define txt_al_1f (ui_text + 1693)
-#define txt_al_2 (ui_text + 1703)
-#define txt_al_2f (ui_text + 1710)
-#define txt_al_3 (ui_text + 1729)
-#define txt_al_3f (ui_text + 1742)
-#define txt_al_4 (ui_text + 1761)
-#define txt_al_4f (ui_text + 1772)
-#define txt_al_5 (ui_text + 1791)
-#define txt_al_5f (ui_text + 1804)
-#define txt_extra_done (ui_text + 1818)
-#define txt_extra_of (ui_text + 1830)
-#define txt_extra_more (ui_text + 1833)
-#define txt_secret_done (ui_text + 1849)
-#define txt_secret_of (ui_text + 1863)
-#define txt_secrets (ui_text + 1867)
-#define txt_x_title (ui_text + 1876)
-#define txt_x_todo (ui_text + 1883)
-#define txt_x_done (ui_text + 1886)
-#define txt_x_0 (ui_text + 1889)
-#define txt_x_0h (ui_text + 1905)
-#define txt_x_1 (ui_text + 1922)
-#define txt_x_1h (ui_text + 1935)
-#define txt_x_2 (ui_text + 1942)
-#define txt_x_2h (ui_text + 1950)
-#define txt_x_3 (ui_text + 1962)
-#define txt_x_3h (ui_text + 1975)
-#define txt_cup (ui_text + 1990)
-#define txt_coin (ui_text + 1992)
-#define txt_cup_watch (ui_text + 1994)
-#define txt_cup_pick (ui_text + 2010)
-#define txt_chase_hud (ui_text + 2024)
-#define txt_music_off (ui_text + 2035)
-#define txt_music_on (ui_text + 2046)
-#define txt_got (ui_text + 2056)
-#define txt_it_0 (ui_text + 2065)
-#define txt_it_1 (ui_text + 2081)
-#define txt_it_2 (ui_text + 2089)
-#define txt_it_3 (ui_text + 2104)
-#define txt_it_4 (ui_text + 2114)
-#define txt_it_5 (ui_text + 2129)
-#define txt_it_6 (ui_text + 2142)
-#define txt_it_7 (ui_text + 2151)
-#define txt_it_8 (ui_text + 2166)
-#define txt_it_9 (ui_text + 2181)
-#define txt_coin_0 (ui_text + 2188)
-#define txt_coin_1 (ui_text + 2206)
-#define txt_coin_2 (ui_text + 2224)
-#define txt_money_got (ui_text + 2237)
-#define txt_money_lost (ui_text + 2246)
-#define txt_ex_0 (ui_text + 2254)
-#define txt_ex_1 (ui_text + 2258)
-#define txt_ex_2 (ui_text + 2262)
-#define txt_ex_3 (ui_text + 2266)
-#define txt_ex_4 (ui_text + 2270)
-#define txt_ex_5 (ui_text + 2274)
-#define txt_ex_6 (ui_text + 2278)
-#define txt_ex_7 (ui_text + 2282)
-#define txt_ex_8 (ui_text + 2286)
-#define txt_day_0 (ui_text + 2290)
-#define txt_day_1 (ui_text + 2306)
-#define txt_day_2 (ui_text + 2324)
-#define txt_day_3 (ui_text + 2341)
-#define txt_poem_title (ui_text + 2360)
-#define txt_poem_none (ui_text + 2368)
-#define txt_poem_new (ui_text + 2374)
-#define txt_poem_end_title (ui_text + 2392)
-#define txt_poem_end (ui_text + 2407)
-#define txt_pl_0 (ui_text + 2416)
-#define txt_pl_1 (ui_text + 2433)
-#define txt_pl_2 (ui_text + 2451)
-#define txt_pl_3 (ui_text + 2468)
-#define txt_pl_3y (ui_text + 2486)
-#define txt_pl_4 (ui_text + 2505)
-#define txt_pl_5 (ui_text + 2524)
-#define txt_pl_6 (ui_text + 2540)
-#define txt_pl_7 (ui_text + 2557)
-#define txt_pl_8 (ui_text + 2574)
-#define txt_pl_9 (ui_text + 2593)
-#define txt_pc_a (ui_text + 2609)
-#define txt_pc_b (ui_text + 2625)
-#define txt_pc_c (ui_text + 2642)
-#define txt_ep_0 (ui_text + 2655)
-#define txt_ep_1 (ui_text + 2672)
-#define txt_ep_2 (ui_text + 2682)
-#define txt_ep_3 (ui_text + 2701)
-#define txt_ep_4 (ui_text + 2720)
-#define txt_ep_5 (ui_text + 2739)
-#define txt_ep_6 (ui_text + 2754)
-#define txt_ep_7 (ui_text + 2773)
-#define txt_ep_8 (ui_text + 2792)
-#define txt_ep_9 (ui_text + 2806)
-#define txt_ep_bonus (ui_text + 2822)
-#define txt_ep_next (ui_text + 2838)
-#define txt_next_0 (ui_text + 2853)
-#define txt_next_1 (ui_text + 2869)
-#define txt_next_2 (ui_text + 2882)
-#define txt_next_3 (ui_text + 2898)
-#define txt_next_4 (ui_text + 2911)
-#define txt_next_5 (ui_text + 2925)
-#define txt_next_6 (ui_text + 2937)
-#define txt_next_7 (ui_text + 2954)
-#define txt_next_8 (ui_text + 2963)
-#define txt_next_9 (ui_text + 2981)
-#define txt_howto (ui_text + 2982)
-#define txt_howto_go (ui_text + 2994)
-#define txt_how_d0 (ui_text + 3012)
-#define txt_how_d1 (ui_text + 3026)
-#define txt_how_d2 (ui_text + 3045)
-#define txt_how_d3 (ui_text + 3063)
-#define txt_how_d4 (ui_text + 3079)
-#define txt_how_c0 (ui_text + 3097)
-#define txt_how_c1 (ui_text + 3110)
-#define txt_how_c2 (ui_text + 3125)
-#define txt_how_c3 (ui_text + 3141)
-#define txt_how_c4 (ui_text + 3157)
-#define txt_how_t0 (ui_text + 3175)
-#define txt_how_t1 (ui_text + 3188)
-#define txt_how_t2 (ui_text + 3205)
-#define txt_how_t3 (ui_text + 3224)
-#define txt_how_t4 (ui_text + 3242)
-#define txt_how_b0 (ui_text + 3257)
-#define txt_how_b1 (ui_text + 3266)
-#define txt_how_b2 (ui_text + 3283)
-#define txt_how_b3 (ui_text + 3302)
-#define txt_how_b4 (ui_text + 3319)
-#define txt_how_j0 (ui_text + 3336)
-#define txt_how_j1 (ui_text + 3350)
-#define txt_how_j2 (ui_text + 3367)
-#define txt_how_j3 (ui_text + 3384)
-#define txt_how_j4 (ui_text + 3395)
-#define txt_how_f0 (ui_text + 3410)
-#define txt_how_f1 (ui_text + 3429)
-#define txt_how_f2 (ui_text + 3447)
-#define txt_how_f3 (ui_text + 3461)
-#define txt_how_f4 (ui_text + 3480)
-#define txt_how_o0 (ui_text + 3493)
-#define txt_how_o1 (ui_text + 3511)
-#define txt_how_o2 (ui_text + 3528)
-#define txt_how_o3 (ui_text + 3546)
-#define txt_how_o4 (ui_text + 3562)
-#define txt_g_watch (ui_text + 3580)
-#define txt_pt_title (ui_text + 3595)
-#define txt_pt_of (ui_text + 3610)
-#define txt_pt_hint (ui_text + 3613)
-#define txt_pt_kiss (ui_text + 3631)
-#define txt_pt_close (ui_text + 3649)
-#define txt_pt_far (ui_text + 3666)
-#define txt_jz_title (ui_text + 3677)
-#define txt_jz_hint (ui_text + 3691)
-#define txt_fd_title (ui_text + 3707)
-#define txt_fd_hint (ui_text + 3726)
-#define txt_fd_found (ui_text + 3745)
-#define txt_fd_wrong (ui_text + 3761)
-#define txt_ts_title (ui_text + 3779)
-#define txt_mp_title (ui_text + 3798)
-#define txt_mp_s0 (ui_text + 3812)
-#define txt_mp_s1 (ui_text + 3827)
-#define txt_mp_s2 (ui_text + 3838)
-#define txt_mp_s3 (ui_text + 3847)
-#define txt_mp_s4 (ui_text + 3852)
-#define txt_mp_s5 (ui_text + 3865)
-#define txt_mp_s6 (ui_text + 3871)
-#define txt_mp_keys (ui_text + 3882)
-#define txt_nb_menu (ui_text + 3898)
-#define txt_menu_title (ui_text + 3917)
-#define txt_menu_snd_on (ui_text + 3922)
-#define txt_menu_snd_off (ui_text + 3932)
-#define txt_menu_quit (ui_text + 3943)
-#define txt_menu_back (ui_text + 3957)
-#define txt_menu_go (ui_text + 3974)
-#define txt_quit_q (ui_text + 3993)
-#define txt_quit_saved (ui_text + 4012)
-#define txt_quit_yes (ui_text + 4031)
-#define txt_quit_no (ui_text + 4041)
-#define txt_teaser_go (ui_text + 4058)
+#define txt_intro_a3 (ui_text + 140)
+#define txt_intro_a4 (ui_text + 156)
+#define txt_intro_a8 (ui_text + 171)
+#define txt_intro_a5 (ui_text + 188)
+#define txt_intro_a6 (ui_text + 204)
+#define txt_intro_a7 (ui_text + 223)
+#define txt_intro_b0 (ui_text + 233)
+#define txt_intro_b1 (ui_text + 239)
+#define txt_intro_b2 (ui_text + 254)
+#define txt_intro_b3 (ui_text + 271)
+#define txt_intro_b4 (ui_text + 284)
+#define txt_intro_b5 (ui_text + 301)
+#define txt_intro_b6 (ui_text + 319)
+#define txt_intro_b7 (ui_text + 336)
+#define txt_intro_b8 (ui_text + 351)
+#define txt_intro_c0 (ui_text + 368)
+#define txt_intro_c1 (ui_text + 377)
+#define txt_intro_c2 (ui_text + 389)
+#define txt_intro_c3 (ui_text + 407)
+#define txt_intro_c4 (ui_text + 420)
+#define txt_intro_c7 (ui_text + 436)
+#define txt_intro_c5 (ui_text + 449)
+#define txt_intro_c6 (ui_text + 465)
+#define txt_intro_more (ui_text + 482)
+#define txt_caption (ui_text + 499)
+#define txt_caption_2 (ui_text + 515)
+#define txt_caption_3 (ui_text + 533)
+#define txt_ch_0 (ui_text + 549)
+#define txt_ch_1 (ui_text + 557)
+#define txt_ch_2 (ui_text + 574)
+#define txt_ch_3 (ui_text + 588)
+#define txt_ch_4 (ui_text + 607)
+#define txt_ch_5 (ui_text + 626)
+#define txt_nb_title (ui_text + 641)
+#define txt_nb_quests (ui_text + 650)
+#define txt_nb_coins (ui_text + 657)
+#define txt_nb_close (ui_text + 663)
+#define txt_nb_next (ui_text + 669)
+#define txt_nb_extras (ui_text + 676)
+#define txt_nb_album (ui_text + 685)
+#define txt_nb_prev (ui_text + 697)
+#define txt_nb_menu (ui_text + 705)
+#define txt_of_6 (ui_text + 724)
+#define txt_goal_0a (ui_text + 727)
+#define txt_goal_0b (ui_text + 743)
+#define txt_goal_1a (ui_text + 760)
+#define txt_goal_1b (ui_text + 777)
+#define txt_goal_2a (ui_text + 793)
+#define txt_goal_2b (ui_text + 811)
+#define txt_goal_3a (ui_text + 828)
+#define txt_goal_3b (ui_text + 847)
+#define txt_goal_4a (ui_text + 860)
+#define txt_goal_4b (ui_text + 879)
+#define txt_goal_5a (ui_text + 897)
+#define txt_goal_5b (ui_text + 914)
+#define txt_goal_6a (ui_text + 932)
+#define txt_goal_6b (ui_text + 950)
+#define txt_goal_7a (ui_text + 963)
+#define txt_goal_7b (ui_text + 980)
+#define txt_goal_8a (ui_text + 993)
+#define txt_goal_8b (ui_text + 1012)
+#define txt_goal_9a (ui_text + 1031)
+#define txt_goal_9b (ui_text + 1049)
+#define txt_goal_10a (ui_text + 1064)
+#define txt_goal_10b (ui_text + 1081)
+#define txt_goal_11a (ui_text + 1099)
+#define txt_goal_11b (ui_text + 1116)
+#define txt_goal_12a (ui_text + 1132)
+#define txt_goal_12b (ui_text + 1150)
+#define txt_goal_13a (ui_text + 1168)
+#define txt_goal_13b (ui_text + 1183)
+#define txt_goal_14a (ui_text + 1199)
+#define txt_goal_14b (ui_text + 1214)
+#define txt_goal_15a (ui_text + 1232)
+#define txt_goal_15b (ui_text + 1249)
+#define txt_goal_16a (ui_text + 1264)
+#define txt_goal_16b (ui_text + 1280)
+#define txt_q_0 (ui_text + 1290)
+#define txt_q_1 (ui_text + 1307)
+#define txt_q_2 (ui_text + 1325)
+#define txt_q_3 (ui_text + 1342)
+#define txt_q_4 (ui_text + 1358)
+#define txt_q_5 (ui_text + 1369)
+#define txt_end_1 (ui_text + 1387)
+#define txt_end_2 (ui_text + 1395)
+#define txt_end_x (ui_text + 1403)
+#define txt_end_al (ui_text + 1411)
+#define txt_end_3 (ui_text + 1422)
+#define txt_end_4 (ui_text + 1439)
+#define txt_end_5 (ui_text + 1454)
+#define txt_end_6 (ui_text + 1471)
+#define txt_end_7 (ui_text + 1484)
+#define txt_end_11 (ui_text + 1497)
+#define txt_end_l (ui_text + 1513)
+#define txt_end_t (ui_text + 1524)
+#define txt_end_m (ui_text + 1534)
+#define txt_el_0 (ui_text + 1553)
+#define txt_el_1 (ui_text + 1570)
+#define txt_el_2 (ui_text + 1589)
+#define txt_el_3 (ui_text + 1605)
+#define txt_el_4 (ui_text + 1621)
+#define txt_el_5 (ui_text + 1640)
+#define txt_et_0 (ui_text + 1659)
+#define txt_et_1 (ui_text + 1676)
+#define txt_et_2 (ui_text + 1691)
+#define txt_et_3 (ui_text + 1707)
+#define txt_et_4 (ui_text + 1726)
+#define txt_et_5 (ui_text + 1742)
+#define txt_em_0 (ui_text + 1757)
+#define txt_em_1 (ui_text + 1774)
+#define txt_em_2 (ui_text + 1793)
+#define txt_em_3 (ui_text + 1812)
+#define txt_em_4 (ui_text + 1826)
+#define txt_em_5 (ui_text + 1845)
+#define txt_rank (ui_text + 1859)
+#define txt_rank_0 (ui_text + 1865)
+#define txt_rank_1 (ui_text + 1875)
+#define txt_rank_2 (ui_text + 1884)
+#define txt_rank_3 (ui_text + 1892)
+#define txt_rank_4 (ui_text + 1906)
+#define txt_dmg_1 (ui_text + 1919)
+#define txt_dmg_2 (ui_text + 1937)
+#define txt_digits (ui_text + 1953)
+#define txt_bark_hint (ui_text + 1964)
+#define txt_al_title (ui_text + 1972)
+#define txt_al_of (ui_text + 1982)
+#define txt_al_none (ui_text + 1985)
+#define txt_al_0 (ui_text + 1989)
+#define txt_al_0f (ui_text + 1996)
+#define txt_al_1 (ui_text + 2012)
+#define txt_al_1f (ui_text + 2019)
+#define txt_al_2 (ui_text + 2032)
+#define txt_al_2f (ui_text + 2038)
+#define txt_al_3 (ui_text + 2052)
+#define txt_al_3f (ui_text + 2060)
+#define txt_al_4 (ui_text + 2073)
+#define txt_al_4f (ui_text + 2080)
+#define txt_al_5 (ui_text + 2096)
+#define txt_al_5f (ui_text + 2103)
+#define txt_al_6 (ui_text + 2118)
+#define txt_al_6f (ui_text + 2127)
+#define txt_al_7 (ui_text + 2143)
+#define txt_al_7f (ui_text + 2153)
+#define txt_extra_done (ui_text + 2169)
+#define txt_extra_of (ui_text + 2181)
+#define txt_extra_more (ui_text + 2184)
+#define txt_secret_done (ui_text + 2200)
+#define txt_secret_of (ui_text + 2214)
+#define txt_secrets (ui_text + 2218)
+#define txt_x_title (ui_text + 2227)
+#define txt_x_sub (ui_text + 2234)
+#define txt_x_todo (ui_text + 2253)
+#define txt_x_done (ui_text + 2256)
+#define txt_x_0 (ui_text + 2259)
+#define txt_x_1 (ui_text + 2277)
+#define txt_x_2 (ui_text + 2294)
+#define txt_x_3 (ui_text + 2308)
+#define txt_x_4 (ui_text + 2325)
+#define txt_cup_watch (ui_text + 2343)
+#define txt_cup_pick (ui_text + 2358)
+#define txt_music_off (ui_text + 2372)
+#define txt_music_on (ui_text + 2383)
+#define txt_got (ui_text + 2393)
+#define txt_it_0 (ui_text + 2402)
+#define txt_it_1 (ui_text + 2409)
+#define txt_it_2 (ui_text + 2416)
+#define txt_it_3 (ui_text + 2422)
+#define txt_it_4 (ui_text + 2430)
+#define txt_it_5 (ui_text + 2446)
+#define txt_it_6 (ui_text + 2455)
+#define txt_it_7 (ui_text + 2466)
+#define txt_it_8 (ui_text + 2478)
+#define txt_it_9 (ui_text + 2489)
+#define txt_coin_0 (ui_text + 2495)
+#define txt_coin_1 (ui_text + 2512)
+#define txt_coin_2 (ui_text + 2530)
+#define txt_money_got (ui_text + 2542)
+#define txt_poem_title (ui_text + 2550)
+#define txt_poem_none (ui_text + 2558)
+#define txt_poem_end_title (ui_text + 2564)
+#define txt_poem_end (ui_text + 2581)
+#define txt_line_title (ui_text + 2590)
+#define txt_line_locked (ui_text + 2609)
+#define txt_line_keys (ui_text + 2625)
+#define txt_pl_1_1a (ui_text + 2644)
+#define txt_pl_1_1b (ui_text + 2661)
+#define txt_pl_1_2a (ui_text + 2676)
+#define txt_pl_1_2b (ui_text + 2692)
+#define txt_pl_1_3a (ui_text + 2711)
+#define txt_pl_1_3b (ui_text + 2730)
+#define txt_pl_2_1a (ui_text + 2749)
+#define txt_pl_2_1b (ui_text + 2764)
+#define txt_pl_2_2a (ui_text + 2781)
+#define txt_pl_2_2b (ui_text + 2799)
+#define txt_pl_2_3a (ui_text + 2817)
+#define txt_pl_2_3b (ui_text + 2835)
+#define txt_pl_3_1a (ui_text + 2851)
+#define txt_pl_3_1b (ui_text + 2867)
+#define txt_pl_3_2a (ui_text + 2886)
+#define txt_pl_3_2b (ui_text + 2903)
+#define txt_pl_3_3a (ui_text + 2921)
+#define txt_pl_3_3b (ui_text + 2938)
+#define txt_pl_4_1a (ui_text + 2956)
+#define txt_pl_4_1b (ui_text + 2974)
+#define txt_pl_4_2a (ui_text + 2992)
+#define txt_pl_4_2b (ui_text + 3006)
+#define txt_pl_4_3a (ui_text + 3024)
+#define txt_pl_4_3b (ui_text + 3040)
+#define txt_pl_5_1a (ui_text + 3058)
+#define txt_pl_5_1b (ui_text + 3077)
+#define txt_pl_5_2a (ui_text + 3094)
+#define txt_pl_5_2b (ui_text + 3112)
+#define txt_pl_5_3a (ui_text + 3130)
+#define txt_pl_5_3b (ui_text + 3147)
+#define txt_pc_la (ui_text + 3166)
+#define txt_pc_lb (ui_text + 3184)
+#define txt_pc_ta (ui_text + 3197)
+#define txt_pc_tb (ui_text + 3212)
+#define txt_pc_ma (ui_text + 3225)
+#define txt_pc_mb (ui_text + 3243)
+#define txt_rt_title (ui_text + 3256)
+#define txt_rt_0 (ui_text + 3266)
+#define txt_rt_1 (ui_text + 3280)
+#define txt_rt_2 (ui_text + 3290)
+#define txt_rt_3 (ui_text + 3304)
+#define txt_rt_4 (ui_text + 3320)
+#define txt_rt_go (ui_text + 3332)
+#define txt_ep_0 (ui_text + 3341)
+#define txt_ep_1 (ui_text + 3357)
+#define txt_ep_2 (ui_text + 3375)
+#define txt_ep_3 (ui_text + 3392)
+#define txt_ep_4 (ui_text + 3411)
+#define txt_ep_5 (ui_text + 3425)
+#define txt_ep_6 (ui_text + 3440)
+#define txt_ep_7 (ui_text + 3457)
+#define txt_ep_8 (ui_text + 3474)
+#define txt_ep_9 (ui_text + 3492)
+#define txt_ep_bonus (ui_text + 3510)
+#define txt_ep_next (ui_text + 3526)
+#define txt_next_0 (ui_text + 3537)
+#define txt_next_1 (ui_text + 3553)
+#define txt_next_2 (ui_text + 3566)
+#define txt_next_3 (ui_text + 3580)
+#define txt_next_4 (ui_text + 3596)
+#define txt_next_5 (ui_text + 3609)
+#define txt_next_6 (ui_text + 3623)
+#define txt_next_7 (ui_text + 3642)
+#define txt_next_8 (ui_text + 3649)
+#define txt_next_9 (ui_text + 3663)
+#define txt_howto (ui_text + 3672)
+#define txt_howto_go (ui_text + 3684)
+#define txt_how_c0 (ui_text + 3702)
+#define txt_how_c1 (ui_text + 3714)
+#define txt_how_c2 (ui_text + 3728)
+#define txt_how_c3 (ui_text + 3744)
+#define txt_how_c4 (ui_text + 3760)
+#define txt_how_g0 (ui_text + 3778)
+#define txt_how_g1 (ui_text + 3796)
+#define txt_how_g2 (ui_text + 3813)
+#define txt_how_g3 (ui_text + 3827)
+#define txt_how_g4 (ui_text + 3840)
+#define txt_how_p0 (ui_text + 3855)
+#define txt_how_p1 (ui_text + 3873)
+#define txt_how_p2 (ui_text + 3891)
+#define txt_how_p3 (ui_text + 3907)
+#define txt_how_p4 (ui_text + 3914)
+#define txt_how_h0 (ui_text + 3929)
+#define txt_how_h1 (ui_text + 3945)
+#define txt_how_h2 (ui_text + 3961)
+#define txt_how_h3 (ui_text + 3980)
+#define txt_how_h4 (ui_text + 3996)
+#define txt_how_t0 (ui_text + 4011)
+#define txt_how_t1 (ui_text + 4024)
+#define txt_how_t2 (ui_text + 4041)
+#define txt_how_t3 (ui_text + 4060)
+#define txt_how_t4 (ui_text + 4078)
+#define txt_how_k0 (ui_text + 4093)
+#define txt_how_k1 (ui_text + 4103)
+#define txt_how_k2 (ui_text + 4119)
+#define txt_how_k3 (ui_text + 4134)
+#define txt_how_k4 (ui_text + 4151)
+#define txt_how_e0 (ui_text + 4166)
+#define txt_how_e1 (ui_text + 4173)
+#define txt_how_e2 (ui_text + 4190)
+#define txt_how_e3 (ui_text + 4201)
+#define txt_how_e4 (ui_text + 4218)
+#define txt_g_watch (ui_text + 4233)
+#define txt_gl_title (ui_text + 4248)
+#define txt_gl_keys (ui_text + 4260)
+#define txt_gl_mimosa (ui_text + 4277)
+#define txt_gl_rose (ui_text + 4292)
+#define txt_gl_violet (ui_text + 4306)
+#define txt_gl_yes (ui_text + 4322)
+#define txt_gl_no (ui_text + 4327)
+#define txt_gl_slow (ui_text + 4341)
+#define txt_pk_title (ui_text + 4351)
+#define txt_pk_hint (ui_text + 4361)
+#define txt_od_title (ui_text + 4377)
+#define txt_od_croissant (ui_text + 4394)
+#define txt_od_brioche (ui_text + 4404)
+#define txt_bk_title (ui_text + 4412)
+#define txt_bk_left (ui_text + 4428)
+#define txt_bk_right (ui_text + 4445)
+#define txt_bk_ok (ui_text + 4460)
+#define txt_bk_wrong (ui_text + 4469)
+#define txt_fe_title (ui_text + 4482)
+#define txt_menu_title (ui_text + 4494)
+#define txt_menu_snd_on (ui_text + 4499)
+#define txt_menu_snd_off (ui_text + 4509)
+#define txt_menu_quit (ui_text + 4520)
+#define txt_menu_back (ui_text + 4534)
+#define txt_menu_go (ui_text + 4551)
+#define txt_quit_q (ui_text + 4570)
+#define txt_quit_saved (ui_text + 4589)
+#define txt_quit_yes (ui_text + 4608)
+#define txt_quit_no (ui_text + 4618)
+#define txt_teaser_go (ui_text + 4635)
 /* French (src/fr_data.c, bank FR_BANK; pages in FR_PAGE_BANK..) */
 #define FR_BANK 11
 #define FR_PAGE_BANK 12
@@ -761,7 +783,8 @@ extern const uint16_t fr_ui_at[];        /* by offset in ui_text */
 extern const uint8_t fr_ui_text[];
 extern const uint8_t * const fr_page_base[];
 extern const uint8_t fr_pages_0[];
-#define TITLE_TILE_COUNT 189
+extern const uint8_t fr_pages_1[];
+#define TITLE_TILE_COUNT 207
 extern const uint8_t title_tiles[];   /* bank TITLE_BANK */
 extern const uint8_t title_map[];
 extern const uint8_t title_attr[];

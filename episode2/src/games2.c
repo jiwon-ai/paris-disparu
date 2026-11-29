@@ -1,8 +1,8 @@
-/* Episode 2 mini-games: pétanque, the jazz beat, finding the red scarf,
-   throwing flowers at dawn, and the line-4 map. One button each. The two
-   timing games start with a demo in which the game plays itself once
-   ("Watch!"), so the rule is seen before it is read; every retry is a
-   little easier. Each returns MG_RUNNING until MG_SUCCESS / MG_FAIL. */
+/* Episode 2 mini-games: the garland (hand Hesse the flower he calls), the
+   funeral polka (keep the beat), the bread order (the patron shows it, the
+   baker wants it back), the horses' lunch (throw croissants), and leading
+   two horses past the motor-cabs. Each *_update returns MG_RUNNING until
+   MG_SUCCESS / MG_FAIL; every retry is a little easier. */
 #pragma bank 24
 #include <gb/gb.h>
 #include "actor.h"
@@ -10,8 +10,8 @@
 #include "dialogue.h"
 #include "game.h"
 #include "input.h"
+#include "items.h"
 #include "minigame.h"
-#include "ko.h"     /* lang */
 #include "notebook.h"
 #include "sound.h"
 #include "world.h"
@@ -24,383 +24,412 @@ static uint8_t rnd2(void) {
 
 #define G_SPACE GLYPH_SPACE
 
-/* ------------------------------------------------------------ pétanque
-   The court is row 3 of the box, columns 2-17; the jack (·) lies at a
-   random column. A boule's shadow (▲) sweeps the power row; A stops it and
-   the boule (●) lands right there. Three boules: one within a column of the
-   jack wins. Each lost game makes the shadow slower. */
-#define PT_C0 2
-#define PT_C1 17
-static uint8_t pt_tries;         /* games lost so far: slower */
-static uint8_t pt_jack, pt_pos, pt_dir, pt_tick, pt_ball, pt_best, pt_pause, pt_demo, pt_wait;
-
-static void pt_draw_bar(void) {
-    uint8_t c;
-    for (c = PT_C0; c <= PT_C1; c++)
-        box_tile(c, 5, c == pt_pos ? GLYPH_BAR_CURSOR : (c == pt_jack ? GLYPH_BAR_ZONE : GLYPH_BAR));
+static void digits2(uint8_t x, uint8_t y, uint8_t n) {
+    box_tile(x, y, (uint8_t)(GLYPH_DIGIT0 + n / 10));
+    box_tile(x + 1, y, (uint8_t)(GLYPH_DIGIT0 + n % 10));
 }
 
-static void pt_new_ball(void) {
-    pt_pos = PT_C0;
-    pt_dir = 1;
-    pt_tick = 0;
-    pt_wait = 30;                /* A pressed during the pause does not throw */
-    box_clear(6);
-    box_print(1, 6, pt_demo ? txt_g_watch : txt_pt_hint);
-    box_tile(16, 1, (uint8_t)(GLYPH_DIGIT0 + pt_ball + 1));
+static void hide_oam(uint8_t first, uint8_t last) {
+    for (; first <= last; first++) move_sprite(first, 0, 0);
 }
 
-void petanque_start(void) BANKED {
-    uint8_t c;
+/* ------------------------------------------------------------ garland
+   The three flowers are shown around the omnibus: mimosa on the left,
+   roses on top, violets on the right. Hesse calls one (its picture in the
+   middle); press that direction before he loses patience. 10 calls, 7 to
+   win. Icons on OAM 22, 23, 32; the picture on OAM 24-29. */
+#define GL_CALLS 10
+#define GL_NEED 7
+static uint8_t gl_tries, gl_n, gl_hits, gl_pause;
+uint8_t gl_want, gl_timer;          /* read by the tests */
+static const uint8_t gl_item[3] = { ITEM_MIMOSA, ITEM_ROSE, ITEM_VIOLETS };
+static const uint8_t gl_key[3] = { J_LEFT, J_UP, J_RIGHT };
+
+static void gl_hud(void) {
+    box_tile(15, 1, (uint8_t)(GLYPH_DIGIT0 + gl_hits));
+    box_tile(16, 1, GLYPH_SLASH);
+    box_tile(17, 1, (uint8_t)(GLYPH_DIGIT0 + GL_NEED));
+}
+
+void garland_start(void) BANKED {
     seed2 = DIV_REG | 1;
-    box_open(8);
-    box_print(1, 1, txt_pt_title);
-    box_print(17, 1, txt_pt_of);
-    pt_jack = 7 + (rnd2() % 8);
-    for (c = 1; c < 19; c++) box_tile(c, 3, c == pt_jack ? GLYPH_DOT : G_SPACE);
-    pt_ball = 0;
-    pt_best = 99;
-    pt_pause = 0;
-    pt_demo = 1;                 /* the first boule is thrown by the game */
-    pt_new_ball();
-    pt_draw_bar();
+    box_open(6);
+    box_print(1, 1, txt_gl_title);
+    box_print(1, 4, txt_gl_keys);
+    gl_n = gl_hits = 0;
+    gl_want = 0xFF;
+    gl_timer = 0;
+    gl_pause = 60;
+    gl_hud();
+    icon_show(0, ITEM_MIMOSA, 8 + 44, 16 + 52);     /* left */
+    icon_show(1, ITEM_ROSE, 8 + 76, 16 + 18);       /* top */
+    icon_show(2, ITEM_VIOLETS, 8 + 108, 16 + 52);   /* right */
 }
 
-uint8_t petanque_update(void) BANKED {
-    uint8_t speed = 6 + (pt_tries > 3 ? 6 : pt_tries * 2), hit = 0, d;
-    if (pt_pause) {
-        if (--pt_pause) return MG_RUNNING;
-        if (pt_demo) {           /* demo done: clear its boule, the real game */
-            uint8_t c;
-            pt_demo = 0;
-            for (c = 1; c < 19; c++) box_tile(c, 4, G_SPACE);
-            pt_new_ball();
-            return MG_RUNNING;
-        }
-        if (pt_best <= 1 || ++pt_ball == 3) {
+uint8_t garland_update(void) BANKED {
+    uint8_t k, w;
+    if (gl_pause) {
+        if (--gl_pause) return MG_RUNNING;
+        if (gl_n == GL_CALLS) {
+            hide_oam(22, 33);
             box_close();
-            if (pt_best <= 1) return MG_SUCCESS;
-            pt_tries++;
+            if (gl_hits >= GL_NEED) return MG_SUCCESS;
+            if (gl_tries < 4) gl_tries++;
             return MG_FAIL;
         }
-        pt_new_ball();
+        w = rnd2() % 3;
+        if (w == gl_want && (rnd2() & 1)) w = (w + 1) % 3;   /* fewer repeats */
+        gl_want = w;
+        item_show(gl_item[w], 8 + 68, 16 + 40);
+        box_clear(2);
+        box_clear(3);
+        box_print(1, 2, w == 0 ? txt_gl_mimosa : w == 1 ? txt_gl_rose : txt_gl_violet);
+        gl_timer = 70 - gl_n * 3 + gl_tries * 12;
+        sound_blip();
         return MG_RUNNING;
     }
-    if (++pt_tick >= speed) {
-        pt_tick = 0;
-        if (pt_dir) { if (++pt_pos == PT_C1) pt_dir = 0; }
-        else if (--pt_pos == PT_C0) pt_dir = 1;
-        pt_draw_bar();
+    k = joy_pressed & (J_LEFT | J_UP | J_RIGHT);
+    if (!k && --gl_timer) return MG_RUNNING;
+    hide_oam(24, 29);
+    if (k == gl_key[gl_want]) {
+        gl_hits++;
+        box_print(1, 3, txt_gl_yes);
+        sound_confirm();
+    } else {
+        box_print(1, 3, k ? txt_gl_no : txt_gl_slow);
+        sound_clink();
     }
-    if (pt_demo) {
-        if (pt_pos == pt_jack && pt_dir) hit = 1;          /* the game presses A */
-        if ((pt_tick & 8) == 0) box_tile(18, 6, GLYPH_A_BUTTON);
-    } else if (pt_wait) pt_wait--;
-    else if (joy_pressed & J_A) hit = 1;
-    if (!hit) return MG_RUNNING;
-    box_tile(pt_pos, 4, GLYPH_COIN);                       /* the boule lands */
-    d = pt_pos > pt_jack ? pt_pos - pt_jack : pt_jack - pt_pos;
-    if (!pt_demo && d < pt_best) pt_best = d;
-    box_clear(6);
-    box_print(1, 6, d == 0 ? txt_pt_kiss : d <= 1 ? txt_pt_close : txt_pt_far);
-    if (d <= 1) sound_confirm(); else sound_clink();
-    pt_pause = pt_demo ? 70 : 50;
+    gl_hud();
+    gl_n++;
+    gl_pause = 30;
     return MG_RUNNING;
 }
 
-/* ------------------------------------------------------------ jazz beat
-   Notes (♪) come from the right along row 3 towards the line (|) at column
-   3. A when a note is on the line or next to it. 8 notes, 5 to win. The
-   first two notes are the demo. Each lost game slows the notes. */
-#define JZ_LINE 3
-#define JZ_NOTES 8
-#define JZ_NEED 5
-static uint8_t jz_tries;
-static uint8_t jz_col[3];        /* up to three notes on screen; 0 = none */
-static uint8_t jz_sent, jz_hits, jz_done, jz_tick, jz_gap, jz_demo, jz_flash, jz_lock;
+/* ------------------------------------------------------------ polka
+   Notes come from the right along row 3 towards the line at column 3.
+   A when a note is on the line or next to it. 8 notes, 5 to win. The
+   first two notes are a demo. Each lost game slows the notes. */
+#define PK_LINE 3
+#define PK_NOTES 8
+#define PK_NEED 5
+static uint8_t pk_tries;
+uint8_t pk_col[3];               /* up to three notes on screen; 0 = none (tests read it) */
+static uint8_t pk_sent, pk_hits, pk_done, pk_tick, pk_gap, pk_demo, pk_flash, pk_lock;
+static const uint16_t pk_tune[8] = { 1546, 1602, 1650, 1602, 1546, 1650, 1714, 1750 };   /* G4 A4 B4 A4 G4 B4 D5 E5 */
 
-static void jz_hud(void) {
-    box_tile(15, 1, GLYPH_DIGIT0 + jz_hits);
-    box_tile(17, 1, (uint8_t)(GLYPH_DIGIT0 + JZ_NEED));
+static void pk_hud(void) {
+    box_tile(15, 1, GLYPH_DIGIT0 + pk_hits);
+    box_tile(17, 1, (uint8_t)(GLYPH_DIGIT0 + PK_NEED));
 }
 
-void jazz_start(void) BANKED {
+void polka_start(void) BANKED {
     uint8_t i;
     seed2 = DIV_REG | 1;
     box_open(8);
-    box_print(1, 1, txt_jz_title);
+    box_print(1, 1, txt_pk_title);
     box_tile(16, 1, GLYPH_SLASH);
-    box_tile(JZ_LINE, 2, GLYPH_ARROW_DOWN);
-    box_tile(JZ_LINE, 3, GLYPH_PIPE);
-    box_tile(JZ_LINE, 4, GLYPH_PIPE);
+    box_tile(PK_LINE, 2, GLYPH_ARROW_DOWN);
+    box_tile(PK_LINE, 3, GLYPH_PIPE);
+    box_tile(PK_LINE, 4, GLYPH_PIPE);
     box_print(1, 6, txt_g_watch);
-    for (i = 0; i < 3; i++) jz_col[i] = 0;
-    jz_sent = jz_hits = jz_done = jz_tick = jz_flash = jz_lock = 0;
-    jz_gap = 1;
-    jz_demo = 2;                 /* two notes played by the game */
-    jz_hud();
+    for (i = 0; i < 3; i++) pk_col[i] = 0;
+    pk_sent = pk_hits = pk_done = pk_tick = pk_flash = pk_lock = 0;
+    pk_gap = 1;
+    pk_demo = 2;
+    pk_hud();
 }
 
-static void jz_judge(uint8_t ok, uint8_t i) {
-    box_tile(jz_col[i], 3, jz_col[i] == JZ_LINE ? GLYPH_PIPE : G_SPACE);
-    jz_col[i] = 0;
-    jz_done++;
-    if (jz_demo) {
-        jz_demo--;
-        sound_note(1923, 0x62);
-        if (!jz_demo) { box_clear(6); box_print(1, 6, txt_jz_hint); jz_done = 0; }
+static void pk_judge(uint8_t ok, uint8_t i) {
+    box_tile(pk_col[i], 3, pk_col[i] == PK_LINE ? GLYPH_PIPE : G_SPACE);
+    pk_col[i] = 0;
+    if (pk_demo) {
+        pk_demo--;
+        sound_note(pk_tune[pk_done & 7], 0x62);
+        pk_done++;
+        if (!pk_demo) { box_clear(6); box_print(1, 6, txt_pk_hint); pk_done = 0; }
         return;
     }
-    if (ok) { jz_hits++; sound_note(1985, 0x62); jz_flash = 12; }
+    if (ok) { pk_hits++; sound_note(pk_tune[pk_done & 7], 0x72); pk_flash = 12; }
     else sound_clink();
-    jz_hud();
+    pk_done++;
+    pk_hud();
 }
 
-uint8_t jazz_update(void) BANKED {
-    uint8_t i, speed = 7 + (jz_tries > 3 ? 6 : jz_tries * 2);
-    if (jz_flash) {
-        jz_flash--;
-        box_tile(JZ_LINE, 4, (jz_flash & 4) ? GLYPH_HEART : GLYPH_PIPE);
+uint8_t polka_update(void) BANKED {
+    uint8_t i, speed = 7 + (pk_tries > 3 ? 6 : pk_tries * 2);
+    if (pk_flash) {
+        pk_flash--;
+        box_tile(PK_LINE, 4, (pk_flash & 4) ? GLYPH_NOTE : GLYPH_PIPE);
     }
-    if (!jz_demo && jz_done >= JZ_NOTES) {
+    if (!pk_demo && pk_done >= PK_NOTES) {
         box_close();
-        if (jz_hits >= JZ_NEED) return MG_SUCCESS;
-        jz_tries++;
+        if (pk_hits >= PK_NEED) return MG_SUCCESS;
+        pk_tries++;
         return MG_FAIL;
     }
-    if (++jz_tick >= speed) {
-        jz_tick = 0;
-        /* a new note every 4 or 6 steps, like a swing */
-        if (--jz_gap == 0 && jz_sent < JZ_NOTES + 2) {
-            for (i = 0; i < 3 && jz_col[i]; i++) ;
-            if (i < 3) { jz_col[i] = 18; jz_sent++; }
-            jz_gap = (rnd2() & 1) ? 4 : 6;
+    if (++pk_tick >= speed) {
+        pk_tick = 0;
+        /* a new note every 4 or 6 steps: oom-pah, oom-pah-pah */
+        if (--pk_gap == 0 && pk_sent < PK_NOTES + 2) {
+            for (i = 0; i < 3 && pk_col[i]; i++) ;
+            if (i < 3) { pk_col[i] = 18; pk_sent++; }
+            pk_gap = (rnd2() & 1) ? 4 : 6;
         }
         for (i = 0; i < 3; i++) {
-            if (!jz_col[i]) continue;
-            box_tile(jz_col[i], 3, G_SPACE);
-            if (jz_col[i] == JZ_LINE - 1) { jz_judge(0, i); continue; }   /* missed */
-            jz_col[i]--;
-            box_tile(jz_col[i], 3, GLYPH_NOTE);
+            if (!pk_col[i]) continue;
+            box_tile(pk_col[i], 3, G_SPACE);
+            if (pk_col[i] == PK_LINE - 1) { pk_judge(0, i); continue; }   /* missed */
+            pk_col[i]--;
+            box_tile(pk_col[i], 3, GLYPH_NOTE);
         }
     }
-    if (jz_lock) { jz_lock--; return MG_RUNNING; }
+    if (pk_lock) { pk_lock--; return MG_RUNNING; }
     for (i = 0; i < 3; i++) {
-        uint8_t c = jz_col[i];
+        uint8_t c = pk_col[i];
         if (!c) continue;
-        if (jz_demo) {
-            if (c == JZ_LINE) jz_judge(1, i);
-        } else if ((joy_pressed & J_A) && c <= JZ_LINE + 1) {
-            jz_judge(1, i);
+        if (pk_demo) {
+            if (c == PK_LINE) pk_judge(1, i);
+        } else if ((joy_pressed & J_A) && c <= PK_LINE + 1) {
+            pk_judge(1, i);
             return MG_RUNNING;
         }
     }
-    if (!jz_demo && (joy_pressed & J_A)) {   /* a tap with no note: a short stumble */
+    if (!pk_demo && (joy_pressed & J_A)) {   /* a note sung with no note: a croak */
         sound_blip();
-        jz_lock = 20;
+        pk_lock = 20;
     }
     return MG_RUNNING;
 }
 
-/* ------------------------------------------------------------ find him
-   Six sleepers under the bridge, drawn as sprites on the quay; the red
-   scarf peeks out of one coat now and then. Left/Right moves the hand,
-   A wakes that sleeper. Each wrong guess shows the scarf for longer. */
-#define FD_OAM 16                 /* 16-17 hand, 24-35 the six sleepers */
-#define FD_Y 92
-static uint8_t fd_sel, fd_who, fd_wrong, fd_tick, fd_pause, fd_tile;
-static const uint8_t fd_x[6] = { 12, 36, 60, 84, 108, 132 };
+/* ------------------------------------------------------------ the order
+   The patron shows four things, one at a time: croissant or brioche
+   (their picture above the box, their name in it). */
+uint8_t order_seq[4];
+static uint8_t od_t, od_k;
 
-static void fd_draw(void) {
-    uint8_t i, peek = fd_tick < 24 + fd_wrong * 24;
-    for (i = 0; i < 6; i++)
-        sprite16(24 + i * 2, fd_x[i], FD_Y, fd_tile,
-                 (i == fd_who && peek ? 6 : 1) | S_BANK1 | ((i & 1) ? S_FLIPX : 0));
-    sprite16(FD_OAM, fd_x[fd_sel], FD_Y - 16 - ((sys_time >> 3) & 1), SPR1_PRESS, 3 | S_BANK1);
-    move_sprite(FD_OAM + 1, 0, 0);
-}
-
-void find_start(void) BANKED {
-    seed2 = DIV_REG | 1;
-    actors_hide();
-    fd_tile = pool_tile(SPR1_SLEEPER);
-    fd_who = rnd2() % 6;
-    fd_sel = 0;
-    fd_wrong = 0;
-    fd_tick = 0;
-    fd_pause = 0;
-    box_open(4);
-    box_print(1, 1, txt_fd_title);
-    box_print(1, 2, txt_fd_hint);
-}
-
-static void fd_hide(void) {
+void order_start(void) BANKED {
     uint8_t i;
-    move_sprite(FD_OAM, 0, 0);
-    move_sprite(FD_OAM + 1, 0, 0);
-    for (i = 24; i < 36; i++) move_sprite(i, 0, 0);
+    seed2 = DIV_REG | 1;
+    for (i = 0; i < 4; i++) order_seq[i] = rnd2() & 1;
+    if (order_seq[0] == order_seq[1] && order_seq[1] == order_seq[2] && order_seq[2] == order_seq[3])
+        order_seq[3] ^= 1;
+    box_open(5);
+    box_print(1, 1, txt_od_title);
+    od_t = 0;
+    od_k = 0;
 }
 
-uint8_t find_update(void) BANKED {
-    if (fd_pause) {
-        if (--fd_pause == 0) { fd_hide(); box_close(); return MG_SUCCESS; }
-        return MG_RUNNING;
+uint8_t order_update(void) BANKED {
+    od_t++;
+    if (od_k == 4) {
+        if (od_t < 40) return MG_RUNNING;
+        box_close();
+        return MG_SUCCESS;
     }
-    if (++fd_tick >= 150) fd_tick = 0;    /* the scarf shows a moment every 2.5 s */
-    if (joy_pressed & J_LEFT)  { fd_sel = fd_sel ? fd_sel - 1 : 5; sound_blip(); }
-    if (joy_pressed & J_RIGHT) { fd_sel = fd_sel == 5 ? 0 : fd_sel + 1; sound_blip(); }
-    if (joy_pressed & J_A) {
+    if (od_t == 1) {
+        sprite16(16, 72, 60, order_seq[od_k] ? SPR_BRIOCHE : SPR_CROISSANT, 7);
         box_clear(2);
-        if (fd_sel == fd_who) {
-            box_print(1, 2, txt_fd_found);
-            sound_confirm();
-            fd_tick = 0;
-            fd_wrong = 5;                  /* scarf stays out */
-            fd_pause = 60;
-        } else {
-            box_print(1, 2, txt_fd_wrong);
-            sound_clink();
-            if (fd_wrong < 4) fd_wrong++;
-            fd_tick = 0;
-        }
+        box_tile(1, 2, (uint8_t)(GLYPH_DIGIT0 + od_k + 1));
+        box_print(3, 2, order_seq[od_k] ? txt_od_brioche : txt_od_croissant);
+        sound_note(order_seq[od_k] ? 1650 : 1750, 0x52);
+    } else if (od_t == 50) {
+        hide_oam(16, 17);
+        box_clear(2);
+    } else if (od_t == 65) {
+        od_k++;
+        od_t = 0;
     }
-    fd_draw();
     return MG_RUNNING;
 }
 
-/* ------------------------------------------------------------ flowers
-   Dawn: dancers go round below; Left/Right moves the poet, A throws a
-   flower up; a dancer under it when it comes down catches it. Eight
-   flowers, nobody loses. */
-#define TS_OAM 16                 /* 16-17 flower, 24-31 dancers */
-#define TS_DANCERS 4
-static int16_t ts_fx, ts_fy;
-static int8_t ts_vy;
-static uint8_t ts_left, ts_caught, ts_end, ts_tile;
-static int16_t ts_dx[TS_DANCERS];
-static int8_t ts_dv[TS_DANCERS];
+/* ------------------------------------------------------------ the baker
+   Left: croissant, Right: brioche, four times. The choices line up above
+   the box (OAM 24-31). */
+static uint8_t bk_k, bk_ok, bk_pause;
 
-void toss_start(void) BANKED {
-    uint8_t i;
-    seed2 = DIV_REG | 1;
-    actors_hide();
-    ts_tile = pool_tile(SPR1_DANCER);
-    for (i = 0; i < TS_DANCERS; i++) {
-        ts_dx[i] = 16 + i * 36;
-        ts_dv[i] = (i & 1) ? -1 : 1;
-    }
-    ts_fy = -1;
-    ts_left = 8;
-    ts_caught = 0;
-    ts_end = 0;
-    player_place(72, 104, DIR_UP);
-    box_open(3);
-    box_print(1, 1, txt_ts_title);
+void bakery_start(void) BANKED {
+    box_open(6);
+    box_print(1, 1, txt_bk_title);
+    box_print(1, 3, txt_bk_left);
+    box_print(1, 4, txt_bk_right);
+    bk_k = 0;
+    bk_ok = 1;
+    bk_pause = 0;
 }
 
-uint8_t toss_score(void) BANKED { return ts_caught; }
+uint8_t bakery_update(void) BANKED {
+    uint8_t b;
+    if (bk_pause) {
+        if (--bk_pause) return MG_RUNNING;
+        hide_oam(24, 31);
+        box_close();
+        return bk_ok ? MG_SUCCESS : MG_FAIL;
+    }
+    if (!(joy_pressed & (J_LEFT | J_RIGHT))) return MG_RUNNING;
+    b = (joy_pressed & J_RIGHT) ? 1 : 0;
+    if (b != order_seq[bk_k]) bk_ok = 0;
+    sprite16(24 + bk_k * 2, 32 + bk_k * 26, 56, b ? SPR_BRIOCHE : SPR_CROISSANT, 7);
+    sound_blip();
+    if (++bk_k == 4) {
+        box_clear(2);
+        box_print(1, 2, bk_ok ? txt_bk_ok : txt_bk_wrong);
+        if (bk_ok) sound_confirm(); else sound_clink();
+        bk_pause = 70;
+    }
+    return MG_RUNNING;
+}
 
-uint8_t toss_update(void) BANKED {
+/* ------------------------------------------------------------ the lunch
+   Bijou and Pompon walk to and fro; Left/Right moves the poet, A throws a
+   croissant up; a horse under it when it comes down eats it. Eight
+   croissants, nobody loses. Croissant on OAM 16-17, horses on 24-27. */
+#define FE_Y 70
+static int16_t fe_fx, fe_fy;
+static int8_t fe_vy;
+static uint8_t fe_left, fe_eaten, fe_end;
+static int16_t fe_hx[2];
+static int8_t fe_hv[2];
+
+void feed_start(void) BANKED {
+    seed2 = DIV_REG | 1;
+    fe_hx[0] = 24;  fe_hv[0] = 1;
+    fe_hx[1] = 112; fe_hv[1] = -1;
+    fe_fy = -1;
+    fe_left = 8;
+    fe_eaten = 0;
+    fe_end = 0;
+    player_place(72, 108, DIR_UP);
+    box_open(3);
+    box_print(1, 1, txt_fe_title);
+    box_tile(16, 1, GLYPH_DIGIT0);
+}
+
+uint8_t feed_update(void) BANKED {
     uint8_t i;
-    if (ts_end) {
-        if (--ts_end == 0) {
-            for (i = 16; i < 32; i++) move_sprite(i, 0, 0);
+    if (fe_end) {
+        if (--fe_end == 0) {
+            hide_oam(16, 17);
+            hide_oam(24, 27);
             box_close();
             return MG_SUCCESS;
         }
         return MG_RUNNING;
     }
-    if ((joy_held & J_LEFT) && player.x > 8) { player.x -= 2; player.dir = DIR_LEFT; }
-    if ((joy_held & J_RIGHT) && player.x < 136) { player.x += 2; player.dir = DIR_RIGHT; }
-    if (ts_fy < 0 && ts_left && (joy_pressed & J_A)) {
-        ts_fx = player.x;
-        ts_fy = player.y - 8;
-        ts_vy = -6;
-        ts_left--;
+    if ((joy_held & J_LEFT) && player.x > 8) { player.x -= 2; player.dir = DIR_LEFT; player.anim++; }
+    else if ((joy_held & J_RIGHT) && player.x < 136) { player.x += 2; player.dir = DIR_RIGHT; player.anim++; }
+    else player.dir = DIR_UP;
+    if (fe_fy < 0 && fe_left && (joy_pressed & J_A)) {
+        fe_fx = player.x;
+        fe_fy = player.y - 8;
+        fe_vy = -5;
+        fe_left--;
         sound_blip();
     }
-    for (i = 0; i < TS_DANCERS; i++) {          /* round and round */
-        if ((sys_time & 1) == 0) ts_dx[i] += ts_dv[i];
-        if (ts_dx[i] < 4 || ts_dx[i] > 140) ts_dv[i] = -ts_dv[i];
-        sprite16(24 + i * 2, ts_dx[i], 64 + (((sys_time >> 3) + i) & 1) * 2, ts_tile,
-                 (i & 1 ? 6 : 2) | S_BANK1 | (ts_dv[i] < 0 ? S_FLIPX : 0));
+    for (i = 0; i < 2; i++) {          /* to and fro, now and then turning */
+        if ((sys_time & 1) == 0) fe_hx[i] += fe_hv[i];
+        if (fe_hx[i] < 4 || fe_hx[i] > 140 || (rnd2() == 7)) fe_hv[i] = -fe_hv[i];
+        sprite16(24 + i * 2, fe_hx[i], FE_Y, ((sys_time >> 3) & 1) ? SPR_HORSE_1 : SPR_HORSE_0,
+                 6 | (fe_hv[i] < 0 ? S_FLIPX : 0));
     }
-    if (ts_fy >= 0) {
-        if ((sys_time & 3) == 0) ts_vy++;
-        ts_fy += ts_vy;
-        if (ts_vy > 0 && ts_fy >= 64) {          /* down among the dancers */
-            for (i = 0; i < TS_DANCERS; i++)
-                if (ts_fx - ts_dx[i] < 14 && ts_dx[i] - ts_fx < 14) break;
-            if (i < TS_DANCERS) { ts_caught++; sound_confirm(); box_tile(18, 1, GLYPH_DIGIT0 + ts_caught); }
-            else sound_clink();
-            ts_fy = -1;
-            move_sprite(TS_OAM, 0, 0);
-            move_sprite(TS_OAM + 1, 0, 0);
-            if (!ts_left) ts_end = 90;
+    if (fe_fy >= 0) {
+        if ((sys_time & 3) == 0) fe_vy++;
+        fe_fy += fe_vy;
+        if (fe_vy > 0 && fe_fy >= FE_Y) {          /* down by the horses' noses */
+            for (i = 0; i < 2; i++)
+                if (fe_fx - fe_hx[i] < 14 && fe_hx[i] - fe_fx < 14) break;
+            if (i < 2) {
+                fe_eaten++;
+                sound_confirm();
+                box_tile(16, 1, (uint8_t)(GLYPH_DIGIT0 + fe_eaten));
+            } else sound_clink();
+            fe_fy = -1;
+            hide_oam(16, 17);
+            if (!fe_left) fe_end = 90;
         } else {
-            sprite16(TS_OAM, ts_fx, ts_fy, SPR1_SPARKLE, 6 | S_BANK1);
+            sprite16(16, fe_fx, fe_fy, SPR_CROISSANT, 7);
         }
     }
     return MG_RUNNING;
 }
 
-/* ------------------------------------------------------------ line 4
-   The map: the stops between Étienne Marcel and Saint-Germain-des-Prés,
-   top to bottom (the line runs north-south). Open stops can be chosen;
-   Up/Down moves, A rides, B goes back. */
-uint8_t metro_choice;
-static const uint8_t mp_row_en[STOP_COUNT] = { 5, 9, 11, 15 };   /* rows of the box */
-static const uint8_t mp_row_ko[STOP_COUNT] = { 3, 4, 5, 6 };      /* Korean: 16 px rows, stops only */
-static const uint8_t *mp_row;   /* Les Halles, Cité, St-Michel, St-Germain */
-static uint8_t mp_sel;
+/* ------------------------------------------------------------ the escort
+   The two horses walk behind the poet, on his footsteps (a ring of his
+   last positions). In faubourg Saint-Martin a motor-cab comes down the
+   road every few seconds (a horn first, and a "!" at the right edge); if
+   it touches the poet or a horse, they bolt back to the gate. Reaching the
+   omnibus delivers them. Horses on OAM 0-1 and 12-13, the cab on 36-39. */
+#define ESC_HIST 32
+#define CAB_Y 124
+static int16_t eh_x[ESC_HIST], eh_y[ESC_HIST];
+static uint8_t eh_i;
+uint8_t cab_on, cab_t;           /* read by the tests */
+int16_t cab_x;
 
-static void mp_draw(void) {
+void escort_reset(void) BANKED {
     uint8_t i;
-    for (i = 0; i < STOP_COUNT; i++)
-        box_tile(1, mp_row[i], i == mp_sel ? GLYPH_ARROW_RIGHT : G_SPACE);
+    for (i = 0; i < ESC_HIST; i++) { eh_x[i] = player.x; eh_y[i] = player.y; }
+    eh_i = 0;
+    cab_on = 0;
+    cab_t = 0;
+    seed2 = DIV_REG | 1;
 }
 
-void metro_start(void) BANKED {
-    uint8_t r;
-    box_open(SCREEN_H / 8);
-    box_print(1, 1, txt_mp_title);
-    if (lang) {                      /* Korean lines are twice as tall: the four stops */
-        mp_row = mp_row_ko;
-        box_print(5, 3, txt_mp_s1);
-        box_print(5, 4, txt_mp_s3);
-        box_print(5, 5, txt_mp_s4);
-        box_print(5, 6, txt_mp_s6);
-        for (r = 0; r < STOP_COUNT; r++) box_tile(3, mp_row[r], GLYPH_COIN);
-        box_print(1, 8, txt_mp_keys);
+void escort_hide(void) BANKED {
+    hide_oam(0, 1);
+    hide_oam(12, 13);
+    hide_oam(34, 34);
+    hide_oam(36, 39);
+    cab_on = 0;
+}
+
+static uint8_t hit_cab(int16_t x, int16_t y) {
+    return x + 8 > cab_x + 2 && x + 8 < cab_x + 30 && y + 12 > CAB_Y + 4 && y + 12 < CAB_Y + 18;
+}
+
+uint8_t escort_update(void) BANKED {
+    uint8_t a, b, f;
+    if (player.moving && (eh_x[eh_i] != player.x || eh_y[eh_i] != player.y)) {
+        eh_i = (eh_i + 1) & (ESC_HIST - 1);
+        eh_x[eh_i] = player.x;
+        eh_y[eh_i] = player.y;
+    }
+    a = (eh_i - 12) & (ESC_HIST - 1);
+    b = (eh_i - 24) & (ESC_HIST - 1);
+    f = player.moving ? ((player.anim >> 3) & 1) : 0;
+    sprite16(0, eh_x[a], eh_y[a], f ? SPR_HORSE_1 : SPR_HORSE_0,
+             6 | (eh_x[(a + 1) & (ESC_HIST - 1)] < eh_x[a] ? S_FLIPX : 0));
+    sprite16(12, eh_x[b], eh_y[b], f ? SPR_HORSE_0 : SPR_HORSE_1,
+             6 | (eh_x[(b + 1) & (ESC_HIST - 1)] < eh_x[b] ? S_FLIPX : 0));
+    if (cur_room != ROOM_FAUBOURG) return 0;
+
+    if (!cab_on) {
+        cab_t++;
+        if (cab_t == 150) sound_horn();
+        if (cab_t >= 150 && (cab_t & 8)) {       /* "!" at the right edge */
+            set_sprite_tile(34, SPR1_MARK);
+            set_sprite_prop(34, 3 | S_BANK1);
+            move_sprite(34, 156, (uint8_t)(16 + CAB_Y + 2));
+        } else hide_oam(34, 34);
+        if (cab_t == 190) { cab_on = 1; cab_x = 168; hide_oam(34, 34); sound_horn(); }
     } else {
-        mp_row = mp_row_en;
-        for (r = 3; r <= 15; r++) box_tile(3, r, GLYPH_PIPE);
-        box_print(5, 3, txt_mp_s0);       /* Étienne Marcel */
-        box_print(5, 5, txt_mp_s1);       /* LES HALLES */
-        box_print(5, 7, txt_mp_s2);       /* Châtelet */
-        box_print(5, 9, txt_mp_s3);       /* CITÉ */
-        box_print(5, 11, txt_mp_s4);      /* SAINT-MICHEL */
-        box_print(5, 13, txt_mp_s5);      /* Odéon */
-        box_print(5, 15, txt_mp_s6);      /* ST-GERMAIN */
-        for (r = 0; r < STOP_COUNT; r++) box_tile(3, mp_row[r], GLYPH_COIN);
-        box_tile(3, 3, GLYPH_DOT);
-        box_tile(3, 7, GLYPH_DOT);
-        box_tile(3, 13, GLYPH_DOT);
-        box_print(1, 16, txt_mp_keys);
+        cab_x -= 3;
+        sprite16(36, cab_x, CAB_Y, SPR_CAB_F, 2);
+        sprite16(38, cab_x + 16, CAB_Y, SPR_CAB_B, 2);
+        if (hit_cab(player.x, player.y) || hit_cab(eh_x[a], eh_y[a]) || hit_cab(eh_x[b], eh_y[b])) {
+            hide_oam(36, 39);
+            cab_on = 0;
+            cab_t = 0;
+            return ESC_SPOOKED;
+        }
+        if (cab_x < -40) {
+            hide_oam(36, 39);
+            cab_on = 0;
+            cab_t = rnd2() & 63;               /* the next one, 2-3 s later */
+        }
     }
-    mp_sel = cur_room == ROOM_METRO ? 1 : 0;
-    box_flush();
-    mp_draw();
-}
-
-uint8_t metro_update(void) BANKED {
-    if (joy_pressed & J_UP)   { mp_sel = mp_sel ? mp_sel - 1 : STOP_COUNT - 1; sound_blip(); mp_draw(); }
-    if (joy_pressed & J_DOWN) { mp_sel = mp_sel == STOP_COUNT - 1 ? 0 : mp_sel + 1; sound_blip(); mp_draw(); }
-    if (joy_pressed & J_B) { box_close(); return MG_FAIL; }
-    if (joy_pressed & J_A) {
-        metro_choice = mp_sel;
-        box_close();
-        return MG_SUCCESS;
+    if (player.x >= 96 && player.y >= 110) {
+        escort_hide();
+        return ESC_DELIVERED;
     }
-    return MG_RUNNING;
+    return 0;
 }

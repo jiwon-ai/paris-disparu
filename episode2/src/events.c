@@ -1,7 +1,7 @@
-/* Episode 2 story logic: the last night of Les Halles (27-28 Feb 1969).
-   Fernand's plate is gone; the poet follows a boy in a red scarf along
-   métro line 4. Three things to learn in three districts (any order), then
-   the boy under the bridge, then dawn. All state is in the variables below. */
+/* Episode 2 story logic: Saturday 11 January 1913, the last horse omnibus,
+   Saint-Sulpice to La Villette. Five chapters follow the procession; each
+   ends with a line chosen for the poem. All state is in the variables below
+   (saved by event_pack). */
 #pragma bank 5   /* EVENTS_BANK */
 #include "assets.h"
 #include "events.h"
@@ -11,12 +11,8 @@
 #include "world.h"
 
 uint16_t game_flags;
-uint8_t clue_flags;
-uint8_t new_clue;
 uint8_t extra_flags;
 uint8_t new_extra;
-uint8_t quest_flags;
-uint8_t new_quest;
 uint16_t secret_flags;
 uint8_t new_secret;
 uint8_t album_flags;
@@ -24,47 +20,58 @@ uint8_t new_album;
 uint8_t money;
 uint8_t new_money;
 uint8_t coin_flags;
-uint16_t cameo_met;
+uint32_t cameo_met;
+uint8_t chapter;
+uint8_t new_chapter;
+uint8_t poem_pick[STANZAS];
 uint8_t carrying = NO_CRATE;
-uint8_t metro_room, metro_x, metro_y;
 uint8_t encounter;
-static uint8_t cups_paid;        /* francs Dédé has given (he has 4) */
-static uint8_t tramp_seen, rooms_since, enc_seed;
+uint8_t chapter_room, chapter_x, chapter_y;
+static uint8_t rooms_since, enc_seed;
 static uint8_t last_look, look_count;
 
-static const uint8_t quest_clue[QUEST_COUNT - 1] = { K_TRAIL, K_NAME, K_HIDE, K_HEART, K_PLATE };
+#define HAS(f) (game_flags & (f))
+#define SET(f) (game_flags |= (f))
 
+/* Notebook quests: one per chapter (0 = the morning). */
 uint8_t quest_done(uint8_t q) BANKED {
-    if (q == QUEST_COUNT - 1) return (game_flags & F_SOLVED) != 0;
-    return (clue_flags & quest_clue[q]) != 0;
+    static const uint16_t qf[QUEST_COUNT - 1] = { F_DRESSED, F_SANG, F_FOUR, F_BREAD, F_FED };
+    if (q == 0) return chapter >= 1;
+    return (game_flags & qf[q - 1]) != 0;
 }
 
 void event_pack(uint8_t *b) BANKED {
+    uint8_t i;
     b[0] = (uint8_t)game_flags;   b[1] = (uint8_t)(game_flags >> 8);
-    b[2] = clue_flags;  b[3] = extra_flags;  b[4] = quest_flags;
-    b[5] = (uint8_t)secret_flags; b[6] = (uint8_t)(secret_flags >> 8);
-    b[7] = (uint8_t)cameo_met;    b[8] = (uint8_t)(cameo_met >> 8);
-    b[9] = album_flags;  b[10] = money;  b[11] = coin_flags;  b[12] = cups_paid;
+    b[2] = extra_flags;
+    b[3] = (uint8_t)secret_flags; b[4] = (uint8_t)(secret_flags >> 8);
+    b[5] = (uint8_t)cameo_met;    b[6] = (uint8_t)(cameo_met >> 8);
+    b[7] = (uint8_t)(cameo_met >> 16); b[8] = (uint8_t)(cameo_met >> 24);
+    b[9] = album_flags;  b[10] = money;  b[11] = coin_flags;  b[12] = chapter;
+    for (i = 0; i < STANZAS; i++) b[13 + i] = poem_pick[i];
 }
 
 void event_unpack(const uint8_t *b) BANKED {
+    uint8_t i;
     game_flags = b[0] | ((uint16_t)b[1] << 8);
-    clue_flags = b[2];  extra_flags = b[3];  quest_flags = b[4];
-    secret_flags = b[5] | ((uint16_t)b[6] << 8);
-    cameo_met = b[7] | ((uint16_t)b[8] << 8);
-    album_flags = b[9];  money = b[10];  coin_flags = b[11];  cups_paid = b[12];
-    new_clue = new_extra = new_quest = new_secret = new_album = new_money = 0;
+    extra_flags = b[2];
+    secret_flags = b[3] | ((uint16_t)b[4] << 8);
+    cameo_met = b[5] | ((uint32_t)b[6] << 8) | ((uint32_t)b[7] << 16) | ((uint32_t)b[8] << 24);
+    album_flags = b[9];  money = b[10];  coin_flags = b[11];  chapter = b[12];
+    for (i = 0; i < STANZAS; i++) poem_pick[i] = b[13 + i];
+    new_extra = new_secret = new_album = new_money = new_chapter = 0;
     last_look = look_count = 0;
     encounter = 0;
+    game_flags &= ~F_LEADING;     /* the horses wait in the yard again */
 }
 
-/* Francs lying about: room, tile x, tile y. Walking over one picks it up. */
+/* Sous lying about: room, tile x, tile y. Walking over one picks it up. */
 static const uint8_t coin_spot[COIN_COUNT][3] = {
-    { ROOM_EUSTACHE, 3, 15 },
-    { ROOM_FLEURS, 17, 16 },
-    { ROOM_DAUPHINE, 2, 16 },
-    { ROOM_HUCHETTE, 9, 16 },
-    { ROOM_TERRASSE, 15, 16 },
+    { ROOM_RUE, 3, 16 },
+    { ROOM_PLACE, 18, 16 },
+    { ROOM_QUAI, 2, 16 },
+    { ROOM_COUR, 1, 16 },
+    { ROOM_ALLEMAGNE, 17, 16 },
 };
 
 uint8_t coin_here(void) BANKED {
@@ -91,23 +98,10 @@ uint8_t coin_take(int16_t px, int16_t py) BANKED {
     return 1;
 }
 
-#define HAS(f) (game_flags & (f))
-#define SET(f) (game_flags |= (f))
-#define KNOW(c) (clue_flags & (c))
-
-static void learn(uint8_t c) {
-    uint8_t q;
-    if (KNOW(c)) return;
-    clue_flags |= c;
-    for (q = 0; q < QUEST_COUNT - 1; q++)
-        if (quest_clue[q] == c) { new_quest = q + 1; return; }
-    new_clue = 1;
-}
-
 static void extra(uint8_t x) {
     if (!(extra_flags & x)) {
         extra_flags |= x;
-        if (x & X_ALL) new_extra = 1;
+        new_extra = 1;
     }
 }
 
@@ -147,46 +141,63 @@ uint8_t album_total(void) BANKED {
     return n;
 }
 
-uint8_t clue_total(void) BANKED {
-    uint8_t n = 0, c;
-    for (c = clue_flags; c; c >>= 1) n += c & 1;
-    return n;
-}
-
-static uint8_t pay(void) {       /* 1 when a franc was spent */
+static uint8_t pay(void) {       /* 1 when a sou was spent */
     if (!money) return 0;
     money--;
     return 1;
 }
 
-/* Streets where someone may come up to you (not indoors, not the start). */
-static uint8_t outdoor(uint8_t room) {
-    return room != ROOM_CAFE && room != ROOM_METRO && room != ROOM_CAVEAU && room != ROOM_BASPORT;
+/* The tone of the poem so far: laughing lines (1) count +1, crying lines
+   (2) -1, the special third line 0. */
+int8_t poem_tone(void) BANKED {
+    int8_t t = 0;
+    uint8_t i;
+    for (i = 0; i < STANZAS; i++) {
+        if (poem_pick[i] == 1) t++;
+        else if (poem_pick[i] == 2) t--;
+    }
+    return t;
+}
+
+/* The same place, as it looks now. */
+uint8_t event_room(uint8_t room) BANKED {
+    if (room == ROOM_EGLISE && HAS(F_DRESSED)) return ROOM_EGLISE2;
+    if (room == ROOM_FAUBOURG && HAS(F_FOUR)) return ROOM_FAUBOURG2;
+    return room;
+}
+
+/* Where each chapter begins (after the route map). */
+void event_chapter_start(void) BANKED {
+    static const uint8_t start[CHAPTER_COUNT][3] = {
+        { ROOM_GRENIER, 72, 112 },
+        { ROOM_EGLISE, 120, 120 },
+        { ROOM_IMPERIALE, 88, 116 },
+        { ROOM_FAUBOURG, 80, 120 },
+        { ROOM_ALLEMAGNE, 100, 112 },
+        { ROOM_DEPOT, 40, 128 },
+    };
+    if (chapter < CHAPTER_COUNT - 1) chapter++;
+    game_flags &= ~F_LINE;
+    chapter_room = start[chapter][0];
+    chapter_x = start[chapter][1];
+    chapter_y = start[chapter][2];
+}
+
+/* Crowded streets, where a pickpocket may come up to you. */
+static uint8_t crowded(uint8_t room) {
+    return room == ROOM_PLACE || room == ROOM_EGLISE || room == ROOM_EGLISE2
+        || room == ROOM_FAUBOURG || room == ROOM_FAUBOURG2 || room == ROOM_ALLEMAGNE;
 }
 
 uint8_t event_enter_room(uint8_t room) BANKED {
     encounter = 0;
-    if (!KNOW(K_TRAIL) || HAS(F_SOLVED) || !outdoor(room)) return NO_DIALOGUE;
+    if (chapter == 0 || !money || HAS(F_LEADING) || !crowded(room)) return NO_DIALOGUE;
     if (++rooms_since < 3) return NO_DIALOGUE;
     enc_seed = (uint8_t)(enc_seed * 5 + 3) ^ DIV_REG;
-    if ((enc_seed & 3) != 0) return NO_DIALOGUE;       /* about one street in four */
+    if ((enc_seed & 3) == 1) return NO_DIALOGUE;        /* three streets in four */
+    if ((extra_flags & X_THIEF) && (enc_seed & 0x30)) return NO_DIALOGUE;   /* rarer once caught */
     rooms_since = 0;
-    if (money && (!(extra_flags & X_THIEF) || (enc_seed & 0x10))) encounter = 2;   /* a pickpocket */
-    else if (tramp_seen < 3) { tramp_seen++; encounter = 1; }
-    return NO_DIALOGUE;
-}
-
-uint8_t event_metro(uint8_t stop) BANKED {
-    static const uint8_t arrive[STOP_COUNT][3] = {
-        { ROOM_METRO, 72, 100 },          /* Les Halles ticket hall */
-        { ROOM_FLEURS, 72, 104 },         /* Cité, by the flower market */
-        { ROOM_STMICHEL, 104, 108 },
-        { ROOM_STGERMAIN, 40, 108 },
-    };
-    game_flags &= ~F_TICKET;              /* the ticket is punched and gone */
-    metro_room = arrive[stop][0];
-    metro_x = arrive[stop][1];
-    metro_y = arrive[stop][2];
+    encounter = 2;
     return NO_DIALOGUE;
 }
 
@@ -194,209 +205,213 @@ uint8_t event_game_result(uint8_t ev, uint8_t success) BANKED {
     switch (ev) {
     case EV_CUPS:
         if (!success) return DLG_CUPS_LOSE;
-        cups_paid++;
-        earn();
+        SET(F_VIOLETS);
+        album(AL_VIOLETS, ITEM_VIOLETS);
         return DLG_CUPS_WIN;
-    case EV_PETANQUE:
-        if (!success) return DLG_PETANQUE_LOSE;
-        learn(K_NAME);
-        return DLG_PETANQUE_WIN;
-    case EV_JAZZ:
-        if (!success) return DLG_JAZZ_LOSE;
-        learn(K_HIDE);
-        SET(F_MATCHES);
-        return DLG_JAZZ_WIN;
-    case EV_FIND:                 /* found him: he talks, or not */
-        return (clue_flags & K_READY) == K_READY ? DLG_LULU_TALK : DLG_LULU_PARTIAL;
+    case EV_GARLAND:
+        if (!success) return DLG_GARLAND_LOSE;
+        SET(F_DRESSED);
+        return DLG_GARLAND_WIN;
+    case EV_POLKA:
+        if (!success) return DLG_POLKA_LOSE;
+        SET(F_SANG);
+        return DLG_POLKA_WIN;
+    case EV_HAT:
+        if (!success) return DLG_HAT_LOSE;
+        extra(X_HAT);
+        return DLG_HAT_WIN;
     case EV_CHASE:
         if (!success) return DLG_CHASE_LOSE;
-        earn();                   /* your franc back */
+        earn();                   /* your sou back */
         earn();                   /* and one of his */
         extra(X_THIEF);
         return DLG_CHASE_WIN;
-    case EV_TOSS:
-        return EV_END;
+    case EV_ORDER:
+        SET(F_ORDER);
+        return DLG_ORDER_DONE;
+    case EV_BAKERY:
+        if (!success) {
+            game_flags &= ~F_ORDER;   /* ask the patron again: a new order */
+            return DLG_BAKERY_LOSE;
+        }
+        SET(F_BREAD);
+        new_item = ITEM_CROISSANT;
+        return DLG_BAKERY_WIN;
+    case EV_FEED:
+        SET(F_FED);
+        return DLG_FEED_DONE;
     }
     return NO_DIALOGUE;
 }
 
-uint8_t event_dial_result(uint16_t number) BANKED {
-    game_flags &= ~F_JETON;
-    switch (number) {
-    case 8400: if (dial_exch != EX_ODE) break; return DLG_CALL_CLOCK;
-    case 4127: if (dial_exch != EX_ARC) break; return DLG_CALL_NOTES;      /* Episode 1's diarist */
-    case 2271: if (dial_exch != EX_ROQ) break; extra(X_CALLED); return DLG_CALL_MOTHER;
-    case 3301: if (dial_exch != EX_MED) break; return DLG_CALL_DRUMMER;
-    case 6120: if (dial_exch != EX_ODE) break; return DLG_CALL_EDITOR;
-    }
-    return DLG_CALL_NONE;
-}
-
 /* Someone talked to for the first time: hello, then again. */
 static uint8_t once(uint8_t npc, uint8_t hello, uint8_t again) {
-    uint16_t bit = 1u << npc;
+    uint32_t bit = (uint32_t)1 << npc;
     if (cameo_met & bit) return again;
     cameo_met |= bit;
     return hello;
 }
 
+static uint8_t flowers_all(void) {
+    return (game_flags & (F_MIMOSA | F_ROSES | F_VIOLETS)) == (F_MIMOSA | F_ROSES | F_VIOLETS);
+}
+
+/* The horses were led to the omnibus (faubourg Saint-Martin). */
+uint8_t event_delivered(void) BANKED {
+    game_flags &= ~F_LEADING;
+    SET(F_FOUR);
+    return DLG_HESSE_FOUR;
+}
+
+static uint8_t talk_hesse(void) {
+    switch (chapter) {
+    case 0:
+    case 1:
+        if (HAS(F_DRESSED)) return DLG_HESSE_DRESSED;
+        if (!HAS(F_ASKED)) {
+            SET(F_ASKED);
+            if (chapter == 0) chapter = 1;   /* the morning is over */
+            return DLG_HESSE_HELLO;
+        }
+        return flowers_all() ? DLG_HESSE_FLOWERS : DLG_HESSE_WAIT;
+    case 3:
+        if (HAS(F_FOUR)) return DLG_HESSE_FOUR;
+        if (!HAS(F_HORSES_ASK)) { SET(F_HORSES_ASK); return DLG_HESSE_HEAVY; }
+        return DLG_HESSE_HEAVY_AGAIN;
+    case 4:
+        if (!HAS(F_BREAD)) return DLG_HESSE_BISTRO;
+        return once(NPC_HORSES, DLG_BREAD_BACK, DLG_HESSE_GO4);
+    case 5:
+        return once(NPC_HESSE, DLG_HESSE_DEPOT, DLG_HESSE_FEED);
+    }
+    return DLG_BARK_HESSE;
+}
+
 uint8_t event_talk(uint8_t npc) BANKED {
     switch (npc) {
-    case NPC_FERNAND:
-        if (HAS(F_SOLVED)) return DLG_FERNAND_BACK;
-        if (KNOW(K_PLATE)) {                 /* the plate goes back: dawn */
-            SET(F_SOLVED);
-            album(AL_PLATE, ITEM_PLATE);
-            return DLG_FERNAND_BACK;
+    case NPC_CAT:
+        return once(NPC_CAT, DLG_CAT_HELLO, DLG_CAT_AGAIN);
+    case NPC_PICHON:
+        if (chapter >= 1) return DLG_PICHON_LATE;
+        return once(NPC_PICHON, DLG_PICHON_HELLO, DLG_PICHON_AGAIN);
+    case NPC_CRIER:
+        if (HAS(F_PAPER)) return DLG_CRIER_AGAIN;
+        return DLG_CRIER_HELLO;
+    case NPC_PAINTER:
+        return once(NPC_PAINTER, DLG_PAINTER_HELLO, DLG_PAINTER_AGAIN);
+
+    case NPC_HESSE:
+        return talk_hesse();
+    case NPC_HORSES:
+        return HAS(F_DRESSED) ? DLG_EG_HORSES2 : DLG_EG_HORSES;
+    case NPC_AUTO:
+        if (cur_room == ROOM_DEPOT) return DLG_AUTO_DEPOT;
+        if (HAS(F_DRESSED)) return DLG_AUTO_DRESSED;
+        return once(NPC_AUTO, DLG_AUTO_HELLO, DLG_AUTO_AGAIN);
+    case NPC_FLOWERS:
+        if (HAS(F_MIMOSA) || !HAS(F_ASKED)) return HAS(F_MIMOSA) ? DLG_FLOWERS_AGAIN : DLG_BARK_FLOWERS;
+        SET(F_MIMOSA);
+        album(AL_MIMOSA, ITEM_MIMOSA);
+        return DLG_FLOWERS_HELLO;
+    case NPC_LADY:
+        if (HAS(F_ROSES)) return DLG_LADY_AGAIN;
+        return DLG_LADY_HELLO;
+    case NPC_LILI:
+        if (HAS(F_VIOLETS)) return DLG_LILI_AGAIN;
+        return DLG_LILI_HELLO;
+    case NPC_PIPE:
+        if (extra_flags & X_PIPE) return DLG_PIPE_AGAIN;
+        return DLG_PIPE_HELLO;
+
+    case NPC_SINGER:
+        if (HAS(F_SANG)) return DLG_SINGER_AGAIN;
+        return DLG_SINGER_HELLO;
+    case NPC_FATMAN:
+        return DLG_FATMAN_HELLO;
+    case NPC_CONDUCTOR:
+        if (album_flags & AL_TICKET) return DLG_CONDUCTOR_AGAIN;
+        album(AL_TICKET, ITEM_TICKET);
+        return DLG_CONDUCTOR_HELLO;
+    case NPC_BOOKS:
+        if (HAS(F_CARD)) return DLG_BOOKS_AGAIN;
+        return DLG_BOOKS_HELLO;
+
+    case NPC_CARTER:
+        if (HAS(F_FOUR)) {
+            if (album_flags & AL_HORSESHOE) return DLG_CARTER_AGAIN;
+            album(AL_HORSESHOE, ITEM_HORSESHOE);
+            return DLG_CARTER_AFTER;
         }
-        if (!HAS(F_MET_FERNAND)) { SET(F_MET_FERNAND); return DLG_FERNAND_HELLO; }
-        return KNOW(K_TRAIL) ? DLG_FERNAND_TRAIL : DLG_FERNAND_WAIT;
+        if (!HAS(F_HORSES_ASK)) return DLG_BARK_CARTER;
+        if (HAS(F_LEADING)) return DLG_CARTER_AGAIN;
+        SET(F_LEADING);
+        return DLG_CARTER_HELLO;
+    case NPC_CABBIE:
+        return once(NPC_CABBIE, DLG_CABBIE_HELLO, DLG_CABBIE_AGAIN);
+    case NPC_DOG:
+        return DLG_DOG_HELLO;
 
-    case NPC_ROUX:
-        if (!KNOW(K_TRAIL)) {
-            learn(K_TRAIL);
-            SET(F_TICKET);
-            album(AL_TICKET, ITEM_TICKET);
-            return DLG_ROUX_HELLO;
+    case NPC_PATRON:
+        if (HAS(F_BREAD)) return DLG_PATRON_AFTER;
+        if (HAS(F_ORDER)) return DLG_PATRON_WAIT;
+        if (!(cameo_met & ((uint32_t)1 << NPC_PATRON))) {
+            cameo_met |= (uint32_t)1 << NPC_PATRON;
+            return DLG_PATRON_HELLO;
         }
-        return DLG_ROUX_AGAIN;
+        return DLG_PATRON_ORDER;
+    case NPC_BAKER:
+        if (HAS(F_BREAD)) return DLG_BAKER_AFTER;
+        if (!HAS(F_ORDER)) return DLG_BAKER_NOORDER;
+        return DLG_BAKER_HELLO;
+    case NPC_VELVET:
+        if (extra_flags & X_VELVET) return DLG_VELVET_AGAIN;
+        return DLG_VELVET_HELLO;
 
-    case NPC_PORTER:
-        if (cups_paid >= 4) return DLG_CUPS_BROKE;
-        return once(NPC_PORTER, DLG_PORTER_HELLO, DLG_PORTER_AGAIN);
-    case NPC_MUSICIAN:
-        return once(NPC_MUSICIAN, DLG_MUSICIAN_HELLO, DLG_MUSICIAN_AGAIN);
-    case NPC_DANCER:
-        return DLG_DANCER_HELLO;
-    case NPC_CAFE:
-        return once(NPC_CAFE, DLG_CAFE_HELLO, DLG_CAFE_AGAIN);
-
-    case NPC_FLOWER:
-        if (HAS(F_VIOLET) || (extra_flags & X_VIOLET)) return DLG_FLOWER_SELLER_BUY;
-        return DLG_FLOWER_SELLER_HELLO;
-    case NPC_PETANQUE:
-        if (KNOW(K_NAME)) return DLG_PETANQUE_AFTER;
-        return once(NPC_PETANQUE, DLG_PETANQUE_HELLO, DLG_PETANQUE_AGAIN);
-    case NPC_PETANQUE2:
-        return DLG_PETANQUE_OTHER;
-    case NPC_CLOCHARDE:
-        if (HAS(F_VIOLET)) {                  /* the violet makes her smile */
-            game_flags &= ~F_VIOLET;
-            extra(X_VIOLET);
-            return DLG_CLOCHARDE_VIOLET;
-        }
-        if (!HAS(F_NUMBER)) { SET(F_NUMBER); new_item = ITEM_NOTE; return DLG_CLOCHARDE_HELLO; }
-        return DLG_CLOCHARDE_AGAIN;
-
-    case NPC_STUDENT:
-        return once(NPC_STUDENT, DLG_STUDENT_HELLO, DLG_STUDENT_AGAIN);
-    case NPC_DOORMAN:
-        if (HAS(F_INSIDE)) return DLG_DOORMAN_AFTER;
-        if (HAS(F_MUTE)) { SET(F_INSIDE); return DLG_DOORMAN_MUTE; }
-        return DLG_DOORMAN_HELLO;
-    case NPC_TRUMPET:
-        if (!HAS(F_INSIDE)) return DLG_TRUMPET_NOMUTE;
-        if (KNOW(K_HIDE)) return DLG_TRUMPET_AFTER;
-        return once(NPC_TRUMPET, DLG_TRUMPET_HELLO, DLG_TRUMPET_AGAIN);
-
-    case NPC_OLDPOET:
-        if (KNOW(K_HEART)) return DLG_OLD_POET_AGAIN;
-        return DLG_OLD_POET_HELLO;
-    case NPC_WAITER:
-        return DLG_WAITER2_HELLO;
-    case NPC_POETCAT:
-        return DLG_POETCAT;
-    case NPC_PREVERT:
-        if (extra_flags & X_PREVERT) return DLG_PREVERT_AGAIN;
-        extra_flags |= X_PREVERT;
-        return DLG_PREVERT_HELLO;
-    case NPC_PHILOSOPHER:
-        return DLG_PHILOSOPHER2_HELLO;
-
-    case NPC_LULU:
-        if (KNOW(K_PLATE)) {
-            if ((extra_flags & X_CALLED) && !(extra_flags & X_MOTHER)) {
-                extra(X_MOTHER);
-                SET(F_LULU_HOME);
-                return DLG_LULU_MOTHER;
-            }
-            return DLG_LULU_AFTER;
-        }
-        if (!KNOW(K_HIDE)) return DLG_LULU_HELLO;
-        return EV_FIND;
-    case NPC_SLEEPER:
-        return DLG_LULU_HIDDEN;
+    case NPC_COLUMNIST:
+        if (extra_flags & X_COLUMN) return DLG_COLUMNIST_AGAIN;
+        return DLG_COLUMNIST_HELLO;
     }
     return NO_DIALOGUE;
 }
 
 uint8_t event_bark(uint8_t npc) BANKED {
     switch (npc) {
-    case NPC_FERNAND:
-        if (HAS(F_SOLVED) || KNOW(K_PLATE)) return NO_DIALOGUE;
-        return KNOW(K_TRAIL) ? DLG_BARK_FERNAND_TRAIL : DLG_BARK_FERNAND;
-    case NPC_ROUX:      return KNOW(K_TRAIL) ? NO_DIALOGUE : DLG_BARK_ROUX;
-    case NPC_MUSICIAN:  return DLG_BARK_MUSICIAN;
-    case NPC_PETANQUE:  return KNOW(K_NAME) ? NO_DIALOGUE : DLG_BARK_PETANQUE;
-    case NPC_CLOCHARDE: return DLG_BARK_CLOCHARDE;
-    case NPC_STUDENT:   return DLG_BARK_STUDENT;
-    case NPC_DOORMAN:   return HAS(F_INSIDE) ? NO_DIALOGUE : DLG_BARK_DOORMAN;
-    case NPC_OLDPOET:   return KNOW(K_HEART) ? NO_DIALOGUE : DLG_BARK_OLD_POET;
-    case NPC_LULU:      return KNOW(K_PLATE) ? NO_DIALOGUE : DLG_BARK_LULU;
+    case NPC_PICHON:  return (cameo_met & ((uint32_t)1 << NPC_PICHON)) ? NO_DIALOGUE : DLG_BARK_PICHON;
+    case NPC_CRIER:   return HAS(F_PAPER) ? NO_DIALOGUE : DLG_BARK_CRIER;
+    case NPC_HESSE:
+        if (chapter == 5 && !HAS(F_FED)) return DLG_BARK_HESSE_FEED;
+        return HAS(F_ASKED) ? NO_DIALOGUE : DLG_BARK_HESSE;
+    case NPC_FLOWERS: return HAS(F_MIMOSA) ? NO_DIALOGUE : DLG_BARK_FLOWERS;
+    case NPC_LADY:    return HAS(F_ROSES) ? NO_DIALOGUE : DLG_BARK_LADY;
+    case NPC_LILI:    return HAS(F_VIOLETS) ? NO_DIALOGUE : DLG_BARK_LILI;
+    case NPC_SINGER:  return HAS(F_SANG) ? NO_DIALOGUE : DLG_BARK_SINGER;
+    case NPC_CARTER:  return (HAS(F_HORSES_ASK) && !HAS(F_LEADING | F_FOUR)) ? DLG_BARK_CARTER : NO_DIALOGUE;
+    case NPC_PATRON:  return (cameo_met & ((uint32_t)1 << NPC_PATRON)) ? NO_DIALOGUE : DLG_BARK_PATRON;
     }
     return NO_DIALOGUE;
-}
-
-/* A métro entrance: with a ticket, the map; without, buy one (or ride free
-   once if broke, so nobody is ever stuck on an island). */
-static uint8_t metro_entrance(void) {
-    if (!KNOW(K_TRAIL)) return DLG_METRO_SIGN;
-    if (HAS(F_TICKET)) return EV_METRO;
-    return DLG_METRO_WINDOW;
 }
 
 uint8_t event_examine(uint8_t id) BANKED {
     if (id == last_look) look_count++;
     else { last_look = id; look_count = 1; }
-    if ((uint8_t)(id - DLG_SECRET_RIBBON) < SECRET_COUNT - 2 || id == DLG_SECRET_INITIALS) {
-        uint8_t n = id == DLG_SECRET_INITIALS ? SECRET_INITIALS : id - DLG_SECRET_RIBBON;
-        if (id == DLG_SECRET_SHARD) { SET(F_SHARD); album(AL_SHARD, ITEM_SHARD); }
-        return secret(n, id);
-    }
-    if (id == DLG_SG_CHURCH && look_count == 3) return secret(SECRET_BELLS, DLG_SECRET_BELLS);
+    if ((uint8_t)(id - DLG_SECRET_RAIN) < SECRET_COUNT)
+        return secret(id - DLG_SECRET_RAIN, id);
     switch (id) {
-    case DLG_FLOWERBED:
-        if (HAS(F_AZALEA)) return DLG_FLOWERBED;
-        SET(F_AZALEA);
-        album(AL_AZALEA, ITEM_AZALEA);
-        return DLG_FLOWERBED_TAKE;
-    case DLG_SM_PAVE:
-        if (HAS(F_PAVE) || look_count < 2) return DLG_SM_PAVE;
-        SET(F_PAVE);
-        album(AL_PAVE, ITEM_PAVE);
-        return DLG_SM_PAVE_TAKE;
-    case DLG_FOUNTAIN:
-        if (HAS(F_MUTE)) return DLG_FOUNTAIN;
-        SET(F_MUTE);
-        new_item = ITEM_MUTE;
-        return DLG_FOUNTAIN_MUTE;
-    case DLG_BOOKSHOP:
-        if (HAS(F_CARD)) return DLG_BOOKSHOP;
-        SET(F_CARD);
-        return DLG_BOOKSHOP_CARD;
-    case DLG_PHONE_LOOK:
-        SET(F_PHONE_SEEN);
-        return HAS(F_JETON) ? DLG_PHONE_USE : DLG_PHONE_LOOK;
-    case DLG_METRO_SIGN:
-    case DLG_METRO_CITE:
-    case DLG_METRO_SM:
-    case DLG_METRO_SG:
-        if (!KNOW(K_TRAIL)) return id;
-        return metro_entrance();
-    case DLG_METRO_PLATFORM:
-        return metro_entrance();
-    case DLG_LULU_HIDDEN:
-        return event_talk(NPC_LULU);
+    case DLG_GR_DOOR:            /* from the street: back up to the attic */
+        return id;
+    case DLG_IM_WREATH2:
+        if (album_flags & AL_RIBBON) return DLG_IM_WREATH_AGAIN;
+        album(AL_RIBBON, ITEM_RIBBON);
+        return id;
+    case DLG_QU_PARAPET:
+        if (extra_flags & X_HAT) return id;
+        if (HAS(F_HAT)) return DLG_QU_WIND_AGAIN;
+        SET(F_HAT);
+        return DLG_QU_WIND;
+    case DLG_FB_BUS:
+        return HAS(F_FOUR) ? DLG_FB_BUS2 : id;
+    case DLG_DE_HORSES:
+        return HAS(F_FED) ? id : event_talk(NPC_HESSE);
     }
     if (id & 0x80) return event_talk(id & 0x7F);
     return id;
@@ -404,74 +419,96 @@ uint8_t event_examine(uint8_t id) BANKED {
 
 uint8_t event_after(uint8_t dlg, uint8_t choice) BANKED {
     switch (dlg) {
-    case DLG_FERNAND_BACK:
-        if (HAS(F_SOLVED)) return EV_TOSS;
+    /* chapter 0 */
+    case DLG_CRIER_HELLO:
+        if (choice) return DLG_CRIER_NO;
+        if (!pay()) return DLG_CRIER_POOR;
+        SET(F_PAPER);
+        album(AL_PAPER, ITEM_PAPER);
+        return DLG_CRIER_BUY;
+
+    /* chapter 1 */
+    case DLG_HESSE_FLOWERS:
+    case DLG_GARLAND_LOSE:
+        if (choice == 0) return EV_GARLAND;
+        return dlg == DLG_HESSE_FLOWERS ? DLG_HESSE_NOTYET : NO_DIALOGUE;
+    case DLG_HESSE_DRESSED:
+        if (choice == 0) return DLG_NOON_BELL;
         break;
-    case DLG_PORTER_HELLO:
-    case DLG_PORTER_AGAIN:
+    case DLG_NOON_BELL:
+        return EV_CHAPTER;
+    case DLG_LADY_HELLO:
+        SET(F_ROSES);
+        album(AL_ROSE, ITEM_ROSE);
+        return choice ? DLG_LADY_LARGE : DLG_LADY_LOVELY;
+    case DLG_LILI_HELLO:
     case DLG_CUPS_LOSE:
         if (choice == 0) return EV_CUPS;
-        if (dlg != DLG_CUPS_LOSE) return DLG_PORTER_NO;
+        if (dlg == DLG_LILI_HELLO) return DLG_LILI_NO;
         break;
-    case DLG_CAFE_AGAIN:
-        if (choice) break;
-        if (HAS(F_JETON)) return DLG_CAFE_JETON;
-        if (!pay()) return DLG_CAFE_NOMONEY;
-        SET(F_JETON);
-        album(AL_JETON, ITEM_JETON);
-        return DLG_CAFE_JETON;
-    case DLG_PHONE_USE:
-        if (choice == 0) return EV_DIAL;
+    case DLG_PIPE_HELLO:
+        return DLG_PIPE_HELLO2;
+    case DLG_PIPE_HELLO2:
+        extra(X_PIPE);
         break;
-    case DLG_METRO_WINDOW:
-        if (choice) break;
-        if (!pay()) {
-            if (money == 0) { SET(F_TICKET); return DLG_METRO_WINDOW_FREE; }
-            return DLG_METRO_WINDOW_POOR;
-        }
-        SET(F_TICKET);
-        new_item = ITEM_TICKET;
-        return DLG_METRO_WINDOW_OK;
-    case DLG_METRO_WINDOW_OK:
-    case DLG_METRO_WINDOW_FREE:
-        return EV_METRO;
-    case DLG_FLOWER_SELLER_HELLO:
-        if (choice) return DLG_FLOWER_SELLER_NO;
-        if (!pay()) return DLG_FLOWER_SELLER_POOR;
-        SET(F_VIOLET);
-        new_item = ITEM_VIOLET;
-        return DLG_FLOWER_SELLER_BUY;
-    case DLG_PETANQUE_HELLO:
-    case DLG_PETANQUE_AGAIN:
-    case DLG_PETANQUE_LOSE:
-        if (choice == 0) return EV_PETANQUE;
+
+    /* chapter 2 */
+    case DLG_SINGER_HELLO:
+    case DLG_POLKA_LOSE:
+        if (choice == 0) return EV_POLKA;
+        return dlg == DLG_SINGER_HELLO ? DLG_SINGER_LATER : NO_DIALOGUE;
+    case DLG_POLKA_WIN:
+        return DLG_RIVER_STOP;
+    case DLG_QU_WIND:
+    case DLG_QU_WIND_AGAIN:
+        if (choice == 0) return EV_HAT;
         break;
-    case DLG_TRUMPET_HELLO:
-    case DLG_TRUMPET_AGAIN:
-    case DLG_JAZZ_LOSE:
-        if (choice == 0) return EV_JAZZ;
+    case DLG_BOOKS_HELLO:
+        if (choice) return DLG_BOOKS_NO;
+        if (!pay()) return DLG_BOOKS_POOR;
+        SET(F_CARD);
+        album(AL_POSTCARD, ITEM_POSTCARD);
+        return DLG_BOOKS_BUY;
+    case DLG_QU_BUS:
+        if (choice == 0) return EV_CHAPTER;
         break;
-    case DLG_OLD_POET_HELLO:
-        extra_flags |= choice ? X_POET_YOUNG : 0;
-        return DLG_OLD_POET_TWO;
-    case DLG_OLD_POET_TWO:
-        extra_flags |= choice ? 0 : X_POET_SING;
-        return DLG_OLD_POET_DONE;
-    case DLG_OLD_POET_DONE:
-        learn(K_HEART);
+
+    /* chapter 3 */
+    case DLG_HESSE_FOUR:
+    case DLG_FB_BUS2:
+        if (choice == 0) return EV_CHAPTER;
         break;
-    case DLG_LULU_TALK:
-        learn(K_PLATE);
-        new_item = ITEM_PLATE;
-        break;
-    case DLG_TRAMP_HELLO:
-        if (choice) return DLG_TRAMP_NO;
-        if (!pay()) return DLG_TRAMP_POOR;
-        extra(X_TRAMP);
-        return DLG_TRAMP_GIVE;
     case DLG_PICKPOCKET:
-    case DLG_CHASE_LOSE:
-        if (dlg == DLG_PICKPOCKET) return EV_CHASE;
+        return EV_CHASE;
+
+    /* chapter 4 */
+    case DLG_PATRON_HELLO:
+        return DLG_PATRON_ORDER;
+    case DLG_PATRON_ORDER:
+        return EV_ORDER;
+    case DLG_BAKER_HELLO:
+        return EV_BAKERY;
+    case DLG_VELVET_HELLO:
+        return DLG_VELVET_HELLO2;
+    case DLG_VELVET_HELLO2:
+        extra(X_VELVET);
+        break;
+    case DLG_BREAD_BACK:
+    case DLG_HESSE_GO4:
+        if (choice == 0) return EV_CHAPTER;
+        break;
+
+    /* chapter 5 */
+    case DLG_HESSE_DEPOT:
+    case DLG_HESSE_FEED:
+        if (choice == 0) return EV_FEED;
+        break;
+    case DLG_FEED_DONE:
+        return EV_END;
+    case DLG_COLUMNIST_HELLO:
+        return DLG_COLUMNIST_HELLO2;
+    case DLG_COLUMNIST_HELLO2:
+        extra(X_COLUMN);
         break;
     }
     return NO_DIALOGUE;

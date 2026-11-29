@@ -199,6 +199,36 @@ def build():
     return img, tiles, tmap, amap, PALETTES
 
 
+# ---------------------------------------------------------------------------
+# Episode 2 (1913): the dressed omnibus waiting before Saint-Sulpice, from the
+# painted scene (tools/scenes_1913.py, "eglise2"), under a dark band with the
+# logo. Overrides the 1969 art above (kept for reference).
+import scenes as _S  # noqa: E402
+
+
+def draw_scene():  # noqa: F811
+    pals, img, _ = _S.SCENES["eglise2"]()
+    d = ImageDraw.Draw(img)
+    ink, gold, cream = _S.LAMP_PAL[1], _S.LAMP_PAL[2], _S.LAMP_PAL[3]
+    d.rectangle([0, 0, W - 1, 39], fill=rgb8(ink))
+    title = "PARIS DISPARU"
+    tw = int(len(title) * 11) - 1
+    tx = (W - tw) // 2
+    text(d, tx, 9, title, gold, 2, 5.5)
+    text(d, tx, 7, title, cream, 2, 5.5)
+    sub = "2 · LAST OMNIBUS · 1913"
+    text(d, (W - len(sub) * 6) // 2, 27, sub, gold)
+    return img, pals
+
+
+def build():  # noqa: F811
+    global PALETTES
+    img, pals = draw_scene()
+    tiles, tmap, amap, _ = _S.convert(img, pals, limit=256)
+    PALETTES = pals
+    return img, tiles, tmap, amap, pals
+
+
 def preview(tiles, tmap, amap, path):
     img = Image.new("RGB", (W, H))
     px = img.load()
