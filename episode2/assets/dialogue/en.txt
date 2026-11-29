@@ -1,0 +1,545 @@
+# Episode 2 dialogue (English). [id] starts an entry; a blank line forces a new page.
+# Text is word-wrapped to 18 columns, 2 lines per page, by tools/gen_assets.py.
+# A last line "? Yes | No" ends the entry with a two-way choice.
+# Lines starting with "bark_" must fit on one page.
+# Saturday 11 January 1913: the last horse omnibus, Saint-Sulpice - La Villette.
+# Sourced facts: docs/episode2-1913/RESEARCH.md. Everything else is fiction.
+# Rule: nobody explains history. People just live in it.
+
+# ---------------------------------------------------------------- secrets
+# Keep these together and in this order: bit = id - DLG_SECRET_RAIN.
+[secret_rain]
+Rain on the skylight, tapping fast. It writes quicker than you do.
+
+[secret_lions]
+Four stone lions guard the fountain. One of them looks bored stiff. You know the feeling.
+
+[secret_poster]
+A poster: GRAND BALL, SATURDAY. Someone has drawn a moustache on the dancer.
+
+[secret_pigeon]
+A pigeon on the steps, with a sprig of mimosa in its beak. It looks very proud of itself.
+
+[secret_sleeper]
+The man on the bench is fast asleep. The singing doesn't wake him. Nothing will.
+
+[secret_river]
+The river is fat and brown and in a hurry, like a man late for a funeral.
+
+[secret_trough]
+In the trough, your face, wobbling. You look like a poet. Or a carp.
+
+[secret_mirror]
+In the mirror the whole bistro, back to front. Even the clock is going home.
+
+[secret_ladder]
+The lamplighter's ladder leans on the post. Too early to light up. He must be in the bistro too.
+
+[secret_star]
+Through the glass roof, the first star. It came for the funeral.
+
+# ---------------------------------------------------------------- things to look at
+[gr_bed]
+Still warm. Five more minutes?
+
+No. Not today.
+
+[gr_desk]
+Your poem. One line, crossed out three times. The fourth try is just a drawing of a horse.
+
+[gr_stove]
+Cold. The coal ran out on Thursday. You've been writing in your coat ever since.
+
+[gr_books]
+Rimbaud, Baudelaire, a borrowed Verlaine. And a railway timetable, for the poetry of it.
+
+[gr_door]
+The stairs go down and down. Six floors of other people's breakfasts.
+
+[ru_bakery]
+Hot butter, sugar, the morning's bread. Your stomach writes an ode.
+
+[ru_column]
+Posters on posters: a circus, a ball, a cure for baldness. Paris talking to itself.
+
+[ru_lamp]
+A gas lamp, asleep for the day. Tonight someone will come with a pole and wake it.
+
+[pl_fountain]
+The fountain splashes. Four stone bishops look down, very serious about water.
+
+[pl_tower]
+Two towers. One finished, one not. Even churches put things off.
+
+[pl_stall]
+Mimosa, roses, violets. A little sun on a grey day.
+
+[eg_bus]
+The old omnibus. The paint is tired, the wheels are proud. Today is its last trip.
+
+[eg_bus2]
+Mimosa, roses, violets, and MERCI along the top. A wedding cake on its way to its own funeral.
+
+[eg_church]
+Columns on columns. The church looks as if it is holding its breath.
+
+[eg_horses]
+Two grey horses, steaming gently in the rain. One looks at you as if you owe it money.
+
+[eg_horses2]
+The horses wear flowers on their collars. They seem to know. They stand very straight.
+
+[im_roofs]
+Roofs and chimneys go by, slate and smoke. From up here Paris is all hats.
+
+[im_wreath]
+A wreath hangs on the rail. Its ribbon says: AU DERNIER OMNIBUS HIPPOMOBILE! PRIEZ POUR LUI!
+
+The man beside you laughs so hard his bowler falls off.
+
+[im_wreath2]
+PRIEZ POUR LUI! Pray for him. You do, a little.
+
+[im_stairs]
+The little spiral stair. Going down it is easy. Coming up, everyone becomes a philosopher.
+
+[qu_river]
+The river runs fast and brown. Somewhere near here the procession crosses it. Which bridge? The rain won't say.
+
+[qu_boxes]
+Green boxes full of old books, closed against the rain. Paris keeps its poems in tins.
+
+[qu_parapet]
+You lean on the parapet. The wind leans on you.
+
+[qu_wind]
+A gust! Your hat flies off along the quai!
+? Catch! | Let go
+
+[qu_wind_again]
+The wind is waiting for you. Your hat is waiting for the wind.
+? Again | Leave
+
+[qu_bus]
+Hesse waves from up on his seat. The procession is moving again.
+? Board | Wait
+
+[fb_gate]
+A big carriage gate. Behind it, a smell of hay and horses.
+
+[fb_bus]
+Too many people. The omnibus groans like an old man getting out of an armchair.
+
+[fb_bus2]
+Four horses now, two and two, flowers and all. The omnibus looks almost young.
+? Board | Wait
+
+[co_stable]
+Stable doors. Something big shifts its weight inside and sighs.
+
+[co_hay]
+A mountain of hay. It smells of August.
+
+[al_bistro]
+The bistro door. Warm light, loud voices, a piano somewhere.
+
+[al_bakery]
+The bakery. Croissants in rows like little moons.
+
+[bi_piano]
+An upright piano, slightly out of tune, like everybody here.
+
+[bi_counter]
+The zinc counter, polished by a thousand elbows.
+
+[de_shed]
+The depot. Big as a church, and it smells of horses instead of candles.
+
+[de_table]
+A long table under the glass roof, white cloth, bread, wine. Lunch for the mourners.
+
+[de_bus]
+The omnibus, home. Unharnessed, it looks smaller, like a coat without a man inside.
+
+[de_horses]
+Pompon and Bijou, out of the shafts, a little lost. Nobody will ask them to pull again.
+
+# ---------------------------------------------------------------- chapter 0: home
+[cat_hello]
+Mistigri opens one eye. Food? No? Then why are you talking?
+
+[cat_again]
+Mistigri has gone back to sleep, in the exact shape of a croissant.
+
+[pichon_hello]
+MME PICHON: There you are, my little Verlaine! Up at last!
+
+You heard? The horse omnibus, the old Saint-Sulpice one: today's its last run.
+
+Noon, in front of the church. All the quarter will be there. Go on!
+
+[pichon_again]
+MME PICHON: Still here? It leaves at noon! Off you go, little Verlaine.
+
+[pichon_late]
+MME PICHON: Bring me back all the gossip. Who cried, who fainted, who wore what.
+
+[crier_hello]
+PAPER BOY: L'AUTO! L'AUTO! The last horse omnibus! Funeral at noon! Bring a hanky!
+
+One sou, mister. You want one?
+? Yes | No
+
+[crier_buy]
+PAPER BOY: Thank you, mister! Read about yourself tomorrow!
+
+[crier_no]
+PAPER BOY: Suit yourself. History's cheaper tomorrow.
+
+[crier_poor]
+PAPER BOY: No sou? Read over my shoulder, then. Quickly.
+
+[crier_again]
+PAPER BOY: L'AUTO! Saint-Sulpice, noon! Funeral with music!
+
+[painter_hello]
+THE PAINTER: You look at me as if I were a horse.
+
+I don't paint horses. I paint the idea of a horse. It has more legs.
+
+[painter_again]
+THE PAINTER: Go and see your funeral. I have a guitar to take apart.
+
+# ---------------------------------------------------------------- chapter 1: Saint-Sulpice
+[hesse_hello]
+HESSE: Careful there, you're standing on Bijou's shadow.
+
+Thirty-six years I've driven this route. Today's the last.
+
+The gentleman from L'Auto wants the bus dressed up. Flowers, he says. Flowers!
+
+Mimosa, roses and violets. Find me some, lad, and you can ride up top.
+
+[hesse_wait]
+HESSE: Mimosa, roses, violets. The flower people are all over the square.
+
+[hesse_flowers]
+HESSE: You've got them all! Good lad.
+
+Now quick, before the bell: I call, you hand. Ready?
+? Ready | Wait
+
+[hesse_notyet]
+HESSE: Take your time. Not too much: the bell won't wait, and neither will L'Auto.
+
+[garland_win]
+HESSE: Look at that! Pompon's never been so handsome. Bijou neither, but don't tell her.
+
+[garland_lose]
+HESSE: Hm. Bijou's wearing a rose on her ear. Again?
+? Again | Wait
+
+[hesse_dressed]
+HESSE: Up you go, lad. Best seat in Paris, and today it's free.
+
+[auto_hello]
+L'AUTO MAN: Progress, young man! Progress with a capital P and a bigger horn!
+
+Today we bury the horse. Tomorrow, motor buses. Ha! Isn't it marvellous?
+
+[auto_again]
+L'AUTO MAN: Noon sharp! A whole line of motorcars will follow it, like mourners.
+
+[auto_dressed]
+L'AUTO MAN: Splendid! Splendid! The photographers will weep.
+
+[noon_bell]
+The bells ring noon. The crowd goes quiet, then laughs, then cheers.
+
+HESSE: Hup, girls!
+
+The last horse omnibus of Paris rolls away from Saint-Sulpice.
+
+[flowers_hello]
+FLOWER SELLER: Mimosa! A bit of sun for a grey day!
+
+For the old horse-bus? Take it, take it. My father drove one, rest his soul. And his horse's.
+
+[flowers_again]
+FLOWER SELLER: Mimosa! Who wants the sun? Free for funerals!
+
+[lady_hello]
+THE LADY: Young man, you are staring at my hat.
+
+Do you find it beautiful, or merely large?
+? Lovely | Large
+
+[lady_lovely]
+THE LADY: You have an eye. It has seven ostrich feathers. Six, since Tuesday.
+
+Here: roses from my wreath, for the poor dear omnibus.
+
+[lady_large]
+THE LADY: Honest! How rare. My husband said "large" too. Then he married me.
+
+Here: roses from my wreath. He was run over by an omnibus, you know. Not fatally.
+
+[lady_again]
+THE LADY: I shall follow the funeral in a motorcar. One must be modern, even in mourning.
+
+[lili_hello]
+LILI: I've got violets. You can have them if you guess which hand the sou is in.
+
+Ready?
+? Ready | No
+
+[lili_no]
+LILI: Scared? Everybody's scared of me.
+
+[cups_win]
+LILI: How did you know? Here, violets. Smell them. No, properly!
+
+[cups_lose]
+LILI: Wrong! Ha! Again?
+? Again | No
+
+[lili_again]
+LILI: Mama says the horses are going to the countryside. Is that true?
+
+[pipe_hello]
+MAN WITH A PIPE: Ah, a poet. I can always tell: the hat, the hunger.
+
+I wrote a poem that begins: "In the end you are tired of this ancient world."
+
+And then: "Shepherd, O Eiffel Tower, the flock of bridges bleats this morning."
+
+[pipe_hello2]
+MAN WITH A PIPE: Today the old world goes by on four hooves. Write it down! Quickly, before it's gone.
+
+[pipe_again]
+MAN WITH A PIPE: Old things, new things, it's all poetry if you look at it long enough. Even a motorbus.
+
+# ---------------------------------------------------------------- chapter 2: the deck
+[singer_hello]
+THE SINGER: Young man! Do you know the funeral march?
+
+Of course you do. We're singing it as a polka. Sing!
+? Sing | Later
+
+[singer_later]
+THE SINGER: A funeral is no reason to be sad, my boy!
+
+[polka_win]
+THE SINGER: Bravo! What a voice! Terrible! Perfect!
+
+The whole street was dancing. Even the gendarme tapped his foot.
+
+[polka_lose]
+THE SINGER: You sing like a hinge. Again!
+? Sing | Later
+
+[singer_again]
+THE SINGER: Tra-la, tra-la, the old bus is dead, long live the old bus!
+
+[fatman_hello]
+He's asleep, top hat and all. He snores in time with the polka.
+
+[conductor_hello]
+CONDUCTOR: Ticket! Even today, ticket.
+
+There. Punched. Keep it: you won't get another like it.
+
+[conductor_again]
+CONDUCTOR: Thirty years I've punched tickets. Tomorrow they want me on a motorbus. It smells of petrol and hurry.
+
+[river_stop]
+The omnibus slows down by the river. Too many people on the road.
+
+HESSE: Five minutes! Stretch your legs, lad.
+
+# ---------------------------------------------------------------- the river
+[books_hello]
+BOOKSELLER: Don't touch, the covers are wet.
+
+Postcards, though. One sou. An omnibus on it, see? Soon it'll be a rarity.
+? Buy | No
+
+[books_buy]
+BOOKSELLER: There. Keep it dry. Rain's bad for history.
+
+[books_no]
+BOOKSELLER: Your loss. In fifty years it'll be worth two sous.
+
+[books_poor]
+BOOKSELLER: No sou? Then just look. Looking's free. For now.
+
+[books_again]
+BOOKSELLER: I've sold books on this wall for twenty years. The river goes past, the omnibus goes past. I stay.
+
+[hat_win]
+Got it! Your hat is back on your head, a bit wet, very relieved.
+
+[hat_lose]
+The hat dances off along the quai. The bookseller fishes it out with his pole and hands it back without a word.
+
+# ---------------------------------------------------------------- chapter 3: faubourg Saint-Martin
+[hesse_heavy]
+HESSE: Whoa! Whoa, girls.
+
+Too many people inside, on top, on the steps. Pompon and Bijou can't pull all that.
+
+We need two more horses. There's a carter in the yard through that gate.
+
+[hesse_heavy_again]
+HESSE: Two more horses, lad. The yard, through the big gate.
+
+[hesse_four]
+HESSE: Four! Look at them go, two and two. We'll get there yet.
+
+[carter_hello]
+CARTER: Hesse wants horses? For the funeral? Ha.
+
+Take Hercule and Mouton. They're gentle. Mind the motorcabs, they spook them.
+
+Walk them out to the omnibus. Slowly.
+
+[carter_again]
+CARTER: Slowly with them. Horses are like poets, they frighten easy.
+
+[carter_after]
+CARTER: Here. An old shoe of Hercule's. For luck, they say. I say for nails.
+
+[cabbie_hello]
+CABBIE: Horses! Ha! Mine eats petrol, sleeps in a shed and never needs a croissant.
+
+[cabbie_again]
+CABBIE: Pomp-pomp! Out of the way, oat-eaters!
+
+[spooked]
+A motorcab roars past! Hercule and Mouton rear up and bolt back to the gate.
+
+[dog_hello]
+The little dog runs beside the horses, barking, wagging, very important. It has no idea whose funeral it is.
+
+# ---------------------------------------------------------------- chapter 4: rue d'Allemagne
+[patron_hello]
+PATRON: Come in, come in! Half the funeral's at my bar already!
+
+The horses, though. Poor beasts. Pulling since noon on an empty stomach.
+
+[patron_order]
+PATRON: Go next door to the baker. Tell her what I want, in this order. Look!
+
+[order_done]
+PATRON: Got it? Tell her exactly that. She's very particular.
+
+[patron_wait]
+PATRON: The baker, next door! The order, exactly!
+
+[patron_after]
+PATRON: Croissants for the horses! That'll be in the papers. "Bistro owner, sensitive soul."
+
+[baker_hello]
+BAKER: Yes? What does he want? And in which order? I'm very particular.
+
+[baker_noorder]
+BAKER: Croissants, brioches? For whom? I don't serve horses without an order.
+
+[bakery_win]
+BAKER: Exactly right! Warm from the oven. Tell him it's on the house, for the horses.
+
+[bakery_lose]
+BAKER: That's not what he said, I'd bet my oven on it. Go and ask him again.
+
+[baker_after]
+BAKER: Horses with croissants. Whatever next? Motorcars with brioche?
+
+[velvet_hello]
+MAN IN VELVET: Shh. I am playing for the horses.
+
+I own seven suits exactly like this one. It saves thinking in the morning.
+
+[velvet_hello2]
+MAN IN VELVET: This piece is called "Slow Music for an Omnibus That Is Already Late". It is very short. Like the horses' careers.
+
+[velvet_again]
+MAN IN VELVET: Do not applaud. It encourages me.
+
+[bread_back]
+You carry the warm bags out. The whole street smells of butter.
+
+HESSE: Croissants? For my girls? Climb up, lad. Last stretch!
+
+# ---------------------------------------------------------------- chapter 5: the depot
+[hesse_depot]
+HESSE: Here we are. Home.
+
+Thirty-six years. You know what I'll miss? Their breathing in the morning. That's all.
+
+Give them their croissants, lad. You've earned it. They've earned it more.
+
+[hesse_feed]
+HESSE: Go on, the croissants. Bijou first, she sulks.
+
+[feed_done]
+HESSE: Look at them. Pompon's got crumbs on her nose.
+
+Well. Read us your poem then, poet. That's what you've been scribbling all day, isn't it?
+
+[columnist_hello]
+COLUMNIST: Don't mind me. I'm writing it up for tomorrow's paper.
+
+Your horses will be famous for one morning. Like everyone.
+
+[columnist_hello2]
+COLUMNIST: Animals know when something ends. People pretend not to. Look at Bijou, she's not pretending.
+
+[columnist_again]
+COLUMNIST: I always look at the animals first. People can wait.
+
+[auto_depot]
+L'AUTO MAN: A triumph! Tomorrow, motor buses on the route. The future, young man, the future!
+
+# ---------------------------------------------------------------- random encounters
+[pickpocket]
+Someone bumps into you in the crowd... Your pocket feels lighter!
+
+[chase_win]
+Caught him! He hands back your sou, and one of his, and melts into the crowd.
+
+[chase_lose]
+Gone, into the crowd. Paris has a thousand pockets and he knows them all.
+
+# ---------------------------------------------------------------- poet's lines
+[me_attic]
+You put on your hat, wind on your scarf. Today something is ending and you want to be there.
+
+[bark_pichon]
+MME PICHON: Little Verlaine! Noon!
+
+[bark_crier]
+PAPER BOY: L'AUTO! The last omnibus!
+
+[bark_hesse]
+HESSE: You there! Lad! Over here!
+
+[bark_flowers]
+FLOWER SELLER: Mimosa! A bit of sun!
+
+[bark_lady]
+THE LADY: Young man! My hat!
+
+[bark_lili]
+LILI: Guess which hand!
+
+[bark_singer]
+THE SINGER: Sing with us!
+
+[bark_carter]
+CARTER: You from Hesse?
+
+[bark_patron]
+PATRON: In you come!
+
+[bark_hesse_feed]
+HESSE: The croissants, lad!
