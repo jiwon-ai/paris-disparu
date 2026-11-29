@@ -21,18 +21,21 @@ FR_PAGE_BANK = 12
 LAST_BANK = 15          # banks 16-31: rooms, Korean blobs (see TECHNICAL_ARCHITECTURE)
 
 
-# Room left on screen where a key is followed by something else on its row
-# (src/notebook.c, main.c, games.c): its maximum length.
-ROOM = {"nb_title": 13, "nb_quests": 12, "nb_next": 12, "nb_prev": 12, "nb_album": 12,
-        "nb_myst": 12, "nb_close": 5, "x_title": 13, "secrets": 13, "al_title": 14,
-        "cu_title": 14, "end_1": 13, "end_2": 12, "end_x": 12, "rank": 5, "cu_solved": 14,
+# Room left on screen where a key is followed by something else on its row, or
+# starts right of column 1 (src/notebook.c, main.c, games.c, games2.c): its
+# maximum length. gen_assets.py checks English with it, ko_gen.py Korean (x8 px).
+ROOM = {"nb_quests": 13, "nb_coins": 8, "nb_next": 12, "nb_extras": 12, "nb_album": 12,
+        "nb_prev": 12, "nb_close": 5, "x_title": 14, "secrets": 12, "al_title": 15,
+        "end_1": 13, "end_2": 12, "end_x": 12, "end_al": 12, "rank": 5,
         "secret_done": 13, "extra_done": 13, "lang_title": 13, "save_cont": 12, "save_new": 12,
-        "lang_go": 13, "srv_title": 14, "chase_hud": 14}
-ROOM.update({"q_%d" % i: 15 for i in range(5)})
+        "lang_go": 13, "gl_title": 13, "pk_title": 13, "fe_title": 14,
+        "od_croissant": 16, "od_brioche": 16}
+ROOM.update({"q_%d" % i: 15 for i in range(6)})          # from column 4
+ROOM.update({"x_%d" % i: 15 for i in range(5)})          # from column 4
+ROOM.update({"al_%df" % i: 17 for i in range(8)})        # from column 2
 ROOM.update({k: 17 for k in ("menu_snd_on", "menu_snd_off", "menu_quit", "menu_back", "quit_yes",
                              "quit_no")})   # menu_pick(): from column 2
-ROOM.update({"rank_%d" % i: 12 for i in range(5)})
-ROOM.update({k: 14 for k in ("x_0", "x_0h", "x_1", "x_1h", "x_2", "x_2h")})
+ROOM.update({"rank_%d" % i: 12 for i in range(5)})       # from column 7
 INTRO_ROOM = 17          # intro pages are printed from column 2
 
 

@@ -1,19 +1,20 @@
-# PARIS DISPARU 2: The Last Night (Les Halles, 27-28 February 1969)
+# PARIS DISPARU 2: The Last Omnibus (Paris, 11 January 1913)
 
 The second episode is a separate ROM, built from a copy of the Episode 1
 engine in this folder, so that Episode 1 on `dev` stays untouched.
 
-You are a young poet on the last night of the Les Halles market. Fernand's
-brass porter's plate has been stolen. Ride métro line 4 between four
-districts (Les Halles, Cité, Saint-Michel, Saint-Germain-des-Prés) and
-answer three questions in any order: who took it (pétanque in place
-Dauphine), where he sleeps (keep the beat in a jazz cellar), and why (finish
-an old poet's line). Then find him under the bridge. At dawn, the flowers fly.
-An epilogue shows 3 March 1969, the lorries leaving for Rungis.
+Saturday 11 January 1913: the last horse-drawn omnibus of Paris makes its
+last run, Saint-Sulpice to La Villette, as a mock funeral. A young poet
+follows it in five chapters (Saint-Sulpice, the upper deck and the Seine,
+faubourg Saint-Martin, rue d'Allemagne, the La Villette depot), helps on
+the way and picks one line for a poem at every stop. Funny or sad lines
+decide one of three endings (they laugh, they weep, both). An epilogue shows
+12 January 1913 and a teaser for Episode 3.
 
-- Design: [docs/episode2/DESIGN.md](../docs/episode2/DESIGN.md)
-- Sources and what is fiction: [docs/episode2/RESEARCH.md](../docs/episode2/RESEARCH.md)
-- English, French and Korean (chosen after the title).
+- Design: [docs/episode2-1913/DESIGN.md](../docs/episode2-1913/DESIGN.md)
+- Sources and what is fiction: [docs/episode2-1913/RESEARCH.md](../docs/episode2-1913/RESEARCH.md)
+- English, French and Korean (chosen after the title). A native speaker
+  review of French and Korean is still advisable.
 
 ## Build and test
 
@@ -21,33 +22,27 @@ An epilogue shows 3 March 1969, the lorries leaving for Rungis.
 cd episode2
 make assets   # text, maps, scenes, music -> src/*.c (python3 + Pillow)
 make          # build/paris-disparu.gbc (GBDK-2020 4.3.0 in /opt/gbdk)
-python3 tests/story_test.py build/paris-disparu.gbc   # title to THE END
+python3 tests/story_test.py build/paris-disparu.gbc [SHOT_DIR]      # attic to the teaser
+LANG_IDX=1 python3 tests/story_test.py build/paris-disparu.gbc     # same in French (2 = Korean)
 python3 web/pack.py EP1_WEB_ZIP build/paris-disparu-2-web.zip
 ```
 
-`tests/story_test.py` plays the whole story in PyBoy the way a player
-would. It talks to people, rides the métro and plays the mini-games by
-reading the screen, and checks 37 steps. The other tests in `tests/` are
-still Episode 1's and are not updated for Episode 2.
+`tests/story_test.py` plays the whole story in PyBoy: it talks to people,
+plays every mini-game, walks the horses past the motor-cab and chooses the
+poem lines, with 45 checks. It passes in all three languages. The other
+tests in `tests/` are still Episode 1's and are not updated.
 
-## What is new compared with Episode 1
+`make assets` also checks that every UI string fits the place where the game
+prints it (`ROOM` in `tools/fr_gen.py`, used for English, French and, in
+pixels, Korean).
+
+## Contents
 
 | Feature | State |
 |---|---|
-| 14 rooms: 5 in Les Halles (Episode 1 maps), 9 painted scenes (`tools/scenes_ep2.py`, own tile set per room) | done, all reached in the story test |
-| Métro line-4 map, tickets bought with coins (a free ride when broke, so you never get stuck) | done, tested |
-| Coins (top right), carried items (top left) | done |
-| Mini-games: pétanque, keep the beat, find the red scarf, throw the flowers, plus Episode 1's cups and chase. Each starts with a rules card the first time. The two timing games play themselves once first ("Watch"). | done, the first four tested |
-| Random encounters: a tramp or a pickpocket (who leads to a chase) | done, not in the story test |
-| Phone numbers in the 1969 format (ODÉ 8400...) | done |
-| 10 secrets, 4 extras, 6 album objects, a rank at the end | done, not all in the story test |
-| Epilogue (3 March 1969) and an Episode 3 teaser | done, reached in the story test |
-| French and Korean | done. A native speaker review is advisable. |
-
-## Quit and continue (2026-11-26)
-
-SELECT in the notebook opens a menu: sound on/off, **Save and quit** (saves,
-back to the title; Continue resumes) and back. After the Episode 3 hook,
-START returns to the title. Episode 1's end menu "Go to Episode 2" opens this
-episode in the browser version (one page holds both ROMs; `web/build.py
-EP1_ROM EP2_ROM` on branch `web-player`).
+| 14 rooms with their own tile sets (attic to the depot) | done, all reached in the story test |
+| Mini-games: Lili's cups, dressing the omnibus, the funeral polka (Chopin's march as a polka), catch your hat, stop thief, the order, the baker, the horses' lunch, plus walking two horses past a motor-cab. Rules card the first time; timing games play themselves once first. | done, all played in the story test |
+| Poem: one line per chapter, the third line opened by a side goal (5 extras) | done |
+| 10 secrets, 8 keepsakes, coins, a pickpocket encounter, a rank at the end | done |
+| 12 new songs | done; the sound driver is Episode 1's |
+| Save and quit (SELECT in the notebook), Continue on the title | done |

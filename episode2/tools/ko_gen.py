@@ -22,12 +22,14 @@ An id or key missing from the Korean files falls back to the English text
 import os
 import re
 
+from fr_gen import ROOM, INTRO_ROOM
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_DIR = os.path.join(ROOT, "tools", "fonts", "galmuri")
 
 KO_BANK = 6            # src/ko.c and src/ko_data.c
 KO_BLOB_BANK = 20      # first bank of glyph and page blobs
-KO_LAST_BANK = 31      # ROM is 32 banks (512 KiB)
+KO_LAST_BANK = 23      # bank 24 is src/games2.c
 LINE_PX = 144          # 18 tiles
 GLYPH_ROWS = 14
 GLYPH_SIZE = 1 + 2 * GLYPH_ROWS
@@ -262,7 +264,8 @@ def build(entries, en_choices, ui, ui_offsets, encode_char, fail):
     for key, en_bytes in ui:
         if key in ko_ui:
             text, ln = ko_ui[key]
-            ui_ko_data.append(ui_encode(text, "ui_ko.txt:%d %s" % (ln, key)))
+            room = ROOM.get(key, INTRO_ROOM if key.startswith("intro_") else LINE_PX // 8)
+            ui_ko_data.append(ui_encode(text, "ui_ko.txt:%d %s" % (ln, key), min(LINE_PX, room * 8)))
         else:
             ui_missing.append(key)
             ui_ko_data.append(list(en_bytes))

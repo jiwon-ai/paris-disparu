@@ -25,13 +25,13 @@ for item in zin.infolist():
         t = t.replace("<title>Paris Disparu</title>", "<title>Paris Disparu 2</title>")
         t = re.sub(r'content="Paris Disparu:[^"]*"',
                    'content="Paris Disparu 2: an original Game Boy Color game set on the last '
-                   'night of the Les Halles market, Paris, 1969."', t)
+                   'horse-drawn omnibus of Paris, 11 January 1913."', t)
         t = re.sub(r"<p>Paris, 1967, before dawn\..*?</p>",
-                   "<p>Paris, 27 February 1969: the last night of the Les Halles market. "
-                   "Fernand's brass porter's plate has been stolen. Ride the métro, play, "
-                   "talk and look, and get it back before dawn.</p>", t, flags=re.S)
+                   "<p>Paris, 11 January 1913: the last horse omnibus makes its last run, "
+                   "Saint-Sulpice to La Villette, as a mock funeral. A young poet follows it, "
+                   "helps on the way and writes one line at every stop.</p>", t, flags=re.S)
         t = t.replace("<h1>PARIS DISPARU</h1>", "<h1>PARIS DISPARU 2</h1>")
-        t = t.replace("Les Halles, 1967</p>", "The last night · Les Halles, 1969</p>")
+        t = t.replace("Les Halles, 1967</p>", "The last omnibus · Paris, 1913</p>")
         data = t.encode()
     zout.writestr(item, data)
 zout.close()

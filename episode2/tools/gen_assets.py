@@ -263,6 +263,7 @@ for name, data, pals in tilesets:
 # ---------------------------------------------------------------------------
 # UI strings
 # ---------------------------------------------------------------------------
+from fr_gen import ROOM as ROOM_EN, INTRO_ROOM as INTRO_ROOM_EN  # noqa: E402
 ui = []
 for ln, line in enumerate(open(os.path.join(ROOT, "assets", "text", "ui.txt"), encoding="utf-8"), 1):
     line = line.rstrip("\n")
@@ -270,6 +271,7 @@ for ln, line in enumerate(open(os.path.join(ROOT, "assets", "text", "ui.txt"), e
         continue
     key, text = [p.strip() for p in line.split("=", 1)]
     limit = MAP_W if key.startswith(("title", "dmg")) else TEXT_COLS  # the rest is boxed
+    limit = min(limit, ROOM_EN.get(key, INTRO_ROOM_EN if key.startswith("intro_") else limit))
     if len(text) > limit:
         fail("ui.txt:%d: %r is longer than %d characters" % (ln, key, limit))
     ui.append((key, encode_text(text, "ui.txt:%d" % ln)))

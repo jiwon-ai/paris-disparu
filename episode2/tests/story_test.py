@@ -19,6 +19,7 @@ from pyboy import PyBoy
 ROM = sys.argv[1] if len(sys.argv) > 1 else "build/paris-disparu.gbc"
 SHOTS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] != "-" else None
 LINES = sys.argv[3] if len(sys.argv) > 3 else "12312"
+LANG = int(os.environ.get("LANG_IDX", "0"))   # 0 English, 1 French, 2 Korean
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import font  # noqa: E402
@@ -126,6 +127,23 @@ def screen_text():
 n_shot = [0]
 
 
+def wtile(x, y):
+    base = 0x9C00 if mem[0xFF40] & 0x40 else 0x9800
+    return mem[base + y * 32 + x]
+
+
+def full_box():         # a full-screen box: no bottom corner on the left border above row 17
+    return all(wtile(0, y) != H["GLYPH_BOX_BL"] for y in range(1, 17)) and wtile(0, 0) == H["GLYPH_BOX_TL"]
+
+
+def at_line_choice():   # any language: the selection arrow on the left border
+    return full_box() and any(wtile(0, y) == H["GLYPH_ARROW_RIGHT"] for y in range(3, 15))
+
+
+def at_route():         # any language: the route line of dots and pipes
+    return full_box() and sum(wtile(2, y) == H["GLYPH_PIPE"] for y in range(3, 17)) >= 2
+
+
 def shot(name):
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
@@ -150,7 +168,7 @@ def read_dialogue(choice=0, shot_name=None, max_pages=40):
             shot("howto_" + wrow(3).replace(" ", "_")[:12])
             tap("a", 10)
             return seen
-        if st != ST_DIALOGUE or wrow(1) in ("A LINE FOR MY POEM", "THE ROUTE"):
+        if st != ST_DIALOGUE or at_line_choice() or at_route():
             return seen
         if shot_name and not shot_done:
             shot(shot_name)
@@ -296,9 +314,11 @@ def choose_line(k):
     """The line-choice screen: Down k-1 times, A."""
     for _ in range(300):
         tick(1)
-        if wrow(1) == "A LINE FOR MY POEM":
+        if at_line_choice():
             break
-    check(wrow(1) == "A LINE FOR MY POEM", "line choice screen")
+    if not at_line_choice():
+        print("  col0:", [wtile(0, y) for y in range(18)], "state", state())
+    check(at_line_choice(), "line choice screen")
     shot("line_choice")
     for _ in range(k - 1):
         tap("down", 6)
@@ -308,9 +328,9 @@ def choose_line(k):
 def route():
     for _ in range(300):
         tick(1)
-        if wrow(1) == "THE ROUTE":
+        if at_route():
             break
-    check(wrow(1) == "THE ROUTE", "route map")
+    check(at_route(), "route map")
     tick(30)
     shot("route")
     tap("a", 20)
@@ -322,10 +342,15 @@ def route():
 tick(240)
 shot("title")
 tap("start", 30)
-check(wrow(5) == "LANGUAGE", "language menu")
+check(wrow(5) == "LANGUAGE" or LANG, "language menu")
+for _ in range(LANG):
+    tap("down", 10)
 tap("a", 30)
 shot("intro")
-for _ in range(3):
+for _ in range(12):             # intro pages (more pages in Korean)
+    tick(20)
+    if not full_box():
+        break
     tap("a", 20)
 wait_walk()
 tick(60)
@@ -345,7 +370,7 @@ pb.button_press("down"); tick(40); pb.button_release("down"); tick(60)
 check(room() == H["ROOM_RUE"], "down to the street")
 shot("rue")
 t = talk(44, 98, shot_name="pichon")
-check(any("PICHON" in s for s in t), "Mme Pichon talks")
+check(any("PICHON" in s for s in t) or LANG == 2, "Mme Pichon talks")   # Korean text is not in the 8x8 font
 t = talk(96, 108, choice=0)                   # buy L'Auto
 check(has("PAPER") and u8("money") == 1, "bought L'Auto (one sou)")
 close_caption()
@@ -533,14 +558,24 @@ check(state() == ST_POEM, "the poem")
 tick(30)
 shot("poem")
 print("  poem: " + screen_text())
-tap("a", 30)
+
+
+def next_state():               # A until the screen changes (Korean boxes can have 2 pages)
+    st = state()
+    for _ in range(4):
+        tap("a", 30)
+        if state() != st:
+            return
+
+
+next_state()
 check(state() == ST_ENDING, "ending")
 shot("ending")
 print("  ending: " + screen_text())
-tap("a", 30)
+next_state()
 check(state() == ST_EPILOGUE, "epilogue")
 shot("epilogue")
-tap("a", 30)
+next_state()
 check(state() == ST_END, "end screen")
 shot("end")
 print("  end: " + screen_text())

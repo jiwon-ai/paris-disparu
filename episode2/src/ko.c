@@ -378,6 +378,14 @@ static uint8_t line_cost(uint8_t y) {
 static void show_page(void) {
     uint8_t i, k, first = page_first[page_k], last = page_first[page_k + 1], top, start, need, gaps, l;
     memset(rowmap, 0, sizeof(rowmap));
+    /* Every line has a free row below it in the English layout: keep it as is
+       (tiles drawn beside the text, like the route's dots, stay aligned). */
+    for (k = first; k < last; k++)
+        if (k + 1 < last ? lines[k + 1] < lines[k] + 2 : lines[k] > 15) break;
+    if (k == last && n_pages == 1) {
+        for (l = 1; l < 17; l++) rowmap[l] = l;   /* lone tile rows too */
+        goto draw;
+    }
     gaps = 0;
     for (k = first + 1; k < last; k++) if (lines[k] > lines[k - 1] + 1) gaps++;
     need = (last - first) * 2;
@@ -392,6 +400,7 @@ static void show_page(void) {
         rowmap[lines[k]] = top;
         top += 2;
     }
+draw:
     pool_next = 0; pool_bank1 = 0;
     for (i = 0; i < n_items; i++) {
         l = items[i].y;
@@ -414,7 +423,8 @@ void ko_flush(void) BANKED {
     for (y = 1; y < 18; y++) {
         used = 0;
         for (i = 0; i < n_items; i++)
-            if (items[i].y == y && (y < 17 || (items[i].kind == KI_KO && items[i].s[0] == 1))) used = 1;
+            if (items[i].y == y && items[i].kind != KI_TILE   /* lone tiles follow their row */
+                && (y < 17 || (items[i].kind == KI_KO && items[i].s[0] == 1))) used = 1;
         if (!used) continue;
         c = line_cost(y);
         k = n_pages ? page_first[n_pages - 1] : 0;

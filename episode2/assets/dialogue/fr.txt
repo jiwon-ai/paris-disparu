@@ -1,3 +1,562 @@
 # French dialogue: same [ids] as en.txt; a missing id falls back to English.
 # Same rules as en.txt. Spaces before ! ? : ; » and after « are made
 # unbreakable by tools/fr_gen.py. A native review is still advisable.
+# Saturday 11 January 1913. The pipe man quotes Apollinaire, « Zone » (1912),
+# public domain.
+
+# ---------------------------------------------------------------- secrets
+[secret_rain]
+La pluie sur la lucarne tape vite. Elle écrit plus vite que toi.
+
+[secret_lions]
+Quatre lions de pierre gardent la fontaine. L'un d'eux s'ennuie à mourir. Tu le comprends.
+
+[secret_poster]
+Une affiche : GRAND BAL, SAMEDI. Quelqu'un a dessiné une moustache à la danseuse.
+
+[secret_pigeon]
+Un pigeon sur le réverbère, un brin de mimosa au bec. Il a l'air très fier de lui.
+
+[secret_sleeper]
+L'homme à cette table dort à poings fermés. Le piano ne le réveille pas. Rien ne le réveillera.
+
+[secret_river]
+La rivière est grosse, brune et pressée, comme un monsieur en retard à un enterrement.
+
+[secret_trough]
+Dans l'abreuvoir, ton visage qui tremble. Tu as l'air d'un poète. Ou d'une carpe.
+
+[secret_mirror]
+Dans la glace, tout le bistrot à l'envers. Même l'horloge rentre chez elle.
+
+[secret_ladder]
+L'échelle de l'allumeur contre le poteau. Trop tôt pour allumer. Lui aussi doit être au bistrot.
+
+[secret_star]
+Par la haute verrière, un coin de bleu. La pluie s'est arrêtée pour l'enterrement.
+
+# ---------------------------------------------------------------- things to look at
+[gr_bed]
+Encore tiède. Cinq minutes de plus ?
+
+Non. Pas aujourd'hui.
+
+[gr_desk]
+Ton poème. Un vers, barré trois fois. Le quatrième essai est un dessin de cheval.
+
+[gr_stove]
+Froid. Plus de charbon depuis jeudi. Tu écris en manteau depuis.
+
+[gr_books]
+Rimbaud, Baudelaire, un Verlaine emprunté. Et un indicateur des chemins de fer, pour la poésie.
+
+[gr_door]
+L'escalier descend, descend. Six étages de petits déjeuners des autres.
+
+[ru_bakery]
+Beurre chaud, sucre, pain du matin. Ton estomac compose une ode.
+
+[ru_column]
+Des affiches sur des affiches : un cirque, un bal, un remède contre la calvitie. Paris se parle à lui-même.
+
+[ru_lamp]
+Un bec de gaz qui dort le jour. Ce soir, quelqu'un viendra avec une perche le réveiller.
+
+[pl_fountain]
+La fontaine clapote. Quatre évêques de pierre regardent l'eau, très sérieux.
+
+[pl_tower]
+Deux tours. L'une finie, l'autre pas. Même les églises remettent à plus tard.
+
+[pl_stall]
+Mimosa, roses, violettes. Un peu de soleil un jour gris.
+
+[eg_bus]
+Le vieil omnibus. La peinture est fatiguée, les roues sont fières. Aujourd'hui, son dernier voyage.
+
+[eg_bus2]
+Mimosa, roses, violettes, et MERCI tout en haut. Une pièce montée qui va à son propre enterrement.
+
+[eg_church]
+Des colonnes sur des colonnes. L'église a l'air de retenir son souffle.
+
+[eg_horses]
+Deux chevaux gris qui fument doucement sous la pluie. L'un te regarde comme si tu lui devais de l'argent.
+
+[eg_horses2]
+Les chevaux ont des fleurs au collier. On dirait qu'ils savent. Ils se tiennent très droits.
+
+[im_roofs]
+Toits et cheminées défilent, ardoise et fumée. D'ici, Paris n'est que chapeaux.
+
+[im_wreath]
+Une couronne pend à la rambarde. Le ruban dit : AU DERNIER OMNIBUS HIPPOMOBILE ! PRIEZ POUR LUI !
+
+Ton voisin rit si fort que son melon tombe.
+
+[im_wreath_again]
+Le ruban claque au vent : PRIEZ POUR LUI !
+
+[im_wreath2]
+PRIEZ POUR LUI ! Tu pries, un peu.
+
+Un bout de ruban s'envole dans ta main. Tu le gardes.
+
+[im_stairs]
+Le petit escalier en colimaçon. Descendre, c'est facile. En montant, tout le monde devient philosophe.
+
+[qu_river]
+La rivière file, brune. Le cortège la traverse quelque part par ici. Quel pont ? La pluie ne le dit pas.
+
+[qu_boxes]
+Des boîtes vertes pleines de vieux livres, fermées contre la pluie. Paris garde ses poèmes en boîte.
+
+[qu_parapet]
+Tu t'accoudes au parapet. Le vent s'accoude à toi.
+
+[qu_wind]
+Un coup de vent ! Ton chapeau s'envole le long du quai !
+? Attrape | Laisse
+
+[qu_wind_again]
+Le vent t'attend. Ton chapeau attend le vent.
+? Encore | Partir
+
+[qu_bus]
+Hesse fait signe du haut de son siège. Le cortège repart.
+? Monter | Attends
+
+[fb_gate]
+Une grande porte cochère. Derrière, une odeur de foin et de chevaux.
+
+[fb_bus]
+Trop de monde. L'omnibus grince comme un vieux qui se lève de son fauteuil.
+
+[fb_bus2]
+Quatre chevaux maintenant, deux par deux, fleurs comprises. L'omnibus a l'air presque jeune.
+? Monter | Attends
+
+[co_stable]
+Des portes d'écurie. Dedans, quelque chose de gros change d'appui et soupire.
+
+[co_hay]
+Une montagne de foin. Ça sent le mois d'août.
+
+[al_bistro]
+La porte du bistrot. Lumière chaude, voix fortes, un piano quelque part.
+
+[al_bakery]
+La boulangerie. Des croissants en rang, comme de petites lunes.
+
+[bi_piano]
+Un piano droit, un peu faux, comme tout le monde ici.
+
+[bi_counter]
+Le comptoir en zinc, poli par mille coudes.
+
+[de_shed]
+Le dépôt. Grand comme une église, et ça sent le cheval au lieu des cierges.
+
+[de_table]
+Une longue table sous la verrière, nappe blanche, pain, vin. Le déjeuner du deuil.
+
+[de_bus]
+L'omnibus, rentré. Dételé, il a l'air plus petit, comme un manteau sans personne dedans.
+
+[de_horses]
+Pompon et Bijou, sortis des brancards, un peu perdus. Personne ne leur demandera plus de tirer.
+
+# ---------------------------------------------------------------- chapter 0: home
+[cat_hello]
+Mistigri ouvre un œil. À manger ? Non ? Alors pourquoi tu parles ?
+
+[cat_again]
+Mistigri s'est rendormi, exactement en forme de croissant.
+
+[pichon_hello]
+MME PICHON : Te voilà, mon petit Verlaine ! Enfin debout !
+
+Tu sais la nouvelle ? L'omnibus à chevaux, le vieux de Saint-Sulpice : c'est sa dernière course aujourd'hui.
+
+Midi, devant l'église. Tout le quartier y sera. Allez, file !
+
+[pichon_again]
+MME PICHON : Encore là ? Il part à midi ! File, petit Verlaine.
+
+[pichon_late]
+MME PICHON : Rapporte-moi tous les potins. Qui a pleuré, qui s'est évanoui, qui portait quoi.
+
+[crier_hello]
+LE CRIEUR : L'AUTO ! L'AUTO ! Le dernier omnibus à chevaux ! Enterrement à midi ! Prenez un mouchoir !
+
+Un sou, monsieur. Vous en voulez un ?
+? Oui | Non
+
+[crier_buy]
+LE CRIEUR : Merci, monsieur ! Demain, vous lirez votre propre histoire !
+
+[crier_no]
+LE CRIEUR : Comme vous voulez. Demain, l'histoire sera moins chère.
+
+[crier_poor]
+LE CRIEUR : Pas un sou ? Lisez par-dessus mon épaule, alors. Vite.
+
+[crier_again]
+LE CRIEUR : L'AUTO ! Saint-Sulpice, midi ! Enterrement en musique !
+
+[painter_hello]
+LE PEINTRE : Tu me regardes comme si j'étais un cheval.
+
+Je ne peins pas les chevaux. Je peins l'idée du cheval. Elle a plus de pattes.
+
+[painter_again]
+LE PEINTRE : Va voir ton enterrement. J'ai une guitare à démonter.
+
+# ---------------------------------------------------------------- chapter 1: Saint-Sulpice
+[hesse_hello]
+HESSE : Attention, petit, tu marches sur l'ombre de Bijou.
+
+Trente-six ans à la Compagnie. Aujourd'hui, c'est mon dernier jour.
+
+Le monsieur de L'Auto veut qu'on décore le bus. Des fleurs, qu'il dit. Des fleurs !
+
+Mimosa, roses et violettes. Trouve-m'en, petit, et tu montes sur l'impériale.
+
+[hesse_wait]
+HESSE : Mimosa, roses, violettes. Les fleuristes sont partout sur la place.
+
+[hesse_flowers]
+HESSE : Tu as tout ! Brave petit.
+
+Vite, avant la cloche : j'appelle, tu donnes. Prêt ?
+? Prêt | Attends
+
+[hesse_notyet]
+HESSE : Prends ton temps. Pas trop : la cloche n'attendra pas, et L'Auto non plus.
+
+[garland_win]
+HESSE : Regarde-moi ça ! Pompon n'a jamais été si belle. Bijou non plus, mais ne lui dis pas.
+
+[garland_lose]
+HESSE : Hum. Bijou a une rose sur l'oreille. On recommence ?
+? Encore | Attends
+
+[hesse_dressed]
+HESSE : Monte, petit. La meilleure place de Paris, et aujourd'hui c'est gratuit. Prêt ?
+? Allons | Attends
+
+[auto_hello]
+L'HOMME DE L'AUTO : Le progrès, jeune homme ! Le Progrès avec un grand P et un plus gros klaxon !
+
+Aujourd'hui on enterre le cheval. Demain, les autobus. Ha ! N'est-ce pas merveilleux ?
+
+[auto_again]
+L'HOMME DE L'AUTO : Midi pile ! Toute une file d'automobiles va le suivre, comme un cortège.
+
+[auto_dressed]
+L'HOMME DE L'AUTO : Splendide ! Splendide ! Les photographes vont pleurer.
+
+[noon_bell]
+Les cloches sonnent midi. La foule se tait, puis rit, puis applaudit.
+
+HESSE : Hue, mes belles !
+
+Le dernier omnibus à chevaux de Paris quitte Saint-Sulpice.
+
+[flowers_hello]
+LA BOUQUETIÈRE : Mimosa ! Un peu de soleil un jour gris !
+
+Pour le vieil omnibus ? Prends, prends. Mon père en conduisait un, Dieu ait son âme. Et celle de son cheval.
+
+[flowers_again]
+LA BOUQUETIÈRE : Mimosa ! Qui veut du soleil ? Gratuit pour les enterrements !
+
+[lady_hello]
+LA DAME : Jeune homme, vous fixez mon chapeau.
+
+Vous le trouvez joli, ou seulement grand ?
+? Joli | Grand
+
+[lady_lovely]
+LA DAME : Vous avez l'œil. Il porte sept plumes d'autruche. Six, depuis mardi.
+
+Tenez : des roses de ma couronne, pour ce pauvre omnibus.
+
+[lady_large]
+LA DAME : Franc ! Comme c'est rare. Mon mari aussi a dit « grand ». Puis il m'a épousée.
+
+Tenez : des roses de ma couronne. Il s'est fait renverser par un omnibus, vous savez. Pas mortellement.
+
+[lady_again]
+LA DAME : Je suivrai l'enterrement en automobile. Il faut être moderne, même en deuil.
+
+[lili_hello]
+LILI : J'ai des violettes. Elles sont à toi si tu trouves le sou sous mes gobelets.
+
+Prêt ?
+? Prêt | Non
+
+[lili_no]
+LILI : T'as peur ? Tout le monde a peur de moi.
+
+[cups_win]
+LILI : Comment t'as su ? Tiens, des violettes. Sens-les. Non, pour de vrai !
+
+[cups_lose]
+LILI : Perdu ! Ha ! Encore ?
+? Encore | Non
+
+[lili_again]
+LILI : Maman dit que les chevaux partent à la campagne. C'est vrai ?
+
+[pipe_hello]
+L'HOMME À LA PIPE : Ah, un poète. Je le vois tout de suite : le chapeau, la faim.
+
+J'ai écrit un poème qui commence : « À la fin tu es las de ce monde ancien ».
+
+Et puis : « Bergère ô tour Eiffel le troupeau des ponts bêle ce matin ».
+
+[pipe_hello2]
+L'HOMME À LA PIPE : Aujourd'hui le vieux monde passe sur quatre sabots. Note-le ! Vite, avant qu'il soit parti.
+
+[pipe_again]
+L'HOMME À LA PIPE : Vieilles choses, choses neuves, tout est poésie si on regarde assez longtemps. Même un autobus.
+
+# ---------------------------------------------------------------- chapter 2: the deck
+[singer_hello]
+LE CHANTEUR : Jeune homme ! Tu connais la marche funèbre ?
+
+Bien sûr que oui. On la chante en polka. Chante !
+? Chante | Après
+
+[singer_later]
+LE CHANTEUR : Un enterrement n'est pas une raison d'être triste, mon garçon !
+
+[polka_win]
+LE CHANTEUR : Bravo ! Quelle voix ! Affreuse ! Parfaite !
+
+Toute la rue dansait. Même le sergent de ville battait du pied.
+
+[polka_lose]
+LE CHANTEUR : Tu chantes comme une charnière. Encore !
+? Chante | Après
+
+[singer_again]
+LE CHANTEUR : Tra-la-la, le vieux bus est mort, vive le vieux bus !
+
+[fatman_hello]
+Il dort, haut-de-forme compris. Il ronfle en mesure avec la polka.
+
+[conductor_hello]
+LE RECEVEUR : Votre ticket ! Même aujourd'hui, ticket.
+
+Voilà. Poinçonné. Gardez-le : vous n'en aurez pas d'autre comme ça.
+
+[conductor_again]
+LE RECEVEUR : Trente ans que je poinçonne. Demain, ils me veulent sur un autobus. Ça sent l'essence et la hâte.
+
+[stairs_wait]
+LE RECEVEUR : Pas pendant qu'on roule, jeune homme. Asseyez-vous. Chantez, s'il le faut.
+
+[river_stop]
+L'omnibus ralentit au bord de l'eau. Trop de monde sur la chaussée.
+
+HESSE : Cinq minutes ! Dégourdis-toi les jambes, petit.
+
+# ---------------------------------------------------------------- the river
+[books_hello]
+LE BOUQUINISTE : Touchez pas, les couvertures sont mouillées.
+
+Les cartes postales, par contre. Un sou. Un omnibus dessus, vous voyez ? Bientôt, ce sera une rareté.
+? Acheter | Non
+
+[books_buy]
+LE BOUQUINISTE : Voilà. Gardez-la au sec. La pluie, c'est mauvais pour l'histoire.
+
+[books_no]
+LE BOUQUINISTE : Tant pis pour vous. Dans cinquante ans, elle vaudra deux sous.
+
+[books_poor]
+LE BOUQUINISTE : Pas un sou ? Alors regardez. Regarder, c'est gratuit. Pour l'instant.
+
+[books_again]
+LE BOUQUINISTE : Vingt ans que je vends des livres sur ce mur. La rivière passe, l'omnibus passe. Moi, je reste.
+
+[hat_win]
+Attrapé ! Ton chapeau est revenu sur ta tête, un peu mouillé, très soulagé.
+
+[hat_lose]
+Le chapeau danse le long du quai. Le bouquiniste le repêche avec sa perche et te le rend sans un mot.
+
+# ---------------------------------------------------------------- chapter 3: faubourg Saint-Martin
+[hesse_heavy]
+HESSE : Ho ! Ho, mes belles.
+
+Trop de monde dedans, dessus, sur les marches. Pompon et Bijou ne peuvent pas tirer tout ça.
+
+Il nous faut deux chevaux de plus. Il y a un charretier dans la cour, derrière ce portail.
+
+[hesse_heavy_again]
+HESSE : Deux chevaux de plus, petit. La cour, derrière le grand portail.
+
+[hesse_four]
+HESSE : Quatre ! Regarde-les, deux par deux. On y arrivera. Tout le monde à bord ?
+? Monter | Attends
+
+[carter_hello]
+LE CHARRETIER : Hesse veut des chevaux ? Pour l'enterrement ? Ha.
+
+Prends Hercule et Mouton. Ils sont doux. Gare aux taxis automobiles, ils leur font peur.
+
+Mène-les jusqu'à l'omnibus. Doucement.
+
+[carter_again]
+LE CHARRETIER : Doucement avec eux. Les chevaux, c'est comme les poètes, ça s'effraie vite.
+
+[carter_after]
+LE CHARRETIER : Tiens. Un vieux fer d'Hercule. Ça porte bonheur, qu'on dit. Moi je dis : ça porte des clous.
+
+[cabbie_hello]
+LE CHAUFFEUR : Des chevaux ! Ha ! Le mien boit de l'essence, dort dans un hangar et ne réclame jamais de croissant.
+
+[cabbie_again]
+LE CHAUFFEUR : Pouet-pouet ! Place, les mangeurs d'avoine !
+
+[spooked]
+Un taxi automobile passe en rugissant ! Hercule et Mouton se cabrent et filent vers le portail.
+
+[dog_hello]
+Le petit chien court à côté des chevaux, aboie, remue la queue, très important. Il ne sait pas du tout de qui c'est l'enterrement.
+
+# ---------------------------------------------------------------- chapter 4: rue d'Allemagne
+[patron_hello]
+LE PATRON : Entrez, entrez ! La moitié de l'enterrement est déjà à mon comptoir !
+
+Mais les chevaux. Pauvres bêtes. Ils tirent depuis midi le ventre vide.
+
+[patron_order]
+LE PATRON : Va à côté, chez la boulangère. Dis-lui ce que je veux, dans cet ordre. Regarde !
+
+[order_done]
+LE PATRON : Compris ? Dis-lui exactement ça. Elle est très pointilleuse.
+
+[patron_wait]
+LE PATRON : La boulangère, à côté ! La commande, exactement !
+
+[patron_after]
+LE PATRON : Des croissants pour les chevaux ! Ça va finir dans le journal. « Un bistrotier au grand cœur. »
+
+[baker_hello]
+LA BOULANGÈRE : Oui ? Qu'est-ce qu'il veut ? Et dans quel ordre ? Je suis très pointilleuse.
+
+[baker_noorder]
+LA BOULANGÈRE : Croissants, brioches ? Pour qui ? Je ne sers pas les chevaux sans commande.
+
+[bakery_win]
+LA BOULANGÈRE : C'est exactement ça ! Tout chauds sortis du four. Dis-lui que c'est offert, pour les chevaux.
+
+[bakery_lose]
+LA BOULANGÈRE : Ce n'est pas ce qu'il a dit, j'en mettrais mon four à couper. Retourne lui demander.
+
+[baker_after]
+LA BOULANGÈRE : Des croissants pour des chevaux. Et quoi encore ? De la brioche pour les automobiles ?
+
+[velvet_hello]
+L'HOMME EN VELOURS : Chut. Je joue pour les chevaux.
+
+J'ai sept costumes exactement pareils. Ça évite de réfléchir le matin.
+
+[velvet_hello2]
+L'HOMME EN VELOURS : Ce morceau s'appelle « Musique lente pour un omnibus déjà en retard ». Il est très court. Comme la carrière des chevaux.
+
+[velvet_again]
+L'HOMME EN VELOURS : N'applaudissez pas. Ça m'encourage.
+
+[hesse_bistro]
+HESSE : Un verre, et puis le dernier bout. Les belles ont faim. Moi aussi.
+
+[hesse_go4]
+HESSE : Prêt, petit ? Les belles sentent les croissants d'ici.
+? Allons | Attends
+
+[bread_back]
+Tu sors avec les sacs tout chauds. Toute la rue sent le beurre.
+
+HESSE : Des croissants ? Pour mes belles ? Monte, petit. Dernier bout !
+? Allons | Attends
+
+# ---------------------------------------------------------------- chapter 5: the depot
+[hesse_depot]
+HESSE : Nous y voilà. À la maison.
+
+Trente-six ans. Tu sais ce qui va me manquer ? Leur souffle le matin. C'est tout.
+
+Donne-leur leurs croissants, petit. Tu l'as mérité. Elles, encore plus.
+? Nourrir | Attends
+
+[hesse_feed]
+HESSE : Vas-y, les croissants. Bijou d'abord, elle boude.
+? Nourrir | Attends
+
+[feed_done]
+HESSE : Regarde-les. Pompon a des miettes sur le nez.
+
+Bon. Lis-nous ton poème, alors, le poète. C'est ce que tu griffonnes depuis ce matin, non ?
+
+[columnist_hello]
+LE CHRONIQUEUR : Ne faites pas attention à moi. J'écris ça pour le journal de demain.
+
+Vos chevaux seront célèbres une matinée. Comme tout le monde.
+
+[columnist_hello2]
+LE CHRONIQUEUR : Les bêtes savent quand quelque chose finit. Les gens font semblant de ne pas savoir. Regardez Bijou, elle ne fait pas semblant.
+
+[columnist_again]
+LE CHRONIQUEUR : Je regarde toujours les bêtes d'abord. Les gens peuvent attendre.
+
+[auto_depot]
+L'HOMME DE L'AUTO : Un triomphe ! Demain, des autobus sur la ligne. L'avenir, jeune homme, l'avenir !
+
+# ---------------------------------------------------------------- random encounters
+[pickpocket]
+Quelqu'un te bouscule dans la foule... Ta poche a l'air plus légère !
+
+[chase_win]
+Attrapé ! Il te rend ton sou, plus un des siens, et se fond dans la foule.
+
+[chase_lose]
+Disparu dans la foule. Paris a mille poches et il les connaît toutes.
+
+# ---------------------------------------------------------------- poet's lines
+[me_attic]
+Tu mets ton chapeau, tu enroules ton écharpe. Aujourd'hui quelque chose finit, et tu veux y être.
+
+[bark_pichon]
+MME PICHON : Petit Verlaine ! Midi !
+
+[bark_crier]
+LE CRIEUR : Le dernier omnibus !
+
+[bark_hesse]
+HESSE : Hé ! Petit ! Par ici !
+
+[bark_flowers]
+LA BOUQUETIÈRE : Mimosa ! Soleil !
+
+[bark_lady]
+LA DAME : Psst ! Mon chapeau !
+
+[bark_lili]
+LILI : Trouve le sou !
+
+[bark_singer]
+LE CHANTEUR : Chante avec nous !
+
+[bark_carter]
+LE CHARRETIER : Hesse t'envoie ?
+
+[bark_patron]
+LE PATRON : Entre donc !
+
+[bark_hesse_feed]
+HESSE : Les croissants !

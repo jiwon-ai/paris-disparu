@@ -46,7 +46,7 @@ static const uint8_t gl_item[3] = { ITEM_MIMOSA, ITEM_ROSE, ITEM_VIOLETS };
 static const uint8_t gl_key[3] = { J_LEFT, J_UP, J_RIGHT };
 
 static void gl_hud(void) {
-    box_tile(15, 1, (uint8_t)(GLYPH_DIGIT0 + gl_hits));
+    box_tile(15, 1, (uint8_t)(GLYPH_DIGIT0 + (gl_hits < GL_NEED ? gl_hits : GL_NEED)));
     box_tile(16, 1, GLYPH_SLASH);
     box_tile(17, 1, (uint8_t)(GLYPH_DIGIT0 + GL_NEED));
 }
@@ -118,7 +118,7 @@ static uint8_t pk_sent, pk_hits, pk_done, pk_tick, pk_gap, pk_demo, pk_flash, pk
 static const uint16_t pk_tune[8] = { 1546, 1602, 1650, 1602, 1546, 1650, 1714, 1750 };   /* G4 A4 B4 A4 G4 B4 D5 E5 */
 
 static void pk_hud(void) {
-    box_tile(15, 1, GLYPH_DIGIT0 + pk_hits);
+    box_tile(15, 1, GLYPH_DIGIT0 + (pk_hits < PK_NEED ? pk_hits : PK_NEED));
     box_tile(17, 1, (uint8_t)(GLYPH_DIGIT0 + PK_NEED));
 }
 
