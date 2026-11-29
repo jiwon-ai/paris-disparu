@@ -280,6 +280,10 @@ function bindKeyboard(p) {
       if (!e.repeat) (e.code === "F6" ? saveAction : loadAction)(p);
       return;
     }
+    if (e.code === "KeyM" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      p.toggleMute?.();
+      return;
+    }
     const b = KEYMAP[e.code];
     if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();                // keep arrows/space from scrolling the page
@@ -349,12 +353,17 @@ function loadAction(p) { toast(p.loadState() ? "Game loaded" : "No saved game ye
 function bindUi(p) {
   $("#btn-save").onclick = () => saveAction(p);
   $("#btn-load").onclick = () => loadAction(p);
-  const mute = $("#btn-mute");
-  mute.onclick = () => {
+  const mute = $("#btn-mute"), onScreen = $("#screen-mute");
+  p.toggleMute = () => {
     p.muted = !p.muted;
     mute.textContent = p.muted ? "Sound: off" : "Sound: on";
     mute.setAttribute("aria-pressed", String(p.muted));
+    onScreen.textContent = p.muted ? "🔇" : "🔊";
+    onScreen.setAttribute("aria-pressed", String(p.muted));
+    onScreen.setAttribute("aria-label", p.muted ? "Sound off (M)" : "Sound on (M)");
   };
+  mute.onclick = p.toggleMute;
+  onScreen.onclick = (e) => { e.stopPropagation(); p.toggleMute(); };
   $("#btn-full").onclick = () => {
     const el = $("#console");
     if (document.fullscreenElement) document.exitFullscreen();

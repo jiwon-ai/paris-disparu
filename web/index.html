@@ -41,6 +41,13 @@
   #bezel small { display: block; text-align: center; color: #9aa0ad; font-size: 11px; letter-spacing: .2em; margin-top: 6px; }
 
   #screen-wrap { position: relative; }
+  /* Sound on/off on the screen itself (Jiwon 2026-11-29), above the start overlay */
+  #screen-mute {
+    position: absolute; top: 6px; right: 6px; z-index: 3; width: 34px; height: 34px;
+    border: 0; border-radius: 50%; background: rgba(18, 26, 43, .75); color: #f3ead7; box-shadow: 0 0 0 2px rgba(243, 234, 215, .5);
+    font-size: 18px; line-height: 34px; padding: 0; cursor: pointer;
+  }
+  #screen-mute:hover, #screen-mute:focus-visible { background: rgba(18, 26, 43, .85); }
   #overlay {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
@@ -124,6 +131,7 @@
     <div id="bezel">
       <div id="screen-wrap">
         <canvas id="screen" width="160" height="144" tabindex="0" aria-label="Game screen"></canvas>
+        <button type="button" id="screen-mute" aria-pressed="false" aria-label="Sound on (M)" title="Sound (M)">🔊</button>
         <div id="overlay">
           <button type="button" disabled>Loading…</button>
           <span>Click or tap to start · sound on</span>
@@ -162,6 +170,7 @@
         <tr><td><kbd>Enter</kbd></td><td>START: open the notebook</td></tr>
         <tr><td><kbd>Backspace</kbd></td><td>SELECT: sound on/off; in the notebook: menu, save and quit</td></tr>
         <tr><td><kbd>F6</kbd> / <kbd>F9</kbd></td><td>Save / load your game</td></tr>
+        <tr><td><kbd>M</kbd> or 🔊 on the screen</td><td>Sound on / off</td></tr>
         <tr class="more"><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Walk (alternative)</td></tr>
         <tr class="more"><td><kbd>K</kbd> / <kbd>Space</kbd></td><td>A (alternative)</td></tr>
         <tr class="more"><td><kbd>J</kbd></td><td>B (alternative)</td></tr>
