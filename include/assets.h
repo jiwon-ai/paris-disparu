@@ -380,6 +380,7 @@ enum {
     DLG_SIT_DONE,
     DLG_WORKER_GIVE,
     DLG_SIT_NOTYET,
+    DLG_SIT_REVISE,
     DLG_COUNT
 };
 
@@ -761,6 +762,7 @@ extern const uint8_t ui_text[];
 #define txt_nb_poem (ui_text + 4771)
 #define txt_poem_pick (ui_text + 4781)
 #define txt_fw_stanza (ui_text + 4793)
+#define txt_poem_revise (ui_text + 4809)
 /* French (src/fr_data.c, bank FR_BANK; pages in FR_PAGE_BANK..) */
 #define FR_BANK 11
 #define FR_PAGE_BANK 12

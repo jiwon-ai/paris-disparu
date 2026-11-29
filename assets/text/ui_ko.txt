@@ -337,3 +337,4 @@ xs_2 = 화가에게 전갈
 nb_poem = ▶ 나의 시
 poem_pick = 어느 줄로 쓸까?
 fw_stanza = 연 하나 완성!
+poem_revise = 앉아서 고쳐 쓰자.

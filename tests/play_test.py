@@ -1113,6 +1113,22 @@ check("MY POEM" in window_row(1) and any("coffee at the bar," in window_row(r) f
 tap("right", 10)
 check("Secrets" in window_row(1), "then the secrets page: %r" % window_row(1))
 tap("start", 10)
+tap("a", 0)                         # the same chairs again: revise the poem
+lines = dialogue(choice=0)
+if window_on() and "Curiosity" in window_row(1):   # the chair's curiosity comes first now
+    tap("b", 4)
+    tap("a", 0)
+    lines = dialogue(choice=0)
+check(any("margin" in l for l in lines) and window_on() and "Which line?" in window_row(2),
+      "sitting again offers to revise: %s %r" % (lines[:1], window_row(2)))
+picks = 0
+while window_on() and "Which line?" in window_row(2) and picks < 8:
+    if picks == 0:
+        tap("down", 6)              # keep "the church dreams,"
+    tap("a", 20)
+    picks += 1
+check(window_on() and "MY POEM" in window_row(1), "the revised poem: %r" % window_row(1))
+tap("start", 10)
 cafe_to_street()
 street_to_quai()
 goto(40, 64, "yx")

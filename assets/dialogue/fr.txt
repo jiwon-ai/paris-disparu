@@ -800,3 +800,7 @@ UN FORT : Encore toi ? Tiens, prends-en un. Tu l'as gagné la première fois.
 
 [sit_notyet]
 Un bon coin pour écrire. Pas encore : il faut 12 mots et 4 secrets. Le carnet les compte.
+
+[sit_revise]
+Ton poème, et des mots nouveaux qui attendent dans la marge.
+? Revoir | Après

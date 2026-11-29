@@ -813,3 +813,7 @@ A PORTER: You again? Here, take one. You won it fair the first time.
 
 [sit_notyet]
 A good spot to write. Not yet, though: the poem needs 12 words and 4 secrets. The notebook keeps count.
+
+[sit_revise]
+Your poem, and new words waiting in the margin.
+? Revise | Later

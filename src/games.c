@@ -285,6 +285,7 @@ uint8_t catch_update(void) BANKED {
 #define CH_Y1 92
 int16_t thief_x, thief_y;            /* read by tests/play_test.py */
 static uint8_t t_dir, t_hold, t_left, t_tick, t_gone, t_grab;
+static uint8_t t_safe;   /* frames after a grab while he wriggles free: no new grab */
 static int8_t t_dash;              /* a dash: which way round you */
 static uint16_t t_time;
 static const int8_t t_dx[4] = { 0, 0, -1, 1 };   /* DIR_DOWN, UP, LEFT, RIGHT */
@@ -322,6 +323,7 @@ void chase_start(void) BANKED {
     t_hold = 0;
     t_gone = 0;
     t_grab = 0;
+    t_safe = 0;
     crowd_open = 1;                    /* you slip through the onlookers too */
     t_time = 0;
     t_tick = 0;
@@ -356,7 +358,7 @@ uint8_t chase_update(void) BANKED {
         if (nx == thief_x && ny == thief_y) t_gone = 0;   /* nowhere to go */
         thief_x = nx;
         thief_y = ny;
-        goto ticking;                  /* slippery while he dashes */
+        goto touch;                    /* a dash past you can still be caught (Jiwon 2026-11-29: "I brushed him and it didn't count") */
     }
     /* Pick a new direction now and then, or when blocked: follow each free
        direction up to 40 px (until something blocks it, or you) and take
@@ -402,14 +404,17 @@ uint8_t chase_update(void) BANKED {
         }
     }
 
+touch:
     dx = thief_x - player.x;
     dy = thief_y - player.y;
-    if (dx > -12 && dx < 12 && dy > -10 && dy < 10) {
+    if (t_safe) t_safe--;
+    else if (dx > -14 && dx < 14 && dy > -14 && dy < 14) {   /* the two 16 px sprites overlap */
         if (++t_grab == CH_GRABS) {    /* the third grab: he drops the plate */
             crowd_open = 0;
             move_sprite(CHASE_OAM, 0, 0);
             move_sprite(CHASE_OAM + 1, 0, 0);
             box_close();
+            player_place(24, 64, DIR_RIGHT);   /* people block again: never left standing inside one */
             return MG_SUCCESS;
         }
         sound_blip();                  /* got his sleeve... he wriggles free */
@@ -417,8 +422,8 @@ uint8_t chase_update(void) BANKED {
         t_dir = thief_x > SCREEN_W / 2 - 8 ? DIR_LEFT : DIR_RIGHT;
         t_dash = thief_y < player.y ? -1 : 1;
         t_gone = CH_SLIP;
+        t_safe = CH_SLIP;
     }
-ticking:
     if (++t_tick == 60) {
         t_tick = 0;
         t_left--;
@@ -428,6 +433,7 @@ ticking:
             move_sprite(CHASE_OAM, 0, 0);
             move_sprite(CHASE_OAM + 1, 0, 0);
             box_close();
+            player_place(24, 64, DIR_RIGHT);
             return MG_FAIL;
         }
         if (t_left <= 5) sound_blip();

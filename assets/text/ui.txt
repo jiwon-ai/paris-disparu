@@ -351,3 +351,4 @@ xs_2 = Painter's note
 nb_poem = ▶ My poem
 poem_pick = Which line?
 fw_stanza = Verse complete!
+poem_revise = Sit to revise it.

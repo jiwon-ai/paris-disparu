@@ -529,9 +529,9 @@ uint8_t event_examine(uint8_t id) BANKED {
             !(extra_flags & X_POEM) && poem_ready())
             return DLG_SIT_WRITE;           /* before any curiosity there */
         d = curio_find(id);
-        if (d == id && (id == DLG_BENCH || id == DLG_CHAIRS || id == DLG_BRA_TABLE) &&
-            !(extra_flags & X_POEM))
-            return DLG_SIT_NOTYET;          /* say it is a writing spot */
+        if (d == id && (id == DLG_BENCH || id == DLG_CHAIRS || id == DLG_BRA_TABLE))
+            return (extra_flags & X_POEM) ? DLG_SIT_REVISE   /* written: revise it with new words */
+                                          : DLG_SIT_NOTYET;  /* say it is a writing spot */
         return d;
     }
 }
@@ -556,6 +556,9 @@ uint8_t event_after(uint8_t dlg, uint8_t choice) BANKED {
         return EV_END;
     case DLG_END_BONUS:
         return EV_END;
+    case DLG_SIT_REVISE:           /* "Revise the poem?" (Jiwon 2026-11-29: what are words after the poem for?) */
+        if (choice == 0) poem_pending = 1;   /* pick the lines again, then read it */
+        break;
     case DLG_SIT_WRITE:            /* "Write the poem here?" */
         if (choice != 0) break;
         extra_flags |= X_POEM;

@@ -323,8 +323,11 @@ uint8_t frag_note(void) BANKED {
     box_open(5);
     box_print(1, 1, s ? txt_fw_stanza : txt_fw_new);
     box_print(1, 2, frag_line[i]);
-    box_print(1, 3, txt_fw_title);
-    count_print(12, 3, frag_total(), txt_fw_of);
+    if (extra_flags & X_POEM) box_print(1, 3, txt_poem_revise);   /* the poem is written: it can take this word */
+    else {
+        box_print(1, 3, txt_fw_title);
+        count_print(12, 3, frag_total(), txt_fw_of);
+    }
     return 1 + s;
 }
 
