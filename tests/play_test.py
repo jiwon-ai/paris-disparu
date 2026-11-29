@@ -182,7 +182,7 @@ def dialogue(choice=None, max_pages=24):
         if not window_on() or window_row(1).startswith(("Up/Down", "Lift!", "Punch!", "New clue", "Extra done", "Secret found", "QUEST COMPLETE",
                                                         "Pour coffee", "Watch the", "Which cup", "Got ", "Catch him",
                                                         "Curiosity", "Solved!", "You got", "MY POEM")) \
-                or window_row(2) == "THE END":
+                or window_row(2) == "THE END" or "Which line?" in window_row(2):
             break
         if "▶" in window_row(2):
             if choice == 1:
@@ -1045,7 +1045,7 @@ push("right")                             # the pinball by the phone: a word
 tap("a", 0)
 lines = dialogue()
 check(any("pinball" in l.lower() for l in lines), "the pinball: %s" % lines[:1])
-if window_on() and window_row(1).startswith("A new word"):
+if window_on() and window_row(1).startswith(("A new word", "Verse complete")):
     tap("b", 4)
 tap("start", 10)
 check("3/5" in window_row(1) and "Take the soup" in window_row(2), "notebook: 3/5 quests, goal: %r %r" % (window_row(1), window_row(2)))
@@ -1061,7 +1061,7 @@ push("up")
 tap("a", 0)
 lines = dialogue()
 check(any("Steamed-up" in l for l in lines), "the café window: %s" % lines[:1])
-if window_on() and window_row(1).startswith("A new word"):
+if window_on() and window_row(1).startswith(("A new word", "Verse complete")):
     tap("b", 4)
 for x, y, d, says in ((104, 80, "up", "Eustache"), (144, 90, "up", "PIPE")):   # two more words
     goto(x, y, "yx")
@@ -1069,7 +1069,7 @@ for x, y, d, says in ((104, 80, "up", "Eustache"), (144, 90, "up", "PIPE")):   #
     tap("a", 0)
     lines = dialogue()
     check(any(says.lower() in l.lower() for l in lines), "rue Rambuteau: %s" % lines[:1])
-    if window_on() and window_row(1).startswith("A new word"):
+    if window_on() and window_row(1).startswith(("A new word", "Verse complete")):
         tap("b", 4)
 print("    words now %d" % sum(bin(mem[sym["_frag_flags"] + i]).count("1") for i in range(3)))
 goto(28, 80, "xy")
@@ -1077,6 +1077,7 @@ street_to_cafe()
 goto(72, 104, "xy")
 goto(140, 104, "yx")
 push("down")
+mem[sym["_frag_flags"]] |= 0x03     # lamp and church both found: verse 1 has a choice
 tap("a", 0)
 lines = dialogue(choice=0)
 if window_on() and "Curiosity" in window_row(1):   # the chairs' curiosity first
@@ -1085,10 +1086,21 @@ if window_on() and "Curiosity" in window_row(1):   # the chairs' curiosity first
     lines = dialogue(choice=0)
 check(any("good spot" in l for l in lines) and any("fingers" in l for l in lines),
       "at a café table: write the poem: %s" % lines[:3])
+picks = 0
+while window_on() and "Which line?" in window_row(2) and picks < 8:   # verses with 2-3 words: pick the line
+    if picks == 0:                 # the first verse (lamp, church): take the second line
+        shot("49_pick_line")
+        check("a lamp hums gold," in window_row(7) and "the church dreams," in window_row(9),
+              "verse 1 offers its lines: %r %r" % (window_row(7), window_row(9)))
+        tap("down", 6)
+    tap("a", 20)
+    picks += 1
+check(picks >= 1 and mem[sym["_poem_pick"]] & 3 == 2, "the poet picked lines for %d verses (0x%02x)" % (picks, mem[sym["_poem_pick"]]))
 poem_page = [window_row(r) for r in range(18)]
 check("MY POEM" in poem_page[1] and any("One verse left" in r for r in poem_page)
-      and any("coffee at the bar," in r for r in poem_page),
-      "the written poem: %r" % poem_page[1:17])
+      and any("coffee at the bar," in r for r in poem_page) and any("the church dreams," in r for r in poem_page)
+      and not any("a lamp hums gold," in r for r in poem_page) and any("a painter waits," in r for r in poem_page),
+      "the written poem, with the picked line: %r" % poem_page[1:17])
 shot("49_poem_written")
 check(mem[sym["_extra_flags"]] & 0x80, "the poem is written (X_POEM)")
 tap("start", 10)
@@ -1141,7 +1153,7 @@ for x, y, d, says in ((66, 84, "left", "oldest bridge"),):
     tap("a", 0)
     lines = dialogue()
     check(any(says in l for l in lines), "on the bridge: %s" % lines[:1])
-    if window_on() and window_row(1).startswith("A new word"):
+    if window_on() and window_row(1).startswith(("A new word", "Verse complete")):
         tap("b", 4)
 goto(98, 40, "yx")                    # away from Fernand, so he calls out again
 goto(66, 40, "yx")
@@ -1204,9 +1216,10 @@ check(window_on() and "Day breaks" in window_row(2) and "poem" in window_row(4),
 shot("13_daybreak")
 tap("a", 30)
 poem = [window_row(r) for r in range(18)]
-check(window_on() and poem[1] == "LES HALLES, DAWN" and poem[3] == "a lamp hums gold,"
+check(window_on() and poem[1] == "LES HALLES, DAWN" and poem[3] == "the church dreams,"
       and "coffee at the bar," in poem and "clac! three holes," in poem and "the big man stays," in poem
-      and "the day begins." in poem and "EPISODE 1" in poem[17], "ending: the poem the words made: %r" % poem[1:18])
+      and "a painter waits," in poem and "the day begins." in poem and "EPISODE 1" in poem[17],
+      "ending: the poem as written (a later word does not replace a written verse): %r" % poem[1:18])
 shot("46_poem_final")
 tap("a", 30)
 check(window_on() and window_row(2) == "THE END" and "6/6" in window_row(4) and "MY WORDS" in window_row(5) and "%d/15" % found() in window_row(13),

@@ -35,12 +35,12 @@ static uint8_t next_note(voice_t *v, uint8_t *len) {
     return n;
 }
 
-/* Second reed on channel 2: one step sharp, steady volume 2. */
+/* Second reed on channel 2: one step sharp, steady volume 1. */
 static void reed2(uint16_t x, uint8_t trigger) {
     if (music_ch2_hold) return;
     if (!x) { NR22_REG = 0x00; NR24_REG = 0x80; return; }
     x++;
-    if (trigger) { NR21_REG = 0x80; NR22_REG = 0x20; }
+    if (trigger) { NR21_REG = 0x80; NR22_REG = 0x10; }   /* volume 1: a gentler beat */
     NR23_REG = (uint8_t)x;
     NR24_REG = (trigger ? 0x80 : 0x00) | (uint8_t)(x >> 8);
 }
@@ -77,8 +77,8 @@ static void music_tick(void) {
             uint16_t x = music_freq[n - 1];
             NR10_REG = 0x00;
             if (n < 25) {                        /* below C4: the bass, round and longer */
-                NR11_REG = 0x80;                 /* 50% duty */
-                NR12_REG = 0x54;                 /* volume 5, slow decay */
+                NR11_REG = 0x40;                 /* 25% duty: rounder */
+                NR12_REG = 0x44;                 /* volume 4, slow decay */
             } else {                             /* the chord: a light pluck */
                 NR11_REG = 0x00;                 /* 12.5% duty */
                 NR12_REG = 0x22;                 /* volume 2, short decay */

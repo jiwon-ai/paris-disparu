@@ -23,7 +23,8 @@ void intro_show(uint8_t page) BANKED;
 void env_load(uint8_t room) BANKED;   /* a room's scenery tiles into VRAM bank 1 */
 void nb_open(void) BANKED;             /* START: the notebook's first page */
 void nb_turn(uint8_t right) BANKED;    /* left/right: notebook, poem, extras, album, mysteries */
-void secret_count(uint8_t y) BANKED;   /* "nn/15" on a note's row */
+void secret_count(uint8_t y) BANKED;
+uint8_t goal_arrow(uint8_t show) BANKED;   /* arrow towards a goal in another room; returns goal_npc() */   /* "nn/15" on a note's row */
 void album_show(void) BANKED;   /* the vanished-Paris objects found */
 uint16_t notebook_number(void) BANKED;  /* the next phone number known, cycling (0 if none) */
 extern uint8_t notebook_exch;          /* ... and its exchange */

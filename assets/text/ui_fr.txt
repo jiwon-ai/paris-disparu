@@ -320,3 +320,5 @@ xs_0 = Trois poinçons
 xs_1 = Appel boucher
 xs_2 = Mot au peintre
 nb_poem = ▶ Mon poème
+poem_pick = Quel vers ?
+fw_stanza = Strophe complète !

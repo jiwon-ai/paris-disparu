@@ -63,6 +63,63 @@ uint8_t goal_npc(void) BANKED {
     return goal_who[goal()];
 }
 
+/* The way to the goal when it is in another room (Jiwon 2026-11-29: "many
+   moments where you don't know where to go"): an arrow beside the player,
+   towards the screen edge or the door of the first room on the shortest way
+   to the person the goal names, or to a writing spot for goal 11. */
+#define ARROW_OAM 34                 /* free: HUD 22-23 and 32-33, bubble 35 */
+static uint8_t ga_room = 0xFF, ga_goal = 0xFF, ga_step;   /* step: DIR_*, 0x10 + door, 0xFF none */
+
+static uint8_t goal_step(uint8_t g) {
+    uint8_t q[ROOM_COUNT], step[ROOM_COUNT], head = 0, tail = 0, r, i, to, who = goal_who[g];
+    const room_def_t *d;
+    for (i = 0; i < ROOM_COUNT; i++) step[i] = 0xFE;           /* not reached */
+    step[cur_room] = 0xFF;
+    q[tail++] = cur_room;
+    while (head < tail) {
+        r = q[head++];
+        d = &rooms[r];
+        if (g == 11 ? (r == ROOM_CAFE || r == ROOM_METRO || r == ROOM_BRASSERIE) : 0) return step[r];
+        for (i = 0; i < d->npc_count; i++)
+            if (d->npcs[i].npc == who) return step[r];
+        for (i = 0; i < 4 + d->door_count; i++) {
+            to = i < 4 ? d->exits[i] : d->doors[i - 4].room;
+            if (to < ROOM_COUNT && step[to] == 0xFE) {
+                step[to] = r == cur_room ? (i < 4 ? i : 0x10 + i - 4) : step[r];
+                q[tail++] = to;
+            }
+        }
+    }
+    return 0xFF;
+}
+
+static const int8_t arrow_dx[4] = { 12, 12, -2, 26 };   /* DIR_DOWN, UP, LEFT, RIGHT */
+static const int8_t arrow_dy[4] = { 34, -14, 16, 16 };
+
+uint8_t goal_arrow(uint8_t show) BANKED {
+    uint8_t g = goal(), dir = ga_step;
+    if (g != ga_goal || cur_room != ga_room) {
+        ga_goal = g;
+        ga_room = cur_room;
+        ga_step = dir = goal_step(g);
+    }
+    if (dir >= 0x10 && dir != 0xFF) {        /* a door: towards its middle */
+        const door_t *o = &rooms[cur_room].doors[dir - 0x10];
+        int16_t dx = (int16_t)(o->x * 8 + o->w * 4) - (player.x + 8);
+        int16_t dy = (int16_t)(o->y * 8 + o->h * 4) - (player.y + 8);
+        int16_t ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
+        dir = ax > ay ? (dx < 0 ? DIR_LEFT : DIR_RIGHT) : (dy < 0 ? DIR_UP : DIR_DOWN);
+    }
+    if (!show || dir == 0xFF) {
+        move_sprite(ARROW_OAM, 0, 0);
+        return goal_who[g];
+    }
+    set_sprite_tile(ARROW_OAM, dir < DIR_LEFT ? SPR1_ARROW_D : SPR1_ARROW_R);
+    set_sprite_prop(ARROW_OAM, 3 | S_BANK1 | (dir == DIR_UP ? S_FLIPY : dir == DIR_LEFT ? S_FLIPX : 0));
+    move_sprite(ARROW_OAM, player.x + arrow_dx[dir], player.y + arrow_dy[dir] + ((sys_time >> 4) & 1));
+    return goal_who[g];
+}
+
 static const uint16_t num_value[4] = { 614, 4127, 7302, 2508 };
 static const uint8_t num_exch[4] = { EX_ROQ, EX_ARC, EX_MED, EX_PAS };
 static uint8_t num_next;
@@ -217,11 +274,18 @@ uint8_t extra_note(void) BANKED {
 
 /* For each stanza the first word found; after stanzas 2, 5 and 7 the next
    phrase found (up to 3). */
+static uint8_t verse_word(uint8_t i) {   /* stanza's first word index i: the one used, or 0xFF */
+    uint8_t k = (poem_pick >> ((i / 3) * 2)) & 3;
+    if (k && frag_has(i + k - 1)) return i + k - 1;     /* the poet's own choice */
+    for (k = i; k < i + 3; k++)
+        if (frag_has(k)) return k;
+    return 0xFF;
+}
+
 static uint8_t poem_print(uint8_t y) {
     uint8_t i, k, p = 0;
     for (i = 0; i < FRAG_COUNT; i += 3) {
-        for (k = i; k < i + 3; k++)
-            if (frag_has(k)) { box_print(1, y++, frag_line[k]); break; }
+        if ((k = verse_word(i)) != 0xFF) box_print(1, y++, frag_line[k]);
         if (i == 3 || i == 12 || i == 18)
             for (; p < 9; p++)
                 if (secret_flags & ((uint16_t)1 << p)) { box_print(1, y++, phrase_txt[p++]); break; }
@@ -246,16 +310,22 @@ static void poem_show(void) {
 }
 
 /* The caption after a dialogue that gave a word: the word and the count. */
+/* A word found: shown at once as the line it makes in the poem; a verse
+   whose three words are all found gets a fanfare (returns 2). Jiwon
+   2026-11-29, review: "a word gives little pleasure, rewards come at the end". */
 uint8_t frag_note(void) BANKED {
-    uint8_t i = new_frag;
+    uint8_t i = new_frag, s;
     if (!i) return 0;
     new_frag = 0;
+    i--;
+    s = i - i % 3;
+    s = frag_has(s) && frag_has(s + 1) && frag_has(s + 2);
     box_open(5);
-    box_print(1, 1, txt_fw_new);
-    box_print(2, 2, frag_word[i - 1]);
+    box_print(1, 1, s ? txt_fw_stanza : txt_fw_new);
+    box_print(1, 2, frag_line[i]);
     box_print(1, 3, txt_fw_title);
     count_print(12, 3, frag_total(), txt_fw_of);
-    return 1;
+    return 1 + s;
 }
 
 /* The ending: the poem the night wrote, closed by Fernand's choice. */
@@ -286,9 +356,25 @@ static void poem_page(const uint8_t *footer) {
     box_flush();
 }
 
+/* Writing: for each verse with two or three words found, the poet picks
+   the line (Jiwon 2026-11-29, review: "mostly walk and press A"). */
+static void poem_choose(void) {
+    const uint8_t *opt[3];
+    uint8_t i, k, n, w[3], sel;
+    for (i = 0; i < FRAG_COUNT; i += 3) {
+        for (n = 0, k = i; k < i + 3; k++)
+            if (frag_has(k)) { w[n] = k; opt[n++] = frag_line[k]; }
+        if (!n) continue;              /* later words still fill empty verses */
+        sel = n < 2 ? 0 : menu_pick(txt_poem_pick, 0, opt, n, 0);
+        if (sel == MENU_BACK) sel = 0; /* the written verses stay as written */
+        poem_pick = (poem_pick & ~(3u << ((i / 3) * 2))) | ((uint16_t)(w[sel] - i + 1) << ((i / 3) * 2));
+    }
+}
+
 uint8_t poem_note(void) BANKED {
     if (!poem_pending) return 0;
     poem_pending = 0;
+    poem_choose();
     poem_page(0);
     sound_confirm();
     return 1;

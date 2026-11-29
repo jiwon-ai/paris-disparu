@@ -857,7 +857,14 @@ ICON_PRESS = [
     "#o#oo#o#", ".#oooo#.", "..####..", "...##...", "....#...", "........",
     "........", "........", "........", "........",
 ]
-BANK1_ICONS = [("MARK", ICON_MARK), ("PRESS", ICON_PRESS)]
+# Arrow beside the player towards the next goal in another room (Jiwon
+# 2026-11-29: "many moments where you don't know where to go"). Down arrow;
+# right is it turned; up and left are flipped in OAM.
+_ARROW_D8 = ["..####..", "..#oo#..", "..#oo#..", "###oo###",
+             "#oooooo#", ".#oooo#.", "..#oo#..", "...##..."]
+ICON_ARROW_D = _ARROW_D8 + ["........"] * 8
+ICON_ARROW_R = ["".join(_ARROW_D8[7 - c][r] for c in range(8))[::-1] for r in range(8)] + ["........"] * 8
+BANK1_ICONS = [("MARK", ICON_MARK), ("PRESS", ICON_PRESS), ("ARROW_D", ICON_ARROW_D), ("ARROW_R", ICON_ARROW_R)]
 
 # Speech bubble over an NPC who calls out (VRAM bank 0 sprite tiles 254-255,
 # palette 3): the line itself opens only when the player presses A.

@@ -425,7 +425,7 @@ static void start_game(uint8_t d) {
    something. OAM 14 and 15, tiles in VRAM bank 1. */
 #define MARK_OAM 14
 static void update_markers(void) {
-    uint8_t i, who = goal_npc(), bob = (sys_time >> 4) & 1;
+    uint8_t i, who = goal_arrow(state == ST_WALK), bob = (sys_time >> 4) & 1;   /* the arrow, and who gets the "!" */
     const room_def_t *r = &rooms[cur_room];
     move_sprite(MARK_OAM, 0, 0);
     move_sprite(MARK_OAM + 1, 0, 0);
@@ -523,10 +523,10 @@ static void open_dialogue(uint8_t d) {
             caption_note = 1;
             sparkle = SPARKLE_FRAMES;
         }
-        else if (frag_note()) {  /* a word for the poem */
+        else if ((fanfare = frag_note() << 3) != 0) {  /* a word for the poem; 16: a whole verse */
             caption_timer = 240;
             caption_note = 1;
-            sound_confirm();
+            if (fanfare == 8) { fanfare = 0; sound_confirm(); }
         }
         if (item_note()) {       /* the object itself, over the note or alone */
             caption_timer = 240;

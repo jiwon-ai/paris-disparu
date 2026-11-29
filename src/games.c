@@ -257,6 +257,7 @@ uint8_t catch_update(void) BANKED {
         move_sprite(CATCH_OAM, 0, 0);
         move_sprite(CATCH_OAM + 1, 0, 0);
         box_close();
+        player_place(72, CATCH_Y, DIR_UP);   /* back where the game began: the catch can end inside the crates */
         return k_caught >= CATCH_NEED ? MG_SUCCESS : MG_FAIL;
     }
     sprite16(CATCH_OAM, cab_x, cab_y, SPR_CRATE, 5);

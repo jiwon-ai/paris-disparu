@@ -43,6 +43,8 @@
 #define SPRITE_TILE_COUNT 128
 #define SPR1_MARK 232   /* VRAM bank 1: use palette | S_BANK1 */
 #define SPR1_PRESS 234   /* VRAM bank 1: use palette | S_BANK1 */
+#define SPR1_ARROW_D 236   /* VRAM bank 1: use palette | S_BANK1 */
+#define SPR1_ARROW_R 238   /* VRAM bank 1: use palette | S_BANK1 */
 #define SPR1_THIEF_0 0   /* VRAM bank 1, low tiles */
 #define SPR1_THIEF_1 4   /* VRAM bank 1, low tiles */
 #define SPR1_SPARKLE 8   /* VRAM bank 1, low tiles */
@@ -103,7 +105,7 @@
 #define GLYPH_CUP 227
 #define GLYPH_COIN 228
 #define PORTRAIT_BASE 64
-#define PORTRAIT_TILE_COUNT 172
+#define PORTRAIT_TILE_COUNT 176
 #define NO_PORTRAIT 0xFF
 #define SPR_PLAYER_DOWN_0 0
 #define SPR_PLAYER_DOWN_1 4
@@ -757,6 +759,8 @@ extern const uint8_t ui_text[];
 #define txt_xs_1 (ui_text + 4742)
 #define txt_xs_2 (ui_text + 4756)
 #define txt_nb_poem (ui_text + 4771)
+#define txt_poem_pick (ui_text + 4781)
+#define txt_fw_stanza (ui_text + 4793)
 /* French (src/fr_data.c, bank FR_BANK; pages in FR_PAGE_BANK..) */
 #define FR_BANK 11
 #define FR_PAGE_BANK 12

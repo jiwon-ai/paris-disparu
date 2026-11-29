@@ -22,6 +22,7 @@ uint8_t new_secret;
 uint8_t curio_flags;
 uint8_t new_curio;
 uint8_t coin_flags;               /* bit i: coin i picked up */
+uint16_t poem_pick;               /* 2 bits per verse: 0 = first word found, k = word k-1 (chosen when writing) */
 uint8_t frag_flags[3];            /* bit i: word i of the poem found (frag_dlg) */
 uint8_t new_frag;                 /* word just found + 1: shown after the dialogue */
 static uint8_t last_look, look_count;
@@ -50,6 +51,7 @@ void event_pack(uint8_t *b) BANKED {
     b[13] = curio_flags;
     b[14] = coin_flags;
     b[15] = frag_flags[0];  b[16] = frag_flags[1];  b[17] = frag_flags[2];
+    b[18] = (uint8_t)poem_pick;   b[19] = (uint8_t)(poem_pick >> 8);
 }
 
 void event_unpack(const uint8_t *b) BANKED {
@@ -61,6 +63,7 @@ void event_unpack(const uint8_t *b) BANKED {
     curio_flags = b[13];
     coin_flags = b[14];
     frag_flags[0] = b[15];  frag_flags[1] = b[16];  frag_flags[2] = b[17];
+    poem_pick = b[18] | ((uint16_t)b[19] << 8);
     new_frag = 0;
     new_clue = new_extra = new_quest = new_secret = new_curio = 0;
     last_look = look_count = 0;
