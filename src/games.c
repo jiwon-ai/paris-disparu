@@ -194,13 +194,19 @@ uint8_t cups_answer(void) BANKED { return cup_where; }   /* for the tests */
 
 /* ------------------------------------------------------------ cabbages
    Germaine's cabbages roll off the top of the stall: move left/right under
-   them. 6 caught wins, 3 dropped loses. Drawn with the crate sprite. */
+   them. 6 caught wins, 4 dropped loses. Drawn with the crate sprite.
+   Always reachable (Jiwon 2026-11-29: "good idea but too hard"): the
+   player runs 2 px a frame; a cabbage falls 80 px at 1 px a frame (80
+   frames: any spot), after 3 catches at 1.5 px (53 frames: it lands
+   at most 32 px from you, 16 frames' run). Before, the speed went up to 3 px
+   and a far cabbage could not be reached at all. */
 #define CATCH_OAM 16   /* free: player 0-1, NPCs 2-9, crate 10-11, cat 12-13 */
 #define CATCH_Y 100
 #define CATCH_NEED 6
-#define CATCH_LIVES 3
+#define CATCH_LIVES 4
+#define CATCH_REACH 14 /* px either side of the player's x that count */
 int16_t cab_x, cab_y;
-static uint8_t k_caught, k_missed, k_speed;
+static uint8_t k_caught, k_missed, k_speed, k_sub;   /* speed in half pixels */
 
 static void catch_hud(void) {
     put_digit(5, 1, k_caught);
@@ -208,14 +214,20 @@ static void catch_hud(void) {
 }
 
 static void cabbage_new(void) {
-    cab_x = 24 + (rnd() % 112);
+    if (k_speed == 2) {
+        cab_x = 24 + (rnd() % 113);
+    } else {                           /* faster: near enough to run to */
+        cab_x = player.x - 32 + (rnd() % 65);
+        if (cab_x < 24) cab_x = 24;
+        if (cab_x > 136) cab_x = 136;
+    }
     cab_y = 20;
 }
 
 void catch_start(void) BANKED {
     seed = DIV_REG | 1;
-    k_caught = k_missed = 0;
-    k_speed = 1;
+    k_caught = k_missed = k_sub = 0;
+    k_speed = 2;
     player_place(72, CATCH_Y, DIR_UP);
     box_open(3);
     box_print(1, 1, txt_catch_hud);
@@ -224,16 +236,15 @@ void catch_start(void) BANKED {
 }
 
 uint8_t catch_update(void) BANKED {
-    uint8_t i;
     if ((joy_held & J_LEFT) && player.x > 24) player.x -= 2;
     if ((joy_held & J_RIGHT) && player.x < 136) player.x += 2;
     player.dir = DIR_UP;
-    for (i = 0; i < k_speed; i++) cab_y++;
+    for (k_sub += k_speed; k_sub >= 2; k_sub -= 2) cab_y++;
     if (cab_y >= CATCH_Y - 6 && cab_y <= CATCH_Y + 2 &&
-        cab_x - player.x < 12 && player.x - cab_x < 12) {
+        cab_x - player.x < CATCH_REACH && player.x - cab_x < CATCH_REACH) {
         k_caught++;
         sound_confirm();
-        if (k_caught == 3 || k_caught == 5) k_speed++;
+        if (k_caught == 3) k_speed = 3;
         catch_hud();
         cabbage_new();
     } else if (cab_y > CATCH_Y + 14) {
