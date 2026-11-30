@@ -53,7 +53,7 @@ for line in open(os.path.join(HERE, "..", "include", "game.h")):
 
 pb = PyBoy(ROM, window="null", cgb=True, sound_emulated=False, ram_file=io.BytesIO(bytes(8192)))
 mem = pb.memory
-ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_POEM, ST_ENDING, ST_END, ST_GAME, ST_HOWTO, ST_EPILOGUE = range(9)
+ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_POEM, ST_ENDING, ST_END, ST_GAME, ST_HOWTO, ST_EPILOGUE, ST_FACT = range(10)
 
 
 def s16(a):
@@ -603,6 +603,10 @@ print("  ending: " + screen_text())
 next_state()
 check(state() == ST_EPILOGUE, "epilogue")
 shot("epilogue")
+next_state()
+check(state() == ST_FACT, "true-story page")
+shot("fact")
+print("  fact: " + screen_text())
 next_state()
 check(state() == ST_END, "end screen")
 shot("end")

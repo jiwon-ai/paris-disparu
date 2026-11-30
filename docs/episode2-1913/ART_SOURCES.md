@@ -57,3 +57,14 @@
 - 이름을 붙인 곳은 근거가 있는 곳만: 생쉴피스 광장(출발), 센강, 생마르탱 거리(Meurisse 33455 사진 설명), 포부르 생마르탱(말 2마리 추가, RESEARCH 2), 알마뉴 거리(행선판), 라 빌레트.
 - **어느 다리로 센강을 건넜는지는 근거가 없어** 점선으로만 그리고 이름을 붙이지 않았다. 거리와 각도는 개략도이며 축척이 아니다.
 - 강변 정차(센강)는 게임 속 장면이고, 실제 행렬이 그곳에서 멈췄다는 근거는 없다.
+
+## 표지 색, 말 그림 v3 (2026-11-30 추가)
+
+- 표지(타이틀)는 포스터로 보고 밝은 색(남색 띠, 금색 글자, 붉은 바퀴, 크림색 성당 정면)으로 바꿨다. **이 색들은 근거가 없다**: 사진이 흑백이다. 게임 안 장면은 여전히 흐린 날 회색 톤 그대로다.
+- 말 그림을 다시 그렸다: 얼룩무늬, 갈기와 꼬리 털, 목걸이(황동 hames), 등 패드, 뱃대끈, 끄는 줄, 엉덩이띠, 굴레, 고삐. 형태는 R1, R2, M3의 쌍두마 모습을 참고했고, 마구 색(갈색 가죽, 황동)은 **색 미확인**.
+
+## 말에게 준 크루아상·브리오슈 (2026-11-30)
+
+- 근거: 블로그 Henry et Raymond, "11 janvier 1913 : enterrement ! Dernier voyage de l'omnibus hippomobile parisien" (2015-04-26), https://henryetraymond.wordpress.com/2015/04/26/paris-1900-le-tramway-et-les-chevaux/ 의 문장 « Les chevaux quant à eux sont remerciés chaleureusement avec des croissants frais et des brioches. »
+- 이 문장에는 출처가 따로 달려 있지 않다. 글 전체는 1913년 1월 12일자 Le Journal, Le Matin, Le Petit Journal, Le Petit Parisien을 근거로 든다. **신문 원문은 직접 확인하지 못했다** (Gallica 접속 불가). paris.fr, AMTUIR, RATP "Le Bus des origines à 1965"에는 이 이야기가 없다.
+- 게임: 엔딩 뒤 "실제로 있었던 일" 페이지에 이 사실과 출처(블로그, 2015, 다음 날 신문 바탕)를 그대로 적었다. 차고의 기자 NPC가 "말한테 크루아상이라... 그래도 실을 거요"라고 미리 말한다.

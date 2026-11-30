@@ -528,6 +528,20 @@ void epilogue_show(void) BANKED {
     for (i = 0; i < 12; i++)
         if (epi_txt[i]) box_print(1, 2 + i, epi_txt[i]);
     if ((extra_flags & X_ALL) == X_ALL) box_print(1, 15, txt_ep_bonus);
+    box_print(1, 17, txt_ep_go);
+    box_flush();
+}
+
+/* After the epilogue: what really happened to the horses, and the source. */
+static const uint8_t * const fact_txt[13] = {
+    txt_fa_0, 0, txt_fa_1, txt_fa_2, txt_fa_3, txt_fa_4, txt_fa_5, 0,
+    txt_fa_6, txt_fa_7, txt_fa_8, txt_fa_9, txt_fa_10
+};
+void fact_show(void) BANKED {
+    uint8_t i;
+    box_open(SCREEN_H / 8);
+    for (i = 0; i < 13; i++)
+        if (fact_txt[i]) box_print(1, 2 + i, fact_txt[i]);
     box_print(1, 17, txt_ep_next);
     box_flush();
 }

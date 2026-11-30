@@ -16,7 +16,7 @@
 #include "ko.h"
 #include "world.h"
 
-enum { ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_POEM, ST_ENDING, ST_END, ST_GAME, ST_HOWTO, ST_EPILOGUE };
+enum { ST_WALK, ST_DIALOGUE, ST_NOTEBOOK, ST_POEM, ST_ENDING, ST_END, ST_GAME, ST_HOWTO, ST_EPILOGUE, ST_FACT };
 
 uint8_t state;   /* not static: the PyBoy tests read it */
 static uint8_t cur_dialogue;
@@ -762,7 +762,17 @@ void main(void) {
             }
             break;
 
-        case ST_EPILOGUE:     /* Sunday 12 January 1913; A: the end screen */
+        case ST_EPILOGUE:     /* Sunday 12 January 1913; A: what really happened */
+            if (joy_pressed & (J_UP | J_DOWN)) {
+                if (box_more()) sound_blip();
+            } else if (joy_pressed & (J_START | J_A)) {
+                fact_show();
+                sound_confirm();
+                state = ST_FACT;
+            }
+            break;
+
+        case ST_FACT:         /* the real croissants; A: the end screen */
             if (joy_pressed & (J_UP | J_DOWN)) {
                 if (box_more()) sound_blip();
             } else if (joy_pressed & (J_START | J_A)) {

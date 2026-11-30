@@ -221,12 +221,28 @@ def draw_scene():  # noqa: F811
     return img, pals
 
 
+# The cover is a poster, not the day itself: the tiles are cut with the
+# scene's own (overcast, photo-faithful) palettes, then shown in brighter
+# ones, slot for slot. These colours are not sourced (the photos are black
+# and white); they are only for the cover.
+VIVID = [
+    [(31, 20, 14), (31, 24, 18), (31, 28, 22), (31, 31, 26)],   # 0 sky
+    [(4, 2, 8), (18, 15, 21), (29, 25, 21), (31, 31, 27)],      # 1 church front, horse heads
+    [(3, 2, 10), (7, 6, 19), (11, 10, 25), (18, 18, 31)],       # 2 cobbles, shadows
+    [(12, 8, 20), (4, 2, 14), (31, 24, 4), (31, 31, 24)],       # 3 logo band, gilt
+    [(3, 2, 8), (10, 3, 6), (20, 5, 7), (28, 22, 12)],          # 4 wheels, lower body
+    [(29, 28, 24), (29, 28, 24), (17, 15, 13), (3, 3, 6)],      # 5 text (unchanged)
+    [(3, 2, 10), (14, 14, 24), (24, 24, 30), (31, 31, 31)],     # 6 horses
+    [(3, 2, 8), (4, 20, 8), (31, 30, 2), (31, 6, 12)],          # 7 flowers
+]
+
+
 def build():  # noqa: F811
     global PALETTES
     img, pals = draw_scene()
     tiles, tmap, amap, _ = _S.convert(img, pals, limit=256)
-    PALETTES = pals
-    return img, tiles, tmap, amap, pals
+    PALETTES = VIVID
+    return img, tiles, tmap, amap, VIVID
 
 
 def preview(tiles, tmap, amap, path):

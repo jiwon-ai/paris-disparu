@@ -260,41 +260,41 @@ def _blob(p, shapes, outline=True):
 
 
 HORSE_BM = [
-    "....................................kmmmk.......",
-    "...................................kkmmmmk......",
-    "..................................kmmmmmmk......",
-    "................................kkmmmmmmmmk.....",
-    "...............................kmmmmmmmkmmmk....",
-    "..............................kmmmmmmmmmmmmk....",
-    ".............................kmmmmmmmmmmmmmmk...",
-    ".........kkkkkkk..........kkkkmmmmmmmmmmmmmmmk..",
-    ".......kkmmmmmmmkkkkkkkkkkmmmmmmmmmmmmmmmmmmmk..",
-    "....k.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.",
-    "...kdkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk",
-    "..kddmmmmmmmmlmmmmmmmmmmmmmlmmmlmmmmmmmmmmmmmmmk",
-    ".kddddmmmmmmmmmmmmmmmmmmmmmmllmmmmmmmmmkmmmmmmmm",
-    ".kddddmmmmmmmmmlmmmmmmmmmmmmlmmmmmmmmmmkkmmmmmmm",
-    ".kddddmmmmmmmmmmmmmmmmmmmlmmmmmmmmmmmmmkkmmmmmmm",
-    ".kddddmmmmmmmmmmmmmmmmmlmmmmmmmmmmmmmmk..kmmmmdm",
-    "kddddmmmmmmmlmmmmmmmmmmmmmmmmmmmmmmmmmk..kdmdmdk",
-    "kddddmmmmmmmmmmmmmmmmmmllmmmmmmmmmmmmdk...kdddk.",
-    "kddddmmmmmmmmmlmmmmmmmmmmmmlmmmmmmmmmk.....kkk..",
-    "kddddmmmmmmmmmmlmmmmmmmmmlmmmmmmmmmmmk..........",
-    "kdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk..........",
-    "kddddkdmmmmmmmmmmmddddddddmmmmmmmmmmmk..........",
-    "kddddkkdmmmmmmmmddkkkkkkkkdddddmmmmmmk..........",
-    "kdddk..kmmmmmmddkkdk.....kkkkkkmmmmmmk..........",
-    "kdddk..kdmmmmmkkdddk.....kddddkmmmmmmk..........",
-    "kdddk...kmmmmmkddddk.....kddddkdmmmmdk..........",
-    "kdddk...kmmmmmkddddk......kdddkkmmmmk...........",
-    "kdddk...kmmmmdkddddk......kdddkkmmmmk...........",
-    ".kkk....kmmmmkkddddk......kdddkkmmmmk...........",
-    "........kmmmmkkdddk.......kdddkkmmmmk...........",
-    "........kmmmmkkdddk.......kdddkkmmmmk...........",
-    "........kmmmmkkdddk.......kdddkkmmmmk...........",
-    ".......kllllllkmmmmk.....kmmmmkllllllk..........",
-    ".......kllllllkmmmmk.....kmmmmkllllllk..........",
-    ".......kllllllkmmmmk.....kmmmmkllllllk..........",
+    "....................................kllllk......",
+    "..................................kkkmmmdlk.....",
+    ".................................klllmdmmdlk....",
+    "...............................kklmmddkkmmmk....",
+    "..............................kllmddddkkmmmlk...",
+    ".............................kkkdkddmmkkmmmmlk..",
+    ".........................kkkklkkdkmdmmmmlmmmmk..",
+    ".........kkkkkkk.......kklllldkldkmmmmmmmmmmmlk.",
+    ".......kkkkkkkkkkkkkdkkkdmmmmddkkdkmmmmmmmmmmmk.",
+    "..kk.kkkkmmmmmmmllllkkkkkmmmmdmkkdkkkmmmmmmmmmlk",
+    ".kmdklkkddddmdddmmmmkkkkkmmmmmmkkdkmmkkmmmmmmmmk",
+    ".kddlkmdmmmlmmmmdmmmkkkkkmmmmmmmkkdkmmmkmmmmmmml",
+    ".kddkkdllmmmmmmlmmmmmmkmmmmmmldmkldkmmmmkkmmmmmm",
+    ".kdmkdmmmmmmmmmmmmlmmmkmmmmmmmdmkkdkmmmmdmkkkkkm",
+    ".kmdkmkkkkkkkkkkkkkkkkkkkkkkkkdmmkkdkmmdkmmmkkmm",
+    ".kddkmmmmllmmmmmmmmmmmkmmmmmmmdllkkdkmmkkdmmmmmd",
+    ".kddkmmmmmmmmmlmmmmmmmkmmmlmmmmdmkkdkmmk.kmmmmdk",
+    "kddmkmlmmmmmmmmmmmmlmmkmmmmmmmmdmmkldkdk.kddddk.",
+    "kdddmkmmmmmmmmmmmmmmmmkmmmmmmmmdmmkkdkk...kkkk..",
+    "kmddmmkmmmmmlmmmmmmmmmklmmmlmmmdmmmmmmk.........",
+    "kddddmmmmmmmmmmmllmmmmkmmmmmmmmmmmmmmdk.........",
+    "kddmdddmmmmmmmmmmmddddkddmmmmmmmmmmmmdk.........",
+    "kdmdkdddmmmmmmmmdddddddddddddddmmmmmmk..........",
+    "kmddkkkddmmmmdddddkkkkkkkddddddmmmmmmk..........",
+    "kdddk..kdmmmmdddkkdk.....kkkkkkdmmmmdk..........",
+    "kddmk...kdmmmkkkdddk.....kddddkdmmmmdk..........",
+    ".kmddk..kdmmmkkdddk......kddddkkdmmmk...........",
+    ".kdddk..kdmmmkkdddk......kddddkkdmmmk...........",
+    ".kddmk..kdmmmkkdddk......kddddkkdmmmk...........",
+    ".kdmdk..kdmmmkkdddk.......kdddkkdmmmk...........",
+    "..kkk...kdmmmkkdddk......kkdddkkdmmmk...........",
+    ".......kllllllkmmmmk....kmmmmmkllllllk..........",
+    ".......kllllllkmmmmk....kmmmmmkllllllk..........",
+    ".......kddddddkddddk.....kddddkddddddk..........",
+    ".......kddddddkddddk.....kddddkddddddk..........",
     "........kkkkkkkkkkk.......kkkkkkkkkkk...........",
 ]
 
@@ -303,23 +303,15 @@ def horse(p, x, y, face=1, c=(HORSE0, HORSE1, HORSE2), deco=None):
     """A heavy dapple-grey Percheron (48x36), side view, facing right
     (face=1) or left (-1); (x, y) = top-left, hooves on y + 35. After the
     11-1-13 photos: deep body, thick arched neck, broad head with blinkers,
-    a dark collar, white feathered fetlocks over big hooves."""
+    a dark collar with brass hames, the back pad and breeching, dapples,
+    white feathered fetlocks over big hooves."""
     c0, c1, c2 = c
     bitmap(p, x, y, HORSE_BM, {"k": INK, "d": c0, "m": c1, "l": c2}, face)
 
     def X(dx):
         return x + dx if face > 0 else x + 47 - dx
-    p.line([(X(30), y + 6), (X(36), y + 1)], c0, 2)               # mane on the crest
-    p.line([(X(39), y + 6), (X(42), y + 11)], c0)                 # cheek
-    p.rect(min(X(38), X(40)), y + 3, max(X(38), X(40)), y + 4, INK)   # blinker
-    for k in range(13):                                           # collar, leaning forward
-        cx = 31 + k // 3
-        p.dot(X(cx), y + 6 + k, INK)
-        p.dot(X(cx + 1), y + 6 + k, WOOD0)
-        p.dot(X(cx + 2), y + 6 + k, INK)
-    p.line([(X(31), y + 14), (X(4), y + 14)], INK)                # trace
-    p.line([(X(20), y + 9), (X(20), y + 21)], INK)                # belly band
-    p.line([(X(45), y + 14), (X(33), y + 6)], INK)                # rein
+    # (mane, harness and bridle are in the bitmap: collar with brass hames,
+    #  back pad, girth, traces, breeching, blinkers, rein)
     if deco:                                                      # flowers on the collar
         for k, col in enumerate(deco):
             fx, fy = X(33 + k), y + 8 + k * 4

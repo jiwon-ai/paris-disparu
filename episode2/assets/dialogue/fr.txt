@@ -517,6 +517,8 @@ LE CHRONIQUEUR : Les bêtes savent quand quelque chose finit. Les gens font semb
 [columnist_again]
 LE CHRONIQUEUR : Je regarde toujours les bêtes d'abord. Les gens peuvent attendre.
 
+Des croissants pour des chevaux. Mon rédacteur va croire que j'invente. Je l'imprime quand même.
+
 [auto_depot]
 L'HOMME DE L'AUTO : Un triomphe ! Demain, des autobus sur la ligne. L'avenir, jeune homme, l'avenir !
 
