@@ -433,6 +433,7 @@ static void open_dialogue(uint8_t d) {
         escort_hide();
         if (d == EV_CUPS) cups_start();
         else if (d == EV_CHASE || d == EV_HAT) {
+            box_close();                  /* the field must be seen: no rules card left over */
             chase_hat = d == EV_HAT;
             chase_start();
             if (!chase_hat) shake = 16;   /* the bump */
@@ -790,7 +791,7 @@ void main(void) {
         update_markers();
         update_juice();
         if (state != ST_GAME) hud_update(state == ST_WALK || state == ST_DIALOGUE);   /* carried items, top-left */
-        money_hud(state == ST_WALK || state == ST_NOTEBOOK);
+        if (state != ST_GAME) money_hud(state == ST_WALK || state == ST_NOTEBOOK);   /* in a game: the timer */
         bubble_update(state == ST_WALK ? bark_from : NO_BARK);
         flicker_lamps();
     }

@@ -257,6 +257,7 @@ def play_polka():
 
 
 def play_chase():
+    stuck = 0
     for f in range(40 * 60):
         if f == 60:
             shot("game_chase")
@@ -264,13 +265,19 @@ def play_chase():
             return
         tx, ty = s16(sym["_thief_x"]), s16(sym["_thief_y"])
         px, py = player()
-        if abs(tx - px) > abs(ty - py):
+        horiz = abs(tx - px) > abs(ty - py)
+        if stuck > 2:                 # blocked (a lamp, the omnibus): go round
+            horiz = not horiz
+        if horiz:
             b = "right" if tx > px else "left"
         else:
             b = "down" if ty > py else "up"
+        if stuck > 2 and not horiz and abs(ty - py) < 4:
+            b = "down"
         pb.button_press(b)
         tick(3)
         pb.button_release(b)
+        stuck = stuck + 1 if player() == (px, py) else max(0, stuck - 1)
 
 
 def play_bakery():
@@ -449,7 +456,7 @@ finish_game("chase")
 read_dialogue()
 check(u8("extra_flags") & G["X_HAT"], "extra: caught the hat")
 close_caption()
-place(140, 110, 3)
+place(96, 100, 3)                             # the omnibus waits on the right
 tap("a", 4)
 read_dialogue(choice=0)
 choose_line(int(LINES[1]))

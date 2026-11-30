@@ -118,7 +118,7 @@ uint8_t cups_answer(void) BANKED { return cup_where; }   /* for the tests */
 #define CHASE_OAM 16
 int16_t thief_x, thief_y;            /* read by the tests */
 uint8_t chase_hat;                   /* 1: the hat on the quai */
-static uint8_t t_dir, t_hold, t_left, t_tick;
+static uint8_t t_dir, t_hold, t_left, t_tick, t_last;
 static uint16_t t_time;
 static const int8_t t_dx[4] = { 0, 0, -1, 1 };   /* DIR_DOWN, UP, LEFT, RIGHT */
 static const int8_t t_dy[4] = { 1, -1, 0, 0 };
@@ -160,7 +160,8 @@ void chase_start(void) BANKED {
     t_hold = 0;
     t_time = 0;
     t_tick = 0;
-    t_left = chase_hat ? 20 : 30;
+    t_last = (uint8_t)sys_time;
+    t_left = 30;
     timer_hud(t_left);
 }
 
@@ -200,8 +201,8 @@ uint8_t chase_update(void) BANKED {
         t_dir = best;
         t_hold = chase_hat ? 8 : 12;
     }
-    if ((t_time & 7) && thief_free(thief_x + t_dx[t_dir], thief_y + t_dy[t_dir])) {
-        thief_x += t_dx[t_dir];        /* 7 steps in 8 frames: a bit slower */
+    if ((t_time & (chase_hat ? 3 : 7)) && thief_free(thief_x + t_dx[t_dir], thief_y + t_dy[t_dir])) {
+        thief_x += t_dx[t_dir];        /* 7 steps in 8 (the hat: 3 in 4): slower than you */
         thief_y += t_dy[t_dir];
     }
 
@@ -211,8 +212,13 @@ uint8_t chase_update(void) BANKED {
         chase_end();
         return MG_SUCCESS;
     }
-    if (++t_tick == 60) {
-        t_tick = 0;
+    {   /* real seconds: count VBLs, a busy update can take two frames */
+        uint8_t now = (uint8_t)sys_time;
+        t_tick += (uint8_t)(now - t_last);
+        t_last = now;
+    }
+    if (t_tick >= 60) {
+        t_tick -= 60;
         t_left--;
         timer_hud(t_left);
         if (t_left == 0) {

@@ -96,7 +96,7 @@ static const npc_def_t quai_npcs[] = {
 static const hotspot_t quai_hotspots[] = {
     { 16, 11, 4, 1, DLG_SECRET_RIVER },
     {  9, 13, 1, 2, DLG_RU_LAMP },
-    { 19, 12, 1, 6, DLG_QU_BUS },
+    { 14, 12, 6, 3, DLG_QU_BUS },   /* the omnibus waiting on the right */
     {  5, 11, 6, 1, DLG_QU_BOXES },
     {  0, 11, 5, 1, DLG_QU_PARAPET },
     { 11, 11, 5, 1, DLG_QU_RIVER },
