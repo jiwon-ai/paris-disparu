@@ -48,6 +48,7 @@ nb_quests = Quêtes
 nb_coins = Sous :
 nb_close = START
 nb_next = ▶ Poème
+nb_map = ▶ Plan
 nb_extras = ▶ Bonus
 nb_album = ▶ Souvenirs
 nb_prev = ▶ Notes

@@ -46,6 +46,7 @@ nb_title = 수첩
 nb_quests = 퀘스트
 nb_coins = 동전:
 nb_next = ▶ 시
+nb_map = ▶ 지도
 nb_extras = ▶ 추가
 nb_album = ▶ 기념품
 nb_prev = ▶ 수첩

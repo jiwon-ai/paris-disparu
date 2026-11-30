@@ -135,9 +135,45 @@ void notebook_show(void) BANKED {
     box_print(1, 15, txt_nb_coins);
     box_tile(10, 15, digit_glyph(money));
     box_print(1, 16, txt_nb_menu);     /* sound and quit: nb_menu() */
-    box_print(1, 17, txt_nb_next);
+    box_print(1, 17, txt_nb_map);
     box_print(14, 17, txt_nb_close);
     box_flush();
+}
+
+/* The route map (tools/map_art.py) on the top MAP_ROWS rows, the current goal
+   under it. Its tiles borrow VRAM bank 1 (the scenery comes back when the
+   box closes) and its palettes replace the room's until then. */
+static void map_show(void) {
+    uint8_t x, y;
+    uint8_t g = goal() * 2;
+    box_open(SCREEN_H / 8);
+    if (lang) {                    /* Korean: tall lines, each with a free row under it */
+        box_print(1, 11, goal_txt[g]);
+        box_print(1, 13, goal_txt[g + 1]);
+        box_print(1, 15, txt_nb_next);
+    } else {
+        box_print(1, 12, goal_txt[g]);
+        box_print(1, 14, goal_txt[g + 1]);
+        box_print(1, 17, txt_nb_next);
+        box_print(14, 17, txt_nb_close);
+    }
+    box_flush();
+    wait_vbl_done();
+    VBK_REG = 1;
+    set_bkg_data(0, MAP_TILE_COUNT, map_tiles);
+    set_win_tiles(0, 0, MAP_W, MAP_ROWS, map_attr);
+    VBK_REG = 0;
+    set_win_tiles(0, 0, MAP_W, MAP_ROWS, map_tmap);
+    x = map_spot[cur_room * 2];
+    y = map_spot[cur_room * 2 + 1];
+    VBK_REG = 1;
+    set_win_tile_xy(x, y, 0x88);
+    VBK_REG = 0;
+    set_win_tile_xy(x, y, MAP_MARK);
+    ko_borrowed = 1;
+    map_pal_on = 1;
+    set_bkg_palette(0, 8, map_pal);
+    HIDE_SPRITES;                  /* the paper is colour 0: sprites would show through */
 }
 
 /* The poem: one line per chapter, two text rows each (tools: ui.txt
@@ -256,11 +292,12 @@ void nb_open(void) BANKED {
 }
 
 void nb_turn(uint8_t right) BANKED {
-    nb_page = right ? (nb_page == 3 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 3);
+    nb_page = right ? (nb_page == 4 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 4);
     switch (nb_page) {
-    case 1:  poem_show(); break;
-    case 2:  extras_show(); break;
-    case 3:  album_show(); break;
+    case 1:  map_show(); break;
+    case 2:  poem_show(); break;
+    case 3:  extras_show(); break;
+    case 4:  album_show(); break;
     default: notebook_show();
     }
 }

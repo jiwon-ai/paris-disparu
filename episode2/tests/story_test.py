@@ -381,6 +381,8 @@ check(any("PICHON" in s for s in t) or LANG == 2, "Mme Pichon talks")   # Korean
 t = talk(96, 108, choice=0)                   # buy L'Auto
 check(has("PAPER") and u8("money") == 1, "bought L'Auto (one sou)")
 close_caption()
+tick(10)
+shot("rue_after_paper")
 talk(118, 126)                                # the painter
 place(150, 120, 3)
 pb.button_press("right"); tick(30); pb.button_release("right"); tick(60)
@@ -448,9 +450,20 @@ place(72, 124, 0)
 pb.button_press("down"); tick(40); pb.button_release("down"); tick(60)
 check(room() == H["ROOM_QUAI"], "down to the quai")
 shot("quai")
+m0 = u8("money")
 talk(52, 98, choice=0)                        # postcard
-check(has("CARD"), "postcard")
+check(has("CARD") and u8("money") == m0 - 1, "postcard (one sou: %d -> %d)" % (m0, u8("money")))
 close_caption()
+tick(10)
+shot("quai_after_postcard")
+tap("start", 60)                              # notebook, then the map page
+tap("right", 60)
+mx, my = 9, 8                                 # map_art.SPOTS["quai"]
+check(state() == ST_NOTEBOOK and wtile(mx, my) == H["MAP_MARK"], "map: you are at the river")
+shot("map")
+tap("start", 60)
+check(state() == ST_WALK and not window_on(), "map closed")
+shot("quai_after_map")
 look(2, 11, choice=0)                         # parapet: the wind
 finish_game("chase")
 read_dialogue()

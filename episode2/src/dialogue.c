@@ -43,7 +43,16 @@ static void box_frame(uint8_t rows);
 
 /* Korean: a full-screen box (18 rows) is laid out by box_flush(); a smaller
    one gets two tile rows per line (src/ko.c). */
+uint8_t map_pal_on;              /* the notebook map's palettes are loaded */
+
+static void map_pal_off(void) {
+    map_pal_on = 0;
+    set_bkg_palette(0, 8, bg_live);
+    SHOW_SPRITES;
+}
+
 void box_open(uint8_t rows) {
+    if (map_pal_on) map_pal_off();
     if (lang) {
         if (rows == SCREEN_H / 8) {
             ko_ui_reset(2);
@@ -111,6 +120,7 @@ static void portrait_hide(void) {
 
 void box_close(void) {
     HIDE_WIN;
+    if (map_pal_on) map_pal_off();
     portrait_hide();
     if (ko_borrowed) env_reload();
     if (lang) ko_mode = 0;

@@ -6,6 +6,7 @@
 /* Text box drawn on the window layer at the bottom of the screen. */
 void box_open(uint8_t rows);
 void box_close(void);
+extern uint8_t map_pal_on;   /* notebook map palettes loaded (box_open/close restore) */
 void box_print(uint8_t x, uint8_t y, const uint8_t *text); /* 0-terminated */
 void box_tile(uint8_t x, uint8_t y, uint8_t t);   /* one tile in the box (Korean: laid out) */
 void box_clear(uint8_t y);   /* blank one row of the box (Korean: both of its rows) */

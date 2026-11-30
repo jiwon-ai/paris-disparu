@@ -49,6 +49,7 @@ nb_quests = Quests
 nb_coins = Sous:
 nb_close = START
 nb_next = ▶ Poem
+nb_map = ▶ Map
 nb_extras = ▶ Extras
 nb_album = ▶ Keepsakes
 nb_prev = ▶ Notes
