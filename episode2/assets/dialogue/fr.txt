@@ -148,6 +148,9 @@ La porte du bistrot. Lumière chaude, voix fortes, un piano quelque part.
 [al_bakery]
 La boulangerie. Des croissants en rang, comme de petites lunes.
 
+[bk_shelves]
+Les étagères. Des pains longs debout dans des paniers, comme des parapluies dans une entrée. Rien que l'odeur vaut le détour.
+
 [bi_piano]
 Un piano droit, un peu faux, comme tout le monde ici.
 

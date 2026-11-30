@@ -142,16 +142,30 @@ static const door_t cour_doors[] = {
 
 /* --- rue d'Allemagne ----------------------------------------------------- */
 static const npc_def_t allemagne_npcs[] = {
-    { 128, 100, SPR1_BAKER, 3 | S_BANK1, NPC_BAKER },
+    { 0, 0, 0, 0, 0 },     /* unused (the baker is inside his shop) */
 };
 static const hotspot_t allemagne_hotspots[] = {
     {  9, 12, 1, 2, DLG_SECRET_LADDER },
-    { 11, 11, 8, 1, DLG_AL_BAKERY },
+    { 11, 11, 3, 1, DLG_AL_BAKERY },
+    { 16, 11, 3, 1, DLG_AL_BAKERY },
     {  0, 11, 4, 1, DLG_AL_BISTRO },
     {  6, 11, 3, 1, DLG_AL_BISTRO },
 };
 static const door_t allemagne_doors[] = {
     { 4, 11, 2, 1, ROOM_BISTRO, 72, 116, DIR_UP },
+    { 14, 11, 2, 1, ROOM_BOULANGERIE, 72, 116, DIR_UP },
+};
+
+/* --- the bakery ---------------------------------------------------------- */
+static const npc_def_t boulangerie_npcs[] = {
+    { 72, 88, SPR1_BAKER, 3 | S_BANK1, NPC_BAKER },
+};
+static const hotspot_t boulangerie_hotspots[] = {
+    {  0, 10, 8, 1, DLG_BK_SHELVES },
+    { 11, 10, 9, 1, DLG_BK_SHELVES },
+};
+static const door_t boulangerie_doors[] = {
+    { 8, 17, 4, 1, ROOM_ALLEMAGNE, 112, 100, DIR_DOWN },
 };
 
 /* --- the bistro ---------------------------------------------------------- */
@@ -219,7 +233,7 @@ const room_def_t rooms[ROOM_COUNT] = {
     { cour_npcs, N(cour_npcs), cour_hotspots, N(cour_hotspots), cour_doors, N(cour_doors),
       { NO_EXIT, NO_EXIT, NO_EXIT, NO_EXIT }, AMBIENCE_HOOVES },
     /* ROOM_ALLEMAGNE */
-    { allemagne_npcs, N(allemagne_npcs), allemagne_hotspots, N(allemagne_hotspots), allemagne_doors, N(allemagne_doors),
+    { allemagne_npcs, 0, allemagne_hotspots, N(allemagne_hotspots), allemagne_doors, N(allemagne_doors),
       { NO_EXIT, NO_EXIT, NO_EXIT, NO_EXIT }, AMBIENCE_STREET },
     /* ROOM_BISTRO */
     { bistro_npcs, N(bistro_npcs), bistro_hotspots, N(bistro_hotspots), bistro_doors, N(bistro_doors),
@@ -227,4 +241,7 @@ const room_def_t rooms[ROOM_COUNT] = {
     /* ROOM_DEPOT */
     { depot_npcs, N(depot_npcs), depot_hotspots, N(depot_hotspots), 0, 0,
       { NO_EXIT, NO_EXIT, NO_EXIT, NO_EXIT }, AMBIENCE_HOOVES },
+    /* ROOM_BOULANGERIE */
+    { boulangerie_npcs, N(boulangerie_npcs), boulangerie_hotspots, N(boulangerie_hotspots), boulangerie_doors, N(boulangerie_doors),
+      { NO_EXIT, NO_EXIT, NO_EXIT, NO_EXIT }, AMBIENCE_CAFE },
 };

@@ -48,6 +48,7 @@ ROOM_SPOT = {
     "eglise": "saint-sulpice", "eglise2": "saint-sulpice", "imperiale": "en-route",
     "quai": "quai", "faubourg": "faubourg", "faubourg2": "faubourg", "cour": "faubourg",
     "allemagne": "allemagne", "bistro": "allemagne", "depot": "depot",
+    "boulangerie": "allemagne",
 }
 
 ROWS = 11          # window rows 0-10; the goal text is under it

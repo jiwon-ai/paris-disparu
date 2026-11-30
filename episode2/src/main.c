@@ -562,7 +562,7 @@ static const uint8_t room_song[ROOM_COUNT] = {
     SONG_RIDE, SONG_RIVER,                         /* the deck, the quai */
     SONG_GALLOP, SONG_GALLOP, SONG_GALLOP,         /* faubourg, faubourg2, the yard */
     SONG_STREET, SONG_CAFE,                        /* rue d'Allemagne, the bistro */
-    SONG_DEPOT
+    SONG_DEPOT, SONG_CAFE                          /* the depot, the bakery */
 };
 
 static void update_ambience(void) {

@@ -151,6 +151,9 @@ The bistro door. Warm light, loud voices, a piano somewhere.
 [al_bakery]
 The bakery. Croissants in rows like little moons.
 
+[bk_shelves]
+The shelves. Long loaves standing in baskets like umbrellas in a hall. The smell alone is worth the trip.
+
 [bi_piano]
 An upright piano, slightly out of tune, like everybody here.
 

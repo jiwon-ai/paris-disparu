@@ -32,7 +32,7 @@ PAGE_SIZE = TEXT_COLS * TEXT_ROWS
 # own tiles and palettes.
 ROOMS = [(n, "scene") for n in ("grenier", "rue", "place", "eglise", "eglise2", "imperiale",
                                   "quai", "faubourg", "faubourg2", "cour", "allemagne",
-                                  "bistro", "depot")]
+                                  "bistro", "depot", "boulangerie")]
 import scenes  # noqa: E402
 SCENE_BANK0 = 17          # scene tiles + palettes, about 6 scenes per bank
 

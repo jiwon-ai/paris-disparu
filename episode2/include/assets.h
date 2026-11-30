@@ -254,7 +254,8 @@
 #define ROOM_ALLEMAGNE 10
 #define ROOM_BISTRO 11
 #define ROOM_DEPOT 12
-#define ROOM_COUNT 13
+#define ROOM_BOULANGERIE 13
+#define ROOM_COUNT 14
 
 enum {
     DLG_SECRET_RAIN,
@@ -301,6 +302,7 @@ enum {
     DLG_CO_HAY,
     DLG_AL_BISTRO,
     DLG_AL_BAKERY,
+    DLG_BK_SHELVES,
     DLG_BI_PIANO,
     DLG_BI_COUNTER,
     DLG_DE_SHED,
@@ -423,7 +425,7 @@ extern const uint8_t * const room_tiles[ROOM_COUNT];   /* bank ROOM_BANK */
 extern const uint8_t * const room_attrs[ROOM_COUNT];
 extern const uint8_t * const room_solid[ROOM_COUNT];
 extern const uint8_t room_tileset[ROOM_COUNT];   /* bank ROOM_BANK; 0 = shared env tiles */
-#define TILESET_COUNT 14
+#define TILESET_COUNT 15
 extern const uint8_t tileset_bank[TILESET_COUNT];   /* bank ROOM_BANK */
 extern const uint8_t tileset_count[TILESET_COUNT];
 extern const uint8_t * const tileset_tiles[TILESET_COUNT];

@@ -895,22 +895,26 @@ def allemagne():
     facade(p, 0, 76, 22, 96, 31, wall=STONE2, shop=RED0)
     facade(p, 80, 159, 24, 96, 32, wall=STONE3, shop=WOOD1)
     # bistro: lit windows, door
-    for wx in (6, 46):
-        p.rect(wx, 82, wx + 22, 96, WARM2)
-        p.rect(wx + 2, 84, wx + 20, 94, WARM3)
-        p.rect(wx, 88, wx + 22, 88, RED0)
-    p.rect(32, 80, 42, 96, INK)
-    sign_board(p, 2, 72, "CAFE")
-    sign_board(p, 44, 72, "VINS")
+    for wx in (6, 46):                                  # windows: dim, lace half-curtains
+        p.rect(wx, 82, wx + 22, 96, RED0)
+        p.rect(wx + 2, 84, wx + 20, 94, WARM1)
+        p.rect(wx + 2, 89, wx + 20, 94, CREAM)
+    p.rect(31, 79, 43, 96, INK)                         # the bistro door, open and lit
+    p.rect(33, 81, 41, 96, WARM3)
+    p.rect(33, 90, 41, 96, WARM2)
+    p.rect(36, 83, 38, 89, WARM1)                       # someone inside
+    sign_board(p, 27, 71, "CAFE")
+    sign_board(p, 6, 71, "VINS")
     # bakery: loaves
     sign_board(p, 96, 72, "BOULANGERIE")
     for bx in range(90, 148, 8):
         p.ellipse(bx, 88, bx + 6, 92, MIMOSA0)
         p.ellipse(bx + 1, 88, bx + 5, 90, CREAM)
-    p.rect(116, 84, 124, 96, INK)
+    p.rect(115, 83, 125, 96, INK)                       # the bakery door, open
+    p.rect(117, 85, 123, 96, CREAM)
     setts(p, 0, 97, 159, 143)
     p.rect(0, 96, 159, 98, STONE3)
-    crowd(p, 56, 112, 82, seed=19, n=7)
+    crowd(p, 56, 100, 82, seed=19, n=6)
     gaslamp(p, 78, 60, 112)
     puddle(p, 30, 124, 20)
     return pals, p.img, MASKS["allemagne"]
@@ -957,6 +961,62 @@ def bistro():
         p.rect(tx + 5, 124, tx + 15, 125, WOOD0)
     p.rect(64, 136, 92, 143, WARM0)                     # the door
     return pals, p.img, MASKS["bistro"]
+
+
+@scene("boulangerie")
+def boulangerie():
+    """Inside the bakery on rue d'Allemagne (generic, not a sourced shop):
+    painted glass panels with wheat over the shelves, long loaves standing
+    in baskets, round loaves, a marble counter with a glass case of
+    croissants, a tiled floor. Painted glass ceilings and wall panels were
+    a common Belle Epoque bakery decor; this one is invented."""
+    pals = [
+        [INK, CREAM, MIMOSA0, WOOD1],      # 0 painted glass panels: wheat
+        [INK, WOOD0, WOOD1, WOOD2],        # 1 shelves, baskets
+        [INK, WOOD1, WOOD2, CREAM],        # 2 loaves
+        LAMP_PAL,
+        [INK, STONE1, STONE3, CREAM],      # 4 marble, floor tiles
+        TEXT_PAL,
+        [INK, GLASS0, GLASS1, CREAM],      # 6 the glass case
+        [INK, MIMOSA0, WOOD2, CREAM],      # 7 croissants
+    ]
+    p = Painter(CREAM)
+    p.rect(0, 0, 159, 4, WOOD0)                         # cornice
+    for px0 in (4, 56, 108):                            # three painted glass panels
+        p.rect(px0, 6, px0 + 47, 36, WOOD1)
+        p.rect(px0 + 2, 8, px0 + 45, 34, CREAM)
+        for k in range(5):                              # a sheaf of wheat
+            cx = px0 + 14 + k * 5
+            p.line([(px0 + 24, 32), (cx, 14)], MIMOSA0)
+            p.ellipse(cx - 1, 11, cx + 1, 16, MIMOSA0)
+        p.rect(px0 + 20, 26, px0 + 28, 27, WOOD1)       # the band round it
+    p.rect(0, 38, 159, 39, WOOD0)
+    p.rect(0, 40, 159, 66, WOOD0)                       # shelves
+    for sy in (52, 64):
+        p.rect(0, sy, 159, sy + 1, WOOD2)
+    for bx in range(4, 156, 12):                        # long loaves standing in baskets
+        for k in range(3):
+            lx = bx + k * 3
+            p.line([(lx, 51), (lx + 2, 41)], WOOD2, 2)
+            p.dot(lx + 2, 41, CREAM)
+        p.rect(bx - 1, 46, bx + 9, 51, WOOD1)
+        p.rect(bx - 1, 46, bx + 9, 46, INK)
+    for rx in range(6, 156, 10):                        # round loaves
+        p.ellipse(rx, 56, rx + 8, 63, WOOD1)
+        p.line([(rx + 2, 59), (rx + 6, 59)], CREAM)
+    p.rect(0, 67, 159, 70, STONE3)                      # the marble counter
+    p.rect(0, 70, 159, 71, STONE1)
+    p.rect(0, 72, 159, 86, WOOD1)
+    for gx in (8, 88):                                  # glass cases of croissants
+        p.rect(gx, 73, gx + 63, 85, INK)
+        p.rect(gx + 1, 74, gx + 62, 84, GLASS1)
+        for cx in range(gx + 4, gx + 60, 8):
+            p.ellipse(cx, 78, cx + 6, 82, MIMOSA0)
+            p.line([(cx + 1, 80), (cx + 5, 80)], WOOD2)
+    p.rect(0, 87, 159, 143, STONE3)                     # tiled floor
+    p.pattern(0, 87, 159, 143, ["0001", "0010", "0100", "1000"], {"0": STONE3, "1": STONE1})
+    p.rect(64, 136, 92, 143, WOOD0)                     # the door
+    return pals, p.img, MASKS["boulangerie"]
 
 
 @scene("depot")
@@ -1103,6 +1163,15 @@ MASKS = {
         "....................",
         "..............######",
     ],
+    "boulangerie": ["#" * 20] * 11 + [
+        "....................",
+        "....................",
+        "....................",
+        "....................",
+        "....................",
+        "....................",
+        "....................",
+    ],
     "depot": ["#" * 20] * 13 + [
         "..............######",
         "..............######",
@@ -1115,4 +1184,4 @@ for _k, _m in MASKS.items():
     assert len(_m) == 18 and all(len(r) == 20 for r in _m), _k
 
 ALL = ["grenier", "rue", "place", "eglise", "eglise2", "imperiale", "quai",
-       "faubourg", "faubourg2", "cour", "allemagne", "bistro", "depot"]
+       "faubourg", "faubourg2", "cour", "allemagne", "bistro", "depot", "boulangerie"]
