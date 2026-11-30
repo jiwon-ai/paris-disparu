@@ -277,7 +277,18 @@ def play_chase():
         pb.button_press(b)
         tick(3)
         pb.button_release(b)
-        stuck = stuck + 1 if player() == (px, py) else max(0, stuck - 1)
+        if os.environ.get("CHASE_LOG") and f % 20 == 0:
+            print("chase", f, (px, py), (tx, ty), b, stuck)
+        nx, ny = player()             # no progress on the pressed axis = blocked
+        moved = (nx != px) if b in ("left", "right") else (ny != py)
+        stuck = stuck + 1 if not moved else max(0, stuck - 1)
+        if stuck > 8:                 # boxed in (a post and a person): back out
+            back = {"left": "right", "right": "left", "up": "down", "down": "up"}
+            for bb in (back[b], "left" if tx > px else "right"):
+                pb.button_press(bb)
+                tick(24)
+                pb.button_release(bb)
+            stuck = 0
 
 
 def play_bakery():

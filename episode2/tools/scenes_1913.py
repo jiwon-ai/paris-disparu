@@ -259,48 +259,48 @@ def _blob(p, shapes, outline=True):
             p.poly(pts, c)
 
 
-HORSE_BM = [
-    "....................................kllllk......",
-    "..................................kkkmmmdlk.....",
-    ".................................klllmdmmdlk....",
-    "...............................kklmmddkkmmmk....",
-    "..............................kllmddddkkmmmlk...",
-    ".............................kkkdkddmmkkmmmmlk..",
-    ".........................kkkklkkdkmdmmmmlmmmmk..",
-    ".........kkkkkkk.......kklllldkldkmmmmmmmmmmmlk.",
-    ".......kkkkkkkkkkkkkdkkkdmmmmddkkdkmmmmmmmmmmmk.",
-    "..kk.kkkkmmmmmmmllllkkkkkmmmmdmkkdkkkmmmmmmmmmlk",
-    ".kmdklkkddddmdddmmmmkkkkkmmmmmmkkdkmmkkmmmmmmmmk",
-    ".kddlkmdmmmlmmmmdmmmkkkkkmmmmmmmkkdkmmmkmmmmmmml",
-    ".kddkkdllmmmmmmlmmmmmmkmmmmmmldmkldkmmmmkkmmmmmm",
-    ".kdmkdmmmmmmmmmmmmlmmmkmmmmmmmdmkkdkmmmmdmkkkkkm",
-    ".kmdkmkkkkkkkkkkkkkkkkkkkkkkkkdmmkkdkmmdkmmmkkmm",
-    ".kddkmmmmllmmmmmmmmmmmkmmmmmmmdllkkdkmmkkdmmmmmd",
-    ".kddkmmmmmmmmmlmmmmmmmkmmmlmmmmdmkkdkmmk.kmmmmdk",
-    "kddmkmlmmmmmmmmmmmmlmmkmmmmmmmmdmmkldkdk.kddddk.",
-    "kdddmkmmmmmmmmmmmmmmmmkmmmmmmmmdmmkkdkk...kkkk..",
-    "kmddmmkmmmmmlmmmmmmmmmklmmmlmmmdmmmmmmk.........",
-    "kddddmmmmmmmmmmmllmmmmkmmmmmmmmmmmmmmdk.........",
-    "kddmdddmmmmmmmmmmmddddkddmmmmmmmmmmmmdk.........",
-    "kdmdkdddmmmmmmmmdddddddddddddddmmmmmmk..........",
-    "kmddkkkddmmmmdddddkkkkkkkddddddmmmmmmk..........",
-    "kdddk..kdmmmmdddkkdk.....kkkkkkdmmmmdk..........",
-    "kddmk...kdmmmkkkdddk.....kddddkdmmmmdk..........",
-    ".kmddk..kdmmmkkdddk......kddddkkdmmmk...........",
-    ".kdddk..kdmmmkkdddk......kddddkkdmmmk...........",
-    ".kddmk..kdmmmkkdddk......kddddkkdmmmk...........",
-    ".kdmdk..kdmmmkkdddk.......kdddkkdmmmk...........",
-    "..kkk...kdmmmkkdddk......kkdddkkdmmmk...........",
-    ".......kllllllkmmmmk....kmmmmmkllllllk..........",
-    ".......kllllllkmmmmk....kmmmmmkllllllk..........",
-    ".......kddddddkddddk.....kddddkddddddk..........",
-    ".......kddddddkddddk.....kddddkddddddk..........",
-    "........kkkkkkkkkkk.......kkkkkkkkkkk...........",
+HORSE_BM = [   # chibi dapple-grey draught horse, 42x36, facing right
+    "..........................................",
+    "..............................k..k........",
+    ".............................klkklk.......",
+    "............................kldddmlk......",
+    "...........................klmdddmmlk.....",
+    "..........................klmmmddmkmlk....",
+    "..........................kmmmddkkkmmlk...",
+    ".........................klmmmddkkkmmmlk..",
+    ".........................kmmmddmmmkkkmmk..",
+    "........................klmmddmmmmkmmmmlk.",
+    "........................kmmdddmmmmkmmmmmk.",
+    "........................kmmddmddmkkkkkkkk.",
+    ".......................klmdkkkmmddmmmmdmk.",
+    "........kkkkkkkkkkkkkk.kmdkmmmkmmmmmmmmk..",
+    "...kkkkkllllllllllllllklddlmmmkmmmmmmmk...",
+    "..kddlllmmmmmmmkkkkkmmlmddkmmmkmkmmmmk....",
+    ".kdddmmmmmmmmmmkdddkmmmmdmkmmmkk.kkkk.....",
+    "kddddmmmmmmmmmmkkkkkmmmmmklmmmk...........",
+    "kddddmmmllmmmmmmmkllmmmmmkmmmmk...........",
+    "kddddmmmlmmmmmmmmklmmmmmmkmmmk............",
+    "kdddmmmmmmmmmmmmmkmmmmmmmmlmmk............",
+    "kdddmllmmmmmmllmmkmmmmllmmkmmk............",
+    "kddddlmmmmmmmlmmmkmmmmlmmmkmdk............",
+    "kdddkmmmmmmmmmmmmkmmmmmmmmkmk.............",
+    "kddddmmmmmdddddddddddddmmmmkk.............",
+    "kdddkdmmmmkddddkkkkdddkdmmmmk.............",
+    "kdddkdmmmmkddddk..kdddkdmmmmk.............",
+    "dddkkdmmmmkddddk..kdddkdmmmmk.............",
+    "dddkkdmmmmkddddk..kdddkdmmmmk.............",
+    "dddk.kdmmmkddddk..kdddkdmmmk..............",
+    "kkk..kdmmmkddddk..kdddkdmmmk..............",
+    ".....kllllkmmmmk..kmmmmllllk..............",
+    ".....kllllkmmmmk..kmmmmllllkk.............",
+    "....kkkkkkkkkkkkkkkkkkkkkkkkkk............",
+    ".....kkkkkkkkkkk..kkkkkkkkkkk.............",
+    "..........................................",
 ]
 
 
 def horse(p, x, y, face=1, c=(HORSE0, HORSE1, HORSE2), deco=None):
-    """A heavy dapple-grey Percheron (48x36), side view, facing right
+    """A dapple-grey draught horse (42x36, chibi), side view, facing right
     (face=1) or left (-1); (x, y) = top-left, hooves on y + 35. After the
     11-1-13 photos: deep body, thick arched neck, broad head with blinkers,
     a dark collar with brass hames, the back pad and breeching, dapples,
@@ -309,12 +309,12 @@ def horse(p, x, y, face=1, c=(HORSE0, HORSE1, HORSE2), deco=None):
     bitmap(p, x, y, HORSE_BM, {"k": INK, "d": c0, "m": c1, "l": c2}, face)
 
     def X(dx):
-        return x + dx if face > 0 else x + 47 - dx
+        return x + dx if face > 0 else x + 41 - dx
     # (mane, harness and bridle are in the bitmap: collar with brass hames,
     #  back pad, girth, traces, breeching, blinkers, rein)
     if deco:                                                      # flowers on the collar
         for k, col in enumerate(deco):
-            fx, fy = X(33 + k), y + 8 + k * 4
+            fx, fy = X(27), y + 14 + k * 4
             p.ellipse(fx - 1, fy - 1, fx + 1, fy + 1, col)
 
 
@@ -341,20 +341,22 @@ def omnibus(p, x, y, deco=False, horses=2):
     import math
     # Body features repeat every 8 px (x should be a multiple of 8) so the
     # picture fits the 128-tile budget of a room.
-    # --- passengers standing on the deck (bowlers, caps, one top hat)
+    # --- passengers standing on the deck (bowlers, caps, one top hat):
+    # round faces and shoulders, so they read at a glance
     for k, hx in enumerate(range(x + 4, x + 60, 8)):
-        hy = y - 6 + (k % 2)
-        p.rect(hx - 2, hy + 4, hx + 2, y + 6, INK)            # dark coat
-        p.rect(hx - 1, hy + 2, hx + 1, hy + 3, STONE3)        # face
+        hy = y - 7 + (k % 2)
+        p.rect(hx - 3, hy + 5, hx + 3, y + 6, INK)            # dark coat, shoulders
+        p.rect(hx - 2, hy + 1, hx + 2, hy + 4, STONE3)        # face
+        p.dot(hx + 1, hy + 2, INK)                            # eye
         if k == 3:                                            # top hat
-            p.rect(hx - 1, hy - 3, hx + 1, hy + 1, INK)
-            p.rect(hx - 2, hy + 1, hx + 2, hy + 1, INK)
+            p.rect(hx - 2, hy - 4, hx + 2, hy, INK)
+            p.rect(hx - 3, hy, hx + 3, hy, INK)
         elif k % 2:                                           # cap
-            p.rect(hx - 2, hy + 1, hx + 2, hy + 1, STONE1)
-            p.rect(hx - 1, hy, hx + 1, hy, STONE1)
+            p.rect(hx - 2, hy - 1, hx + 3, hy, STONE1)
+            p.rect(hx - 2, hy - 2, hx + 1, hy - 2, STONE1)
         else:                                                 # bowler
-            p.rect(hx - 1, hy - 1, hx + 1, hy + 1, INK)
-            p.rect(hx - 2, hy + 1, hx + 2, hy + 1, INK)
+            p.rect(hx - 2, hy - 2, hx + 2, hy, INK)
+            p.rect(hx - 3, hy, hx + 3, hy, INK)
     # --- deck rail (garden-seat backs), then the box
     p.rect(x, y + 2, x + 63, y + 3, INK)
     for rx in range(x, x + 64, 4):
@@ -396,19 +398,19 @@ def omnibus(p, x, y, deco=False, horses=2):
     p.rect(x + 62, y + 8, x + 66, y + 30, BODY0)              # footboard post
     p.rect(x + 63, y + 30, x + 72, y + 31, INK)
     p.line([(x + 70, y + 2), (x + 74, y - 10)], INK)          # the whip in its socket
-    p.line([(x + 62, y + 40), (x + 92, y + 38)], INK, 2)      # pole
+    p.line([(x + 62, y + 40), (x + 88, y + 38)], INK, 2)      # pole
     if deco:
-        # laurel wreaths at the front corners, mimosa and roses in them
-        for wx, wy, rw in ((x + 52, y - 10, 12), (x + 36, y - 6, 9)):
-            rr = random.Random(wx * 7)
-            for _ in range(rw * 3):                       # a bushy mass of laurel leaves
-                a, d = rr.uniform(0, 6.28), rr.uniform(0, rw)
-                fx, fy = wx + math.cos(a) * d, wy + rw + math.sin(a) * d * 1.2
-                p.ellipse(int(fx) - 2, int(fy) - 1, int(fx) + 2, int(fy) + 1, GREEN0 if rr.random() < 0.5 else GREEN1)
-            for _ in range(rw * 2):
-                a, d = rr.uniform(0, 6.28), rr.uniform(0, rw)
-                fx, fy = wx + math.cos(a) * d, wy + rw + math.sin(a) * d * 1.2
-                p.dot(int(fx), int(fy), MIMOSA1 if rr.random() < 0.65 else RED2)
+        # laurel wreaths at the front corners, mimosa and roses in them:
+        # neat rings of leaves with flowers set round them
+        for wx, wy, rw in ((x + 52, y - 4, 7), (x + 38, y - 2, 6)):
+            p.ellipse(wx - rw - 1, wy - rw - 1, wx + rw + 1, wy + rw + 1, INK)
+            p.ellipse(wx - rw, wy - rw, wx + rw, wy + rw, GREEN1)
+            p.ellipse(wx - rw + 3, wy - rw + 3, wx + rw - 3, wy + rw - 3, INK)
+            p.ellipse(wx - rw + 4, wy - rw + 4, wx + rw - 4, wy + rw - 4, BODY1)
+            for a in range(0, 360, 45):
+                fx = wx + int(round(math.cos(math.radians(a)) * (rw - 1.5)))
+                fy = wy + int(round(math.sin(math.radians(a)) * (rw - 1.5)))
+                p.rect(fx, fy, fx + 1, fy + 1, MIMOSA1 if a % 90 else RED2)
         # the placard: a horse's head in a laurel crown, MERCI underneath
         bx0, by0 = x + 4, y - 18
         p.rect(bx0, by0, bx0 + 21, by0 + 25, TEXT_PAL[0])
@@ -420,9 +422,9 @@ def omnibus(p, x, y, deco=False, horses=2):
         sign_text(p, bx0 + 1, by0 + 18, "MERCI", INK)
     flowers = (MIMOSA1, RED2) if deco else None
     if horses >= 4:                                  # the two extra horses in front
-        pair(p, x + 112, y + 17, 1, deco=flowers, dark=True)    # (drawn first: the wheelers' heads
+        pair(p, x + 106, y + 17, 1, deco=flowers, dark=True)    # (drawn first: the wheelers' heads
     if horses >= 2:                                  #  overlap the leaders' quarters)
-        pair(p, x + 72, y + 17, 1, deco=flowers)
+        pair(p, x + 68, y + 17, 1, deco=flowers)
 
 
 def crowd(p, x0, x1, y, seed, n=14):
@@ -1078,21 +1080,21 @@ MASKS = {
         "....................",
     ],
     "place": ["#" * 20] * 11 + [
-        "......#######.......",
-        "###############.....",
+        "pppppp#######.......",
+        "pppp###########.....",
         "###############.....",
         "####.............#..",
-        "####................",
+        "....................",
         "....................",
         "....................",
     ],
     "eglise": ["#" * 20] * 11 + [
-        "#################...",
-        "#################...",
-        "#################...",
-        "#################...",
-        "#...................",
-        "#...................",
+        "ppppppppppppppppp...",
+        "ppppppppppppppppp...",
+        "ppppppppppppppppp...",
+        ".################...",
+        "....................",
+        "....................",
         "....................",
     ],
     "imperiale": ["#" * 20] * 12 + [

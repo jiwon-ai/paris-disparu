@@ -117,10 +117,15 @@ uint8_t player_update(void) {
     if (dy < 0 && player.y + HIT_Y0 <= 0 && r->exits[DIR_UP] != NO_EXIT) return DIR_UP;
     if (dy > 0 && player.y + HIT_Y1 >= SCREEN_H - 1 && r->exits[DIR_DOWN] != NO_EXIT) return DIR_DOWN;
 
-    if (!blocked(player.x + dx, player.y + dy)) {
-        player.x += dx;
-        player.y += dy;
+    /* Blocked: slide round a corner (free 10 px to one side) instead of sticking. */
+    if (blocked(player.x + dx, player.y + dy)) {
+        if (dx) dy = !blocked(player.x + dx, player.y - 10) ? -1 : !blocked(player.x + dx, player.y + 10) ? 1 : 0;
+        else dx = !blocked(player.x - 10, player.y + dy) ? -1 : !blocked(player.x + 10, player.y + dy) ? 1 : 0;
+        if (dx && dy) { if (player.dir >= DIR_LEFT) dx = 0; else dy = 0; }
+        if (blocked(player.x + dx, player.y + dy)) return 0xFF;
     }
+    player.x += dx;
+    player.y += dy;
     return 0xFF;
 }
 
