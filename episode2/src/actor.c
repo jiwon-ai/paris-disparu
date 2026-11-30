@@ -126,6 +126,11 @@ uint8_t player_update(void) {
     }
     player.x += dx;
     player.y += dy;
+    if ((joy_held & J_B) && !blocked(player.x + dx, player.y + dy)) {   /* hold B: run */
+        player.x += dx;
+        player.y += dy;
+        player.anim++;
+    }
     return 0xFF;
 }
 

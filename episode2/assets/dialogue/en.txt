@@ -160,6 +160,18 @@ An upright piano, slightly out of tune, like everybody here.
 [bi_counter]
 The zinc counter, polished by a thousand elbows.
 
+[bi_absinthe]
+A tall glass fountain with little taps. Water drips onto a sugar lump on a slotted spoon, and the green in the glass goes cloudy. The man at the end calls it his fairy.
+
+[bi_siphon]
+Two soda siphons. Press the lever: PSSHHT. The patron's eyebrow goes up. You put it down.
+
+[bk_scale]
+A brass scale with two pans, and a row of little weights from smallest to biggest, like a family photo.
+
+[bk_flour]
+Flour sacks by the door. On top, a perfect cat-shaped dent. The baker says she has no cat.
+
 [de_shed]
 The depot. Big as a church, and it smells of horses instead of candles.
 

@@ -950,9 +950,48 @@ def bistro():
     p.rect(0, 78, 159, 143, STONE1)                     # tiled floor
     p.pattern(0, 78, 159, 143, ["0011", "0011", "1100", "1100"], {"0": STONE1, "1": STONE3})
     for tx in (20, 76, 128):                            # little round tables
-        p.ellipse(tx, 104, tx + 20, 110, WOOD2)
+        for cx, f in ((tx - 7, 1), (tx + 21, -1)):      # bentwood chairs either side
+            p.line([(cx + 3, 96), (cx + 3, 112)], WOOD0, 2)        # back post, curved top
+            p.ellipse(cx + (0 if f > 0 else 2), 94, cx + (5 if f > 0 else 7), 100, WOOD0)
+            p.rect(cx, 110, cx + 6, 111, WOOD1)                    # seat
+            p.ellipse(cx + 1, 111, cx + 5, 114, WOOD0)             # the ring under it
+            p.line([(cx, 112), (cx - 1, 124)], WOOD0)
+            p.line([(cx + 6, 112), (cx + 7, 124)], WOOD0)
+        p.ellipse(tx, 104, tx + 20, 110, CREAM)         # marble top
+        p.ellipse(tx, 104, tx + 20, 109, STONE3)
         p.rect(tx + 9, 110, tx + 11, 124, WOOD0)
         p.rect(tx + 5, 124, tx + 15, 125, WOOD0)
+    p.rect(26, 100, 28, 104, GLASS1)                    # a glass and a saucer on two tables
+    p.rect(132, 101, 134, 104, GLASS1)
+    p.rect(138, 102, 141, 104, GREEN1)
+    # the absinthe fountain on the zinc: a glass bowl on a stand, four taps,
+    # glasses under them with a slotted spoon and a sugar lump
+    p.rect(64, 36, 74, 46, GLASS1)
+    p.box(64, 36, 74, 46, INK)
+    p.rect(66, 38, 67, 44, CREAM)
+    p.rect(68, 46, 70, 56, ZINC2)
+    p.rect(62, 47, 76, 48, ZINC2)
+    for k in (62, 67, 71, 76):
+        p.rect(k, 49, k, 50, INK)
+    for k in (60, 74):
+        p.rect(k, 52, k + 4, 57, GLASS1)
+        p.rect(k, 54, k + 4, 57, GREEN1)
+        p.rect(k - 1, 51, k + 5, 51, ZINC0)
+        p.rect(k + 1, 50, k + 2, 50, CREAM)
+    for k in (24, 34):                                  # two seltzer siphons
+        p.rect(k, 47, k + 4, 57, GLASS0)
+        p.rect(k + 1, 48, k + 2, 56, GLASS1)
+        p.rect(k, 43, k + 4, 46, ZINC2)
+        p.rect(k + 4, 44, k + 6, 44, ZINC2)
+    p.ellipse(124, 8, 140, 24, WOOD0)                   # the wall clock over the piano
+    p.ellipse(126, 10, 138, 22, CREAM)
+    p.line([(132, 16), (132, 11)], INK)
+    p.line([(132, 16), (136, 16)], INK)
+    p.rect(154, 82, 155, 130, WOOD0)                    # the coat stand by the wall
+    p.rect(150, 82, 159, 83, WOOD0)
+    p.ellipse(148, 78, 154, 83, INK)                    # a bowler on it
+    p.rect(146, 83, 156, 83, INK)
+    p.rect(151, 130, 158, 131, WOOD0)
     p.rect(64, 136, 92, 143, WARM0)                     # the door
     return pals, p.img, MASKS["bistro"]
 
@@ -1009,6 +1048,34 @@ def boulangerie():
             p.line([(cx + 1, 80), (cx + 5, 80)], WOOD2)
     p.rect(0, 87, 159, 143, STONE3)                     # tiled floor
     p.pattern(0, 87, 159, 143, ["0001", "0010", "0100", "1000"], {"0": STONE3, "1": STONE1})
+    # the brass scale on the counter: two pans, a beam, a row of weights
+    p.rect(77, 64, 85, 66, WOOD0)
+    p.rect(80, 58, 82, 64, WOOD2)
+    p.rect(74, 58, 88, 58, WOOD2)
+    p.ellipse(72, 56, 78, 59, WOOD2)
+    p.ellipse(84, 56, 90, 59, WOOD2)
+    for k, h in ((92, 2), (95, 3), (99, 4), (104, 5)):
+        p.rect(k, 66 - h, k + h - 1, 66, WOOD2)
+        p.rect(k, 66 - h, k + h - 1, 66 - h, CREAM)
+    # sweets in glass jars at the end of the counter
+    for k, c in ((140, RED2), (150, MIMOSA1)):
+        p.rect(k, 56, k + 7, 66, GLASS1)
+        p.box(k, 56, k + 7, 66, INK)
+        p.rect(k + 1, 61, k + 6, 65, c)
+        p.rect(k + 1, 54, k + 6, 55, WOOD1)
+    # flour sacks by the door (one with a cat-shaped dent), a basket of loaves
+    for sx, sy in ((14, 112), (26, 114), (19, 104)):
+        p.ellipse(sx - 1, sy - 1, sx + 13, sy + 21, INK)
+        p.ellipse(sx, sy, sx + 12, sy + 20, CREAM)
+        p.rect(sx + 3, sy + 1, sx + 9, sy + 2, WOOD1)
+        p.line([(sx + 3, sy + 10), (sx + 9, sy + 10)], WOOD1)
+    p.ellipse(22, 104, 30, 108, STONE3)                 # the dent
+    p.ellipse(120, 118, 144, 134, INK)                  # the basket
+    p.ellipse(121, 119, 143, 133, WOOD1)
+    p.pattern(122, 124, 142, 132, ["01", "10"], {"0": WOOD1, "1": WOOD0})
+    for k in range(124, 142, 5):
+        p.line([(k, 124), (k + 3, 108)], WOOD2, 2)
+        p.dot(k + 3, 108, CREAM)
     p.rect(64, 136, 92, 143, WOOD0)                     # the door
     return pals, p.img, MASKS["boulangerie"]
 
@@ -1150,19 +1217,19 @@ MASKS = {
     "bistro": ["#" * 20] * 10 + [
         "....................",
         "....................",
-        "..###....###....###.",
-        "..###....###....###.",
-        "....................",
-        "....................",
-        "....................",
+        ".#####..######.#####",
+        ".#####..######.#####",
+        "...................#",
+        "...................#",
+        "...................#",
         "..............######",
     ],
     "boulangerie": ["#" * 20] * 11 + [
         "....................",
-        "....................",
-        "....................",
-        "....................",
-        "....................",
+        "..###...............",
+        ".#####.........###..",
+        ".#####.........###..",
+        "...............###..",
         "....................",
         "....................",
     ],

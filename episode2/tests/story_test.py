@@ -568,6 +568,15 @@ finish_game("bakery")
 read_dialogue()
 check(has("BREAD"), "croissants from the baker")
 close_caption()
+place(40, 112, 3)                             # open floor: walk, then run (hold B)
+x0 = player()[0]
+pb.button_press("right"); tick(10); pb.button_release("right"); tick(2)
+walk = player()[0] - x0
+place(40, 112, 3)
+pb.button_press("b"); pb.button_press("right"); tick(10)
+pb.button_release("right"); pb.button_release("b"); tick(2)
+run = player()[0] - 40
+check(walk > 0 and run > walk, "hold B runs (walk %d px, run %d px in 10 frames)" % (walk, run))
 place(72, 124, 0)
 pb.button_press("down"); tick(40); pb.button_release("down"); tick(60)
 check(room() == H["ROOM_ALLEMAGNE"], "out of the bakery")

@@ -162,7 +162,9 @@ static const npc_def_t boulangerie_npcs[] = {
 };
 static const hotspot_t boulangerie_hotspots[] = {
     {  0, 10, 8, 1, DLG_BK_SHELVES },
-    { 11, 10, 9, 1, DLG_BK_SHELVES },
+    { 13, 10, 7, 1, DLG_BK_SHELVES },
+    { 11, 10, 2, 1, DLG_BK_SCALE },     /* the brass scale, beside the baker */
+    {  1, 12, 5, 3, DLG_BK_FLOUR },
 };
 static const door_t boulangerie_doors[] = {
     { 8, 17, 4, 1, ROOM_ALLEMAGNE, 112, 100, DIR_DOWN },
@@ -176,8 +178,10 @@ static const npc_def_t bistro_npcs[] = {
 };
 static const hotspot_t bistro_hotspots[] = {
     {  2, 12, 3, 2, DLG_SECRET_SLEEPER },
-    {  0, 9, 6, 1, DLG_BI_COUNTER },
-    {  6, 9, 7, 1, DLG_SECRET_MIRROR },
+    {  0, 9, 3, 1, DLG_BI_COUNTER },
+    {  3, 9, 3, 1, DLG_BI_SIPHON },
+    {  9, 9, 2, 1, DLG_BI_ABSINTHE },   /* beside the patron */
+    { 11, 9, 2, 1, DLG_SECRET_MIRROR },
     { 13, 9, 7, 1, DLG_BI_PIANO },
 };
 static const door_t bistro_doors[] = {

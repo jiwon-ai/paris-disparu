@@ -157,6 +157,18 @@ Un piano droit, un peu faux, comme tout le monde ici.
 [bi_counter]
 Le comptoir en zinc, poli par mille coudes.
 
+[bi_absinthe]
+Une haute fontaine de verre à petits robinets. L'eau goutte sur un sucre posé sur une cuillère percée, et le vert du verre devient trouble. Le monsieur du bout l'appelle sa fée.
+
+[bi_siphon]
+Deux siphons d'eau de Seltz. Tu appuies sur le levier : PSSCHHT. Le sourcil du patron se lève. Tu reposes tout.
+
+[bk_scale]
+Une balance de cuivre à deux plateaux, et une rangée de petits poids du plus petit au plus gros, comme une photo de famille.
+
+[bk_flour]
+Des sacs de farine près de la porte. Dessus, un creux en forme de chat, parfait. La boulangère dit qu'elle n'a pas de chat.
+
 [de_shed]
 Le dépôt. Grand comme une église, et ça sent le cheval au lieu des cierges.
 
