@@ -478,6 +478,17 @@ shot("map")
 tap("start", 60)
 check(state() == ST_WALK and not window_on(), "map closed")
 shot("quai_after_map")
+place(81, 116, 0)                             # the glint on the quai: a 1913 find
+tick(20)
+check(u8("find_flags") & 0x04, "1913 find: the transfer ticket")
+shot("find_ticket")
+close_caption()
+tap("start", 60)                              # notebook: right x5 = the finds page
+for _ in range(5):
+    tap("right", 60)
+shot("finds_page")
+check(state() == ST_NOTEBOOK and window_on(), "finds page open")
+tap("start", 60)
 look(2, 11, choice=0)                         # parapet: the wind
 finish_game("chase")
 read_dialogue()

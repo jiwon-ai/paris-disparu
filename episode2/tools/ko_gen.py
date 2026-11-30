@@ -268,7 +268,10 @@ def build(entries, en_choices, ui, ui_offsets, encode_char, fail):
             ui_ko_data.append(ui_encode(text, "ui_ko.txt:%d %s" % (ln, key), min(LINE_PX, room * 8)))
         else:
             ui_missing.append(key)
-            ui_ko_data.append(list(en_bytes))
+            # Short English lines are drawn from bank 1 when a key has no
+            # Korean record (ko.c reads 16 bytes there), so only longer
+            # ones need a copy in the full bank 6.
+            ui_ko_data.append(None if len(en_bytes) <= 16 else list(en_bytes))
     choice_ui = []
     for kc in ko_choice:
         choice_ui.append(None if kc is None else (ui_encode(kc[0], "choice", 56), ui_encode(kc[1], "choice", 56)))
@@ -304,7 +307,7 @@ def build(entries, en_choices, ui, ui_offsets, encode_char, fail):
          "#define KO_GLYPH_SIZE %d" % GLYPH_SIZE,
          "#define KO_GLYPH_ROWS %d" % GLYPH_ROWS,
          "#define KO_MAX_PAGE %d   /* bytes of the largest page record */" % (2 + 2 * MAX_PAGE_GLYPHS),
-         "#define KO_UI_COUNT %d" % len(ui),
+         "#define KO_UI_COUNT %d" % sum(1 for d in ui_ko_data if d is not None),
          "#define KO_BLOB_BANK %d" % KO_BLOB_BANK,
          "extern const uint16_t ko_glyph_end[];      /* per blob bank: first glyph past it */",
          "extern const uint8_t * const ko_glyph_ptr[];",
@@ -345,7 +348,7 @@ def build(entries, en_choices, ui, ui_offsets, encode_char, fail):
     C.append("const uint8_t * const ko_choice_ptr[] = {\n%s\n};" % "\n".join(
         ("    0, 0," if cu is None else "    ko_ch_%d_a, ko_ch_%d_b," % (i, i))
         for i, cu in enumerate(choice_ui)))
-    order = sorted(range(len(ui)), key=lambda i: ui_offsets[ui[i][0]])
+    order = sorted((i for i in range(len(ui)) if ui_ko_data[i] is not None), key=lambda i: ui_offsets[ui[i][0]])
     C.append("const uint16_t ko_ui_off[] = { %s };" % ", ".join(str(ui_offsets[ui[i][0]]) for i in order))
     for i in order:
         C.append("static const uint8_t ko_ui_%d[] = { %s0 };"

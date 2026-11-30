@@ -12,6 +12,7 @@
 #include "music.h"
 #include "ko.h"
 #include "actor.h"
+#include "items.h"
 #include "sound.h"
 #include "input.h"
 
@@ -292,12 +293,13 @@ void nb_open(void) BANKED {
 }
 
 void nb_turn(uint8_t right) BANKED {
-    nb_page = right ? (nb_page == 4 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 4);
+    nb_page = right ? (nb_page == 5 ? 0 : nb_page + 1) : (nb_page ? nb_page - 1 : 5);
     switch (nb_page) {
     case 1:  map_show(); break;
     case 2:  poem_show(); break;
     case 3:  extras_show(); break;
     case 4:  album_show(); break;
+    case 5:  finds_show(); break;
     default: notebook_show();
     }
 }
@@ -345,7 +347,7 @@ void album_show(void) BANKED {
     }
     box_tile(16, 1, digit_glyph(album_total()));
     box_print(17, 1, txt_al_of);
-    box_print(1, 17, txt_nb_prev);
+    box_print(1, 17, txt_nb_finds);
     box_print(14, 17, txt_nb_close);
     box_flush();
 }
@@ -449,11 +451,47 @@ void bubble_update(uint8_t npc) BANKED {
 }
 
 /* The caption when a coin is picked up. */
-void coin_note(void) BANKED {
+/* The 1913 finds: name, a note once found, a hint where to look before. */
+static const uint8_t * const find_txt[FIND_COUNT * 3] = {
+    txt_fd_0, txt_fd_0f, txt_fd_h0, txt_fd_1, txt_fd_1f, txt_fd_h1,
+    txt_fd_2, txt_fd_2f, txt_fd_h2, txt_fd_3, txt_fd_3f, txt_fd_h3,
+    txt_fd_4, txt_fd_4f, txt_fd_h4, txt_fd_5, txt_fd_5f, txt_fd_h5
+};
+
+void coin_note(void) BANKED {      /* a coin, or a find with its picture */
+    uint8_t k;
     box_open(5);
+    if (last_find) {
+        k = (last_find - ITEM_COLLAR) * 3;
+        box_print(1, 1, txt_fd_got);
+        box_print(1, 2, find_txt[k]);
+        box_print(1, 3, find_txt[k + 1]);
+        item_show(last_find, 136, (uint8_t)(WY_REG - 16));
+        last_find = 0;
+        return;
+    }
     box_print(1, 1, txt_coin_0);
     box_print(1, 2, txt_coin_1);
     box_print(1, 3, txt_coin_2);
+}
+
+void finds_show(void) BANKED {
+    uint8_t i;
+    box_open(SCREEN_H / 8);
+    box_print(1, 1, txt_fd_title);
+    for (i = 0; i < FIND_COUNT; i++) {
+        if (find_flags & (1 << i)) {
+            box_print(1, 3 + i * 2, find_txt[i * 3]);
+            box_print(2, 4 + i * 2, find_txt[i * 3 + 1]);
+        } else {
+            box_print(1, 3 + i * 2, find_txt[i * 3 + 2]);
+        }
+    }
+    box_tile(16, 1, digit_glyph(find_total()));
+    box_print(17, 1, txt_fd_of);
+    box_print(1, 17, txt_nb_prev);
+    box_print(14, 17, txt_nb_close);
+    box_flush();
 }
 
 /* The finished poem, full screen: title, the five chosen lines, and the

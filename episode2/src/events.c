@@ -20,6 +20,8 @@ uint8_t new_album;
 uint8_t money;
 uint8_t new_money;
 uint8_t coin_flags;
+uint8_t find_flags;
+uint8_t last_find;
 uint32_t cameo_met;
 uint8_t chapter;
 uint8_t new_chapter;
@@ -49,6 +51,7 @@ void event_pack(uint8_t *b) BANKED {
     b[7] = (uint8_t)(cameo_met >> 16); b[8] = (uint8_t)(cameo_met >> 24);
     b[9] = album_flags;  b[10] = money;  b[11] = coin_flags;  b[12] = chapter;
     for (i = 0; i < STANZAS; i++) b[13 + i] = poem_pick[i];
+    b[18] = find_flags;
 }
 
 void event_unpack(const uint8_t *b) BANKED {
@@ -59,25 +62,37 @@ void event_unpack(const uint8_t *b) BANKED {
     cameo_met = b[5] | ((uint32_t)b[6] << 8) | ((uint32_t)b[7] << 16) | ((uint32_t)b[8] << 24);
     album_flags = b[9];  money = b[10];  coin_flags = b[11];  chapter = b[12];
     for (i = 0; i < STANZAS; i++) poem_pick[i] = b[13 + i];
+    find_flags = b[18];
     new_extra = new_secret = new_album = new_money = new_chapter = 0;
     last_look = look_count = 0;
     encounter = 0;
     game_flags &= ~F_LEADING;     /* the horses wait in the yard again */
 }
 
-/* Sous lying about: room, tile x, tile y. Walking over one picks it up. */
-static const uint8_t coin_spot[COIN_COUNT][3] = {
+/* Sous lying about, then the 1913 finds: room, tile x, tile y. Walking
+   over one picks it up; it glints now and then until then. */
+static const uint8_t coin_spot[COIN_COUNT + FIND_COUNT][3] = {
     { ROOM_RUE, 3, 16 },
     { ROOM_PLACE, 18, 16 },
     { ROOM_QUAI, 2, 16 },
     { ROOM_COUR, 1, 16 },
     { ROOM_ALLEMAGNE, 17, 16 },
+    { ROOM_GRENIER, 2, 14 },      /* a celluloid collar under the bed */
+    { ROOM_PLACE, 6, 15 },        /* a lady's hatpin on the cobbles */
+    { ROOM_QUAI, 11, 16 },        /* an omnibus transfer ticket */
+    { ROOM_ALLEMAGNE, 5, 15 },    /* a paper cone of hot chestnuts */
+    { ROOM_BISTRO, 7, 15 },       /* an absinthe spoon under a table */
+    { ROOM_DEPOT, 14, 16 },       /* an oat nosebag */
 };
+
+static uint8_t spot_taken(uint8_t i) {
+    return i < COIN_COUNT ? (coin_flags >> i) & 1 : (find_flags >> (i - COIN_COUNT)) & 1;
+}
 
 uint8_t coin_here(void) BANKED {
     uint8_t i;
-    for (i = 0; i < COIN_COUNT; i++)
-        if (coin_spot[i][0] == cur_room && !(coin_flags & (1 << i))) return i;
+    for (i = 0; i < COIN_COUNT + FIND_COUNT; i++)
+        if (coin_spot[i][0] == cur_room && !spot_taken(i)) return i;
     return 0xFF;
 }
 uint8_t coin_x(uint8_t i) BANKED { return coin_spot[i][1]; }
@@ -89,13 +104,31 @@ static void earn(void) {
 }
 
 uint8_t coin_take(int16_t px, int16_t py) BANKED {
-    uint8_t i = coin_here();
-    if (i == 0xFF || px < 0 || py < 0 || (uint8_t)(px >> 3) != coin_spot[i][1]
-        || (uint8_t)(py >> 3) != coin_spot[i][2]) return 0;
-    coin_flags |= 1 << i;
-    earn();
-    new_money = 0;               /* main shows its own note */
-    return 1;
+    uint8_t i, tx, ty;
+    if (px < 0 || py < 0) return 0;
+    tx = (uint8_t)(px >> 3);
+    ty = (uint8_t)(py >> 3);
+    for (i = 0; i < COIN_COUNT + FIND_COUNT; i++) {
+        if (coin_spot[i][0] != cur_room || spot_taken(i)
+            || tx != coin_spot[i][1] || ty != coin_spot[i][2]) continue;
+        if (i < COIN_COUNT) {
+            coin_flags |= 1 << i;
+            earn();
+            new_money = 0;           /* main shows its own note */
+            last_find = 0;
+        } else {
+            find_flags |= 1 << (i - COIN_COUNT);
+            last_find = ITEM_COLLAR + (i - COIN_COUNT);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+uint8_t find_total(void) BANKED {
+    uint8_t n = 0, c;
+    for (c = find_flags; c; c >>= 1) n += c & 1;
+    return n;
 }
 
 static void extra(uint8_t x) {

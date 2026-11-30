@@ -488,6 +488,82 @@ def sou():
     return outline(g)
 
 
+# ---- 1913 finds: small things hidden around the rooms (they glint).
+def collar():
+    """A detachable stiff collar, white, with its stud (palette 3)."""
+    g = blank()
+    ellipse(g, 12, 18, 10, 7, "o")
+    ellipse(g, 12, 18, 7, 4, ".")
+    rect(g, 9, 9, 15, 16, ".")
+    for y in range(11, 17):
+        g[y][9] = g[y][15] = "o"
+    g[24][12] = "#"
+    g[23][12] = "s"
+    return outline(g)
+
+
+def hatpin():
+    """A long hatpin with a round head (palette 7)."""
+    g = blank()
+    for k in range(20):
+        g[29 - k][4 + k] = "s"
+    ellipse(g, 19, 8, 3, 3, "o")
+    g[7][18] = "s"
+    return outline(g)
+
+
+def transfer():
+    """An omnibus transfer ticket, a little torn (palette 3)."""
+    g = blank()
+    rect(g, 4, 9, 19, 24, "o")
+    for x in range(4, 20, 2):
+        g[24][x] = "."
+    hline(g, 6, 17, 12, "#")
+    hline(g, 6, 13, 15, "#")
+    hline(g, 6, 15, 18, "s")
+    hline(g, 6, 11, 21, "s")
+    ellipse(g, 16, 20, 1.5, 1.5, ".")
+    return outline(g)
+
+
+def chestnuts():
+    """A paper cone of hot chestnuts (palette 4: brown, light paper)."""
+    g = blank()
+    for y in range(12, 30):
+        w = (30 - y) // 2
+        hline(g, 12 - w, 12 + w, y, "s")
+    for cx, cy in ((8, 10), (12, 8), (16, 10), (10, 12), (14, 12)):
+        ellipse(g, cx, cy, 2.6, 2.2, "o")
+        g[cy - 1][cx] = "s"
+    hline(g, 5, 19, 16, "#")
+    return outline(g)
+
+
+def spoon():
+    """An absinthe spoon: flat, full of holes (palette 6)."""
+    g = blank()
+    rect(g, 2, 13, 21, 18, "o")
+    for x in range(5, 19, 3):
+        g[15][x] = g[16][x + 1] = "."
+    hline(g, 2, 21, 13, "s")
+    rect(g, 20, 14, 22, 17, "o")
+    return outline(g)
+
+
+def nosebag():
+    """A canvas nosebag for oats, with its strap (palette 4)."""
+    g = blank()
+    rect(g, 6, 14, 18, 28, "s")
+    ellipse(g, 12, 14, 6, 2, "o")
+    for x in (7, 17):
+        vline(g, x, 4, 14, "o")
+    hline(g, 7, 17, 4, "o")
+    hline(g, 6, 18, 20, "o")
+    for x in range(8, 17, 3):
+        g[24][x] = "#"
+    return outline(g)
+
+
 ICONS = {
     "MIMOSA": ["o.o.o...", ".ooo.o..", "o.oso.o.", ".o.s.o..", "...s....", "...s....", "...s...."],
     "ROSE": ["..oo....", ".o#oo...", ".oo#o...", "..oo....", "...#....", "..##....", "...#...."],
@@ -499,6 +575,12 @@ ICONS = {
     "HORSESHOE": [".#oooo#.", "#oo##oo#", "#o#..#o#", "#o#..#o#", "#o#..#o#", "##....##"],
     "CROISSANT": ["........", "..####..", ".#oooo#.", "#o#oo#o#", "#s####s#", ".#....#."],
     "COIN": ["..####..", ".#oooo#.", "#oo#ooo#", "#o###oo#", "#oo#ooo#", ".#oooo#.", "..####.."],
+    "COLLAR": [".######.", "#oo..oo#", "#o....o#", ".#o..o#.", "..#oo#.."],
+    "HATPIN": [".....oo.", "....#oo.", "...s##..", "..s.....", ".s......", "s......."],
+    "TRANSFER": ["########", "#oooooo#", "#o###oo#", "#oooooo#", "#.#.#.##"],
+    "CHESTNUTS": [".o.o.o..", "#######.", ".sssss..", "..sss...", "...s...."],
+    "SPOON": ["........", "########", "#o.o.oo#", "#.o.o.o#", "########"],
+    "NOSEBAG": ["#.....#.", ".#ooo#..", ".#sss#..", ".#sss#..", ".#####.."],
 }
 
 ITEMS = [
@@ -512,4 +594,10 @@ ITEMS = [
     ("HORSESHOE", horseshoe(), 1),
     ("CROISSANT", croissant(), 7),
     ("COIN", sou(), 7),
+    ("COLLAR", collar(), 3),
+    ("HATPIN", hatpin(), 7),
+    ("TRANSFER", transfer(), 3),
+    ("CHESTNUTS", chestnuts(), 4),
+    ("SPOON", spoon(), 6),
+    ("NOSEBAG", nosebag(), 4),
 ]

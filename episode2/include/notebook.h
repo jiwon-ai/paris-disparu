@@ -27,7 +27,8 @@ void teaser_show(void) BANKED;         /* the next episode */
 void intro_show(uint8_t page) BANKED;  /* explanation after the title, pages 0-2 */
 
 uint16_t ambience_play(uint8_t r) BANKED;   /* a room sound; frames to the next */
-void coin_note(void) BANKED;           /* caption: a coin picked up */
+void coin_note(void) BANKED;           /* caption: a coin or a 1913 find picked up */
+void finds_show(void) BANKED;          /* notebook page: the 1913 finds */
 void bubble_update(uint8_t npc) BANKED; /* speech bubble over NPC npc (NO_BARK: none) */
 extern uint8_t npc_tile[8];            /* VRAM bank-1 tile of each NPC of this room */
 uint8_t pool_tile(uint8_t f) BANKED;   /* VRAM bank-1 tile of sprite f, loaded if needed */

@@ -20,9 +20,13 @@ extern uint8_t carrying;   /* kept for actor.c (half speed); always NO_CRATE */
 #define EV_BAKERY   0xF4   /* repeat the order to the baker */
 #define EV_FIRST    EV_BAKERY   /* lowest EV_*: dialogue ids stay below it */
 
-#define EVENT_SAVE_SIZE 18
+#define EVENT_SAVE_SIZE 19
 #define COIN_COUNT 5
+#define FIND_COUNT 6             /* 1913 finds: small things that glint (spots after the coins) */
 extern uint8_t coin_flags;
+extern uint8_t find_flags;       /* bit i = find i picked up */
+extern uint8_t last_find;        /* ITEM_* of the find just picked up, 0 = a coin */
+uint8_t find_total(void) BANKED;
 uint8_t coin_here(void) BANKED;
 uint8_t coin_x(uint8_t i) BANKED;
 uint8_t coin_y(uint8_t i) BANKED;
