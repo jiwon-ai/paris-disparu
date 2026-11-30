@@ -350,6 +350,8 @@ uint8_t event_talk(uint8_t npc) BANKED {
         return once(NPC_CABBIE, DLG_CABBIE_HELLO, DLG_CABBIE_AGAIN);
     case NPC_DOG:
         return DLG_DOG_HELLO;
+    case NPC_POLICE:
+        return once(NPC_POLICE, DLG_POLICE_HELLO, DLG_POLICE_AGAIN);
 
     case NPC_PATRON:
         if (HAS(F_BREAD)) return DLG_PATRON_AFTER;

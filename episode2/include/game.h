@@ -43,6 +43,7 @@
 #define NPC_HORSE_A     22  /* the two horses being led (walk behind) */
 #define NPC_HORSE_B     23
 #define NPC_TRAMP       24  /* random encounter (unused) */
+#define NPC_POLICE      25  /* a policeman in kepi and cape (Rol photos, 11-1-13) */
 
 /* Chapters: 0 the attic and the street, 1 Saint-Sulpice, 2 the upper deck
    and the river, 3 faubourg Saint-Martin, 4 rue d'Allemagne, 5 the depot. */

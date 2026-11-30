@@ -55,11 +55,13 @@ static const hotspot_t place_hotspots[] = {
 static const npc_def_t eglise_npcs[] = {
     { 140, 104, SPR_DRIVER_0, 1, NPC_HESSE },
     { 96, 124, SPR1_TAXI, 4 | S_BANK1, NPC_AUTO },
+    { 124, 128, SPR1_POLICE, 5 | S_BANK1, NPC_POLICE },
 };
 static const npc_def_t eglise2_npcs[] = {
     { 140, 104, SPR_DRIVER_0, 1, NPC_HESSE },
     { 96, 124, SPR1_TAXI, 4 | S_BANK1, NPC_AUTO },
     { 22, 124, SPR_CONDUCTOR_0, 5, NPC_CONDUCTOR },
+    { 124, 128, SPR1_POLICE, 5 | S_BANK1, NPC_POLICE },
 };
 static const hotspot_t eglise_hotspots[] = {
     {  1, 14, 10, 1, DLG_EG_BUS },

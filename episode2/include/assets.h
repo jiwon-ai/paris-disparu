@@ -180,7 +180,8 @@
 #define SPR1_BAKER 60   /* VRAM bank 1, low tiles */
 #define SPR1_JOURNALIST 64   /* VRAM bank 1, low tiles */
 #define SPR1_DOG 68   /* VRAM bank 1, low tiles */
-#define LOW_TILE_COUNT 72   /* all pool sprites, in ROM */
+#define SPR1_POLICE 72   /* VRAM bank 1, low tiles */
+#define LOW_TILE_COUNT 76   /* all pool sprites, in ROM */
 #define TILE_CHAIR 117
 #define TILE_TABLE 38
 #define PAL_CHAIR 5
@@ -375,6 +376,8 @@ enum {
     DLG_CARTER_HELLO,
     DLG_CARTER_AGAIN,
     DLG_CARTER_AFTER,
+    DLG_POLICE_HELLO,
+    DLG_POLICE_AGAIN,
     DLG_CABBIE_HELLO,
     DLG_CABBIE_AGAIN,
     DLG_SPOOKED,

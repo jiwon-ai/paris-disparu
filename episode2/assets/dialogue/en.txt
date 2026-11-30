@@ -434,6 +434,12 @@ CARTER: Slowly with them. Horses are like poets, they frighten easy.
 [carter_after]
 CARTER: Here. An old shoe of Hercule's. For luck, they say. I say for nails.
 
+[police_hello]
+POLICEMAN: Move along, move along. No, not you. Yes, you. Oh, I don't know any more. It's a funeral and a fair at the same time.
+
+[police_again]
+POLICEMAN: Twenty years in this cape. When the motor buses come, they'll give me a whistle and a nervous twitch.
+
 [cabbie_hello]
 CABBIE: Horses! Ha! Mine eats petrol, sleeps in a shed and never needs a carrot.
 

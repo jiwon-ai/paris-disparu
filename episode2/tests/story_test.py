@@ -435,6 +435,9 @@ tick(60)
 check(has("DRESSED") and room() == H["ROOM_EGLISE2"], "garland: the omnibus is dressed")
 shot("eglise2")
 close_caption()
+talk(124, 128)                                # the policeman in his cape
+c = sym["_cameo_met"]
+check(mem[c + 3] & 0x02, "talked to the policeman")
 look(0, 15, d=1)
 t = talk(140, 104, choice=0)                  # Go: noon bell
 choose_line(int(LINES[0]))

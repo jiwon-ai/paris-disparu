@@ -386,6 +386,24 @@ BOOKSELLER = [   # the bookseller on the parapet: cap, muffler, a book
     ".....##..##.....",
     "....###..###....",
 ]
+POLICE = [   # a Paris policeman (agent): kepi, short cape (pelerine), white baton
+    "................",
+    ".....######.....",
+    ".....#oooo#.....",
+    "....########....",
+    "....#ssssss#....",
+    "....s#ss#ss.....",
+    ".....ssssss.....",
+    ".....#s##s#.....",
+    "..##oooooooo##..",
+    ".#oooooooooooo#.",
+    ".#oooooooooooo#s",
+    "..##oooooooo##s.",
+    "....#oooooo#.s..",
+    "....########....",
+    ".....##..##.....",
+    "....###..###....",
+]
 CARTER = [   # the carter: cap, a blue smock (blouse), a whip
     "..............#.",
     ".............#..",
@@ -695,5 +713,5 @@ BANK1_LOW_SPRITES = [      # the first LOW_FIXED (3) stay loaded; the rest are
     ("POET2", POET2), ("PAINTER", PAINTER), ("PASSENGER", PASSENGER),
     ("BOOKSELLER", BOOKSELLER), ("CARTER", CARTER), ("TAXI", TAXI),
     ("PATRON", PATRON), ("PIANIST", PIANIST), ("BAKER", BAKER),
-    ("JOURNALIST", JOURNALIST), ("DOG", DOG),
+    ("JOURNALIST", JOURNALIST), ("DOG", DOG), ("POLICE", POLICE),
 ]

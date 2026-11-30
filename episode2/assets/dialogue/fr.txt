@@ -431,6 +431,12 @@ LE CHARRETIER : Doucement avec eux. Les chevaux, c'est comme les poètes, ça s'
 [carter_after]
 LE CHARRETIER : Tiens. Un vieux fer d'Hercule. Ça porte bonheur, qu'on dit. Moi je dis : ça porte des clous.
 
+[police_hello]
+L'AGENT : Circulez, circulez. Non, pas vous. Si, vous. Oh, je ne sais plus. C'est un enterrement et une foire en même temps.
+
+[police_again]
+L'AGENT : Vingt ans sous cette pèlerine. Quand les autobus arriveront, on me donnera un sifflet et un tic nerveux.
+
 [cabbie_hello]
 LE CHAUFFEUR : Des chevaux ! Ha ! Le mien boit de l'essence, dort dans un hangar et ne réclame jamais de carotte.
 
