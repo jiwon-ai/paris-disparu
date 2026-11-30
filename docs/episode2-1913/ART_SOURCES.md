@@ -63,8 +63,7 @@
 - 표지(타이틀)는 포스터로 보고 밝은 색(남색 띠, 금색 글자, 붉은 바퀴, 크림색 성당 정면)으로 바꿨다. **이 색들은 근거가 없다**: 사진이 흑백이다. 게임 안 장면은 여전히 흐린 날 회색 톤 그대로다.
 - 말 그림을 다시 그렸다: 얼룩무늬, 갈기와 꼬리 털, 목걸이(황동 hames), 등 패드, 뱃대끈, 끄는 줄, 엉덩이띠, 굴레, 고삐. 형태는 R1, R2, M3의 쌍두마 모습을 참고했고, 마구 색(갈색 가죽, 황동)은 **색 미확인**.
 
-## 말에게 준 크루아상·브리오슈 (2026-11-30)
+## 말 먹이: 각설탕·당근 (2026-11-30, Jiwon 결정)
 
-- 근거: 블로그 Henry et Raymond, "11 janvier 1913 : enterrement ! Dernier voyage de l'omnibus hippomobile parisien" (2015-04-26), https://henryetraymond.wordpress.com/2015/04/26/paris-1900-le-tramway-et-les-chevaux/ 의 문장 « Les chevaux quant à eux sont remerciés chaleureusement avec des croissants frais et des brioches. »
-- 이 문장에는 출처가 따로 달려 있지 않다. 글 전체는 1913년 1월 12일자 Le Journal, Le Matin, Le Petit Journal, Le Petit Parisien을 근거로 든다. **신문 원문은 직접 확인하지 못했다** (Gallica 접속 불가). paris.fr, AMTUIR, RATP "Le Bus des origines à 1965"에는 이 이야기가 없다.
-- 게임: 엔딩 뒤 "실제로 있었던 일" 페이지에 이 사실과 출처(블로그, 2015, 다음 날 신문 바탕)를 그대로 적었다. 차고의 기자 NPC가 "말한테 크루아상이라... 그래도 실을 거요"라고 미리 말한다.
+- 게임에서 말은 비스트로 주인이 준 당근(포토푀용)과 카운터 각설탕을 먹고, 크루아상·브리오슈는 헤세와 주인공이 먹는다.
+- 참고: 블로그 Henry et Raymond(2015)는 "말들이 크루아상과 브리오슈로 감사 인사를 받았다"고 쓰지만, 그 문장에 출처가 없고 1913년 신문 원문은 확인하지 못했다. 근거가 블로그뿐이라 Jiwon이 게임에서는 쓰지 않기로 했다. 당근·각설탕도 그날 실제로 준 것이라는 근거는 없고, 게임 속 설정이다.

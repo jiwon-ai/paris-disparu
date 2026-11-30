@@ -1,6 +1,6 @@
 /* Episode 2 mini-games: the garland (hand Hesse the flower he calls), the
    funeral polka (keep the beat), the bread order (the patron shows it, the
-   baker wants it back), the horses' lunch (throw croissants), and leading
+   baker wants it back), the horses' lunch (throw carrots and sugar), and leading
    two horses past the motor-cabs. Each *_update returns MG_RUNNING until
    MG_SUCCESS / MG_FAIL; every retry is a little easier. */
 #pragma bank 24
@@ -281,8 +281,8 @@ uint8_t bakery_update(void) BANKED {
 
 /* ------------------------------------------------------------ the lunch
    Bijou and Pompon walk to and fro; Left/Right moves the poet, A throws a
-   croissant up; a horse under it when it comes down eats it. Eight
-   croissants, nobody loses. Croissant on OAM 16-17, horses on 24-27. */
+   carrot or a sugar lump up; a horse under it when it comes down eats it.
+   Eight throws, nobody loses. Treat on OAM 16-17, horses on 24-27. */
 #define FE_Y 70
 static int16_t fe_fx, fe_fy;
 static int8_t fe_vy;
@@ -346,7 +346,8 @@ uint8_t feed_update(void) BANKED {
             hide_oam(16, 17);
             if (!fe_left) fe_end = 90;
         } else {
-            sprite16(16, fe_fx, fe_fy, SPR_CROISSANT, 7);
+            if (fe_left & 1) sprite16(16, fe_fx, fe_fy, SPR_SUGAR, 3);
+            else sprite16(16, fe_fx, fe_fy, SPR_CARROT, 7);
         }
     }
     return MG_RUNNING;

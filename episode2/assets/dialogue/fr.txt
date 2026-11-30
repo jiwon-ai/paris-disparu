@@ -420,7 +420,7 @@ LE CHARRETIER : Doucement avec eux. Les chevaux, c'est comme les poètes, ça s'
 LE CHARRETIER : Tiens. Un vieux fer d'Hercule. Ça porte bonheur, qu'on dit. Moi je dis : ça porte des clous.
 
 [cabbie_hello]
-LE CHAUFFEUR : Des chevaux ! Ha ! Le mien boit de l'essence, dort dans un hangar et ne réclame jamais de croissant.
+LE CHAUFFEUR : Des chevaux ! Ha ! Le mien boit de l'essence, dort dans un hangar et ne réclame jamais de carotte.
 
 [cabbie_again]
 LE CHAUFFEUR : Pouet-pouet ! Place, les mangeurs d'avoine !
@@ -435,7 +435,7 @@ Le petit chien court à côté des chevaux, aboie, remue la queue, très importa
 [patron_hello]
 LE PATRON : Entrez, entrez ! La moitié de l'enterrement est déjà à mon comptoir !
 
-Mais les chevaux. Pauvres bêtes. Ils tirent depuis midi le ventre vide.
+Et ce pauvre Hesse. Il conduit depuis midi le ventre vide. Les chevaux aussi.
 
 [patron_order]
 LE PATRON : Va à côté, chez la boulangère. Dis-lui ce que je veux, dans cet ordre. Regarde !
@@ -447,22 +447,22 @@ LE PATRON : Compris ? Dis-lui exactement ça. Elle est très pointilleuse.
 LE PATRON : La boulangère, à côté ! La commande, exactement !
 
 [patron_after]
-LE PATRON : Des croissants pour les chevaux ! Ça va finir dans le journal. « Un bistrotier au grand cœur. »
+LE PATRON : Les croissants, c'est pour toi et Hesse. Et pour les chevaux : des carottes de mon pot-au-feu et du sucre du comptoir. File, avant que je m'attendrisse.
 
 [baker_hello]
 LA BOULANGÈRE : Oui ? Qu'est-ce qu'il veut ? Et dans quel ordre ? Je suis très pointilleuse.
 
 [baker_noorder]
-LA BOULANGÈRE : Croissants, brioches ? Pour qui ? Je ne sers pas les chevaux sans commande.
+LA BOULANGÈRE : Croissants, brioches ? Combien ? Dans quel ordre ? Je ne cuis pas au hasard.
 
 [bakery_win]
-LA BOULANGÈRE : C'est exactement ça ! Tout chauds sortis du four. Dis-lui que c'est offert, pour les chevaux.
+LA BOULANGÈRE : C'est exactement ça ! Tout chauds sortis du four. Dis-lui que c'est offert, pour le cocher.
 
 [bakery_lose]
 LA BOULANGÈRE : Ce n'est pas ce qu'il a dit, j'en mettrais mon four à couper. Retourne lui demander.
 
 [baker_after]
-LA BOULANGÈRE : Des croissants pour des chevaux. Et quoi encore ? De la brioche pour les automobiles ?
+LA BOULANGÈRE : De la brioche pour un enterrement. Ma mère en aurait pleuré. Puis elle en aurait mangé deux.
 
 [velvet_hello]
 L'HOMME EN VELOURS : Chut. Je joue pour les chevaux.
@@ -479,13 +479,13 @@ L'HOMME EN VELOURS : N'applaudissez pas. Ça m'encourage.
 HESSE : Un verre, et puis le dernier bout. Les belles ont faim. Moi aussi.
 
 [hesse_go4]
-HESSE : Prêt, petit ? Les belles sentent les croissants d'ici.
+HESSE : Prêt, petit ? Les belles sentent les carottes d'ici.
 ? Allons | Attends
 
 [bread_back]
-Tu sors avec les sacs tout chauds. Toute la rue sent le beurre.
+Tu sors avec les sacs tout chauds. Croissants et brioches pour les hommes, carottes et sucre pour les chevaux. Toute la rue sent le beurre.
 
-HESSE : Des croissants ? Pour mes belles ? Monte, petit. Dernier bout !
+HESSE : Du sucre ? Pour mes belles ? Et une brioche pour moi ? Monte, petit. Dernier bout !
 ? Allons | Attends
 
 # ---------------------------------------------------------------- chapter 5: the depot
@@ -494,15 +494,17 @@ HESSE : Nous y voilà. À la maison.
 
 Trente-six ans. Tu sais ce qui va me manquer ? Leur souffle le matin. C'est tout.
 
-Donne-leur leurs croissants, petit. Tu l'as mérité. Elles, encore plus.
+Donne-leur leurs carottes et leur sucre, petit. Tu l'as mérité. Elles, encore plus.
 ? Nourrir | Attends
 
 [hesse_feed]
-HESSE : Vas-y, les croissants. Bijou d'abord, elle boude.
+HESSE : Vas-y, les carottes et le sucre. Bijou d'abord, elle boude.
 ? Nourrir | Attends
 
 [feed_done]
-HESSE : Regarde-les. Pompon a des miettes sur le nez.
+HESSE : Regarde-les. Pompon a du sucre sur le nez.
+
+À nous les croissants, maintenant. Encore tièdes. Un enterrement, ça creuse.
 
 Bon. Lis-nous ton poème, alors, le poète. C'est ce que tu griffonnes depuis ce matin, non ?
 
@@ -516,8 +518,6 @@ LE CHRONIQUEUR : Les bêtes savent quand quelque chose finit. Les gens font semb
 
 [columnist_again]
 LE CHRONIQUEUR : Je regarde toujours les bêtes d'abord. Les gens peuvent attendre.
-
-Des croissants pour des chevaux. Mon rédacteur va croire que j'invente. Je l'imprime quand même.
 
 [auto_depot]
 L'HOMME DE L'AUTO : Un triomphe ! Demain, des autobus sur la ligne. L'avenir, jeune homme, l'avenir !
@@ -564,4 +564,4 @@ LE CHARRETIER : Hesse t'envoie ?
 LE PATRON : Entre donc !
 
 [bark_hesse_feed]
-HESSE : Les croissants !
+HESSE : Le sucre !

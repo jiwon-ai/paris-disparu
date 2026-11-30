@@ -423,7 +423,7 @@ CARTER: Slowly with them. Horses are like poets, they frighten easy.
 CARTER: Here. An old shoe of Hercule's. For luck, they say. I say for nails.
 
 [cabbie_hello]
-CABBIE: Horses! Ha! Mine eats petrol, sleeps in a shed and never needs a croissant.
+CABBIE: Horses! Ha! Mine eats petrol, sleeps in a shed and never needs a carrot.
 
 [cabbie_again]
 CABBIE: Pomp-pomp! Out of the way, oat-eaters!
@@ -438,7 +438,7 @@ The little dog runs beside the horses, barking, wagging, very important. It has 
 [patron_hello]
 PATRON: Come in, come in! Half the funeral's at my bar already!
 
-The horses, though. Poor beasts. Pulling since noon on an empty stomach.
+And Hesse, poor man. Driving since noon on an empty stomach. The horses too.
 
 [patron_order]
 PATRON: Go next door to the baker. Tell her what I want, in this order. Look!
@@ -450,22 +450,22 @@ PATRON: Got it? Tell her exactly that. She's very particular.
 PATRON: The baker, next door! The order, exactly!
 
 [patron_after]
-PATRON: Croissants for the horses! That'll be in the papers. "Bistro owner, sensitive soul."
+PATRON: Croissants for you and Hesse. And for the horses: carrots from my pot-au-feu and sugar from the bar. Go on, before I get sentimental.
 
 [baker_hello]
 BAKER: Yes? What does he want? And in which order? I'm very particular.
 
 [baker_noorder]
-BAKER: Croissants, brioches? For whom? I don't serve horses without an order.
+BAKER: Croissants, brioches? How many? In which order? I don't bake by guesswork.
 
 [bakery_win]
-BAKER: Exactly right! Warm from the oven. Tell him it's on the house, for the horses.
+BAKER: Exactly right! Warm from the oven. Tell him it's on the house, for the coachman.
 
 [bakery_lose]
 BAKER: That's not what he said, I'd bet my oven on it. Go and ask him again.
 
 [baker_after]
-BAKER: Horses with croissants. Whatever next? Motorcars with brioche?
+BAKER: Brioche for a funeral. My mother would have cried. Then eaten two.
 
 [velvet_hello]
 MAN IN VELVET: Shh. I am playing for the horses.
@@ -482,13 +482,13 @@ MAN IN VELVET: Do not applaud. It encourages me.
 HESSE: One glass, then the last stretch. The girls are hungry. So am I.
 
 [hesse_go4]
-HESSE: Ready, lad? The girls can smell the croissants from here.
+HESSE: Ready, lad? The girls can smell the carrots from here.
 ? Go | Wait
 
 [bread_back]
-You carry the warm bags out. The whole street smells of butter.
+You carry the warm bags out. Croissants and brioches for the men, carrots and sugar for the horses. The whole street smells of butter.
 
-HESSE: Croissants? For my girls? Climb up, lad. Last stretch!
+HESSE: Sugar? For my girls? And a brioche for me? Climb up, lad. Last stretch!
 ? Go | Wait
 
 # ---------------------------------------------------------------- chapter 5: the depot
@@ -497,15 +497,17 @@ HESSE: Here we are. Home.
 
 Thirty-six years. You know what I'll miss? Their breathing in the morning. That's all.
 
-Give them their croissants, lad. You've earned it. They've earned it more.
+Give them their carrots and sugar, lad. You've earned it. They've earned it more.
 ? Feed | Wait
 
 [hesse_feed]
-HESSE: Go on, the croissants. Bijou first, she sulks.
+HESSE: Go on, the carrots and the sugar. Bijou first, she sulks.
 ? Feed | Wait
 
 [feed_done]
-HESSE: Look at them. Pompon's got crumbs on her nose.
+HESSE: Look at them. Pompon's got sugar on her nose.
+
+Now a croissant for us. Still warm. Funerals make a man hungry.
 
 Well. Read us your poem then, poet. That's what you've been scribbling all day, isn't it?
 
@@ -519,8 +521,6 @@ COLUMNIST: Animals know when something ends. People pretend not to. Look at Bijo
 
 [columnist_again]
 COLUMNIST: I always look at the animals first. People can wait.
-
-Croissants for horses. My editor will say I made it up. I'm printing it anyway.
 
 [auto_depot]
 L'AUTO MAN: A triumph! Tomorrow, motor buses on the route. The future, young man, the future!
@@ -567,4 +567,4 @@ CARTER: You from Hesse?
 PATRON: In you come!
 
 [bark_hesse_feed]
-HESSE: The croissants, lad!
+HESSE: The sugar, lad!

@@ -22,7 +22,6 @@ void chapter_caption(void) BANKED;     /* caption: chapter title and goal (not b
 void poem_final(void) BANKED;          /* the finished poem (not blocking) */
 void ending_show(void) BANKED;         /* the depot hears it: one of three endings */
 void epilogue_show(void) BANKED;       /* Sunday 12 January 1913 */
-void fact_show(void) BANKED;           /* the real horses' croissants, with the source */
 void end_show(void) BANKED;            /* the score */
 void teaser_show(void) BANKED;         /* the next episode */
 void intro_show(uint8_t page) BANKED;  /* explanation after the title, pages 0-2 */
