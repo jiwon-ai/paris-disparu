@@ -14,9 +14,9 @@ from scenes import Painter, scene, TEXT_PAL, LAMP_PAL
 
 # ---------------------------------------------------------------- colours
 # 5-bit CGB RGB. A grey January noon.
-SKY0, SKY1, SKY2, SKY3 = (15, 17, 21), (19, 21, 24), (23, 24, 26), (27, 27, 28)
+SKY0, SKY1, SKY2, SKY3 = (21, 22, 24), (23, 24, 25), (26, 26, 27), (28, 28, 28)   # white overcast (Rol photos, 11-1-13)
 INK = (3, 3, 5)
-STONE0, STONE1, STONE2, STONE3 = (9, 9, 10), (15, 14, 13), (21, 19, 16), (26, 24, 20)
+STONE0, STONE1, STONE2, STONE3 = (8, 8, 9), (13, 13, 14), (19, 19, 18), (24, 24, 22)   # grey limestone
 SLATE0, SLATE1, SLATE2 = (6, 7, 10), (10, 12, 16), (15, 17, 21)
 WET0, WET1, WET2, WET3 = (5, 5, 7), (10, 10, 12), (14, 14, 16), (20, 21, 23)
 TREE0, TREE1 = (5, 4, 4), (9, 8, 7)
@@ -26,8 +26,8 @@ CREAM = (28, 26, 21)
 RED0, RED1, RED2 = (11, 2, 3), (20, 4, 5), (28, 9, 9)
 MIMOSA0, MIMOSA1 = (24, 19, 2), (31, 28, 6)
 VIOLET0, VIOLET1 = (10, 5, 16), (17, 10, 24)
-HORSE0, HORSE1, HORSE2 = (10, 10, 12), (18, 18, 19), (26, 26, 26)   # grey horses
-BODY0, BODY1, BODY2 = (6, 5, 5), (12, 9, 7), (19, 14, 10)            # omnibus body
+HORSE0, HORSE1, HORSE2 = (12, 12, 13), (20, 20, 20), (27, 27, 26)   # dapple-grey Percherons (photos)
+BODY0, BODY1, BODY2 = (4, 4, 5), (7, 7, 8), (17, 15, 13)             # omnibus body: dark varnish (photos)
 GLASS0, GLASS1 = (8, 10, 13), (16, 19, 23)
 WATER0, WATER1, WATER2 = (8, 7, 5), (13, 11, 8), (18, 16, 12)        # the Seine, high and brown
 WARM0, WARM1, WARM2, WARM3 = (6, 3, 2), (13, 8, 4), (22, 15, 7), (30, 24, 12)   # indoor lamp light
@@ -39,14 +39,17 @@ DAY_LAMP = LAMP_PAL
 
 
 def sky(p, y1, seed=1):
-    """A low grey sky with soft cloud bands."""
-    p.dither(0, 0, 159, y1 // 2, SKY0, SKY1)
-    p.dither(0, y1 // 2 + 1, 159, y1, SKY1, SKY2)
-    r = random.Random(seed)
-    for _ in range(5):
-        x, y = r.randrange(-20, 150), r.randrange(2, max(3, y1 - 10))
-        p.ellipse(x, y, x + r.randrange(24, 50), y + r.randrange(4, 8), SKY2)
-        p.ellipse(x + 6, y + 1, x + r.randrange(16, 30), y + 4, SKY3)
+    """A flat white January overcast, a little brighter low down (in all the
+    11-1-13 press photos the sky is a uniform pale haze, no clouds)."""
+    p.dither(0, 0, 159, y1, SKY1, SKY3)
+
+
+def mist(p, x0, y0, x1, y1):
+    """Distance fading into the haze: lighten what is already drawn."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if (x + y) % 2 == 0:
+                p.dot(x, y, SKY2)
 
 
 def rain(p, x0, y0, x1, y1, c, seed=5, n=40):
@@ -109,6 +112,34 @@ def facade(p, x0, x1, top, bottom, seed, wall=STONE2, shop=None, floors=4, balco
             p.rect(x + 3, shop_y + 7, x + 12, shop_y + 9, GLASS1)
 
 
+def old_houses(p, x0, x1, top, bottom, seed):
+    """A row of older, pre-Haussmann houses: plastered fronts of different
+    tints, tall narrow windows with folded shutters, no balconies, chimney
+    pots, shop fronts at street level (rue Saint-Martin, 11-1-13 photos)."""
+    shop_y = bottom - 26
+    top = (top // 8) * 8
+    for n, x in enumerate(range(x0, x1 + 1, 40)):           # houses 40 px wide
+        wall = STONE3 if n % 2 else STONE2
+        h = top + (8 if n % 2 else 0)
+        p.rect(x, h, x + 39, shop_y, wall)
+        p.rect(x, h - 2, x + 39, h - 1, SLATE1)              # roof edge
+        p.rect(x + 28, h - 8, x + 33, h - 3, STONE1)         # chimney
+        p.rect(x + 29, h - 9, x + 30, h - 8, WOOD1)          # chimney pots
+        for wy in range(h + 4, shop_y - 12, 14):
+            for wx in range(x + 8, x + 33, 8):
+                p.rect(wx + 1, wy, wx + 2, wy + 9, STONE1)   # shutters, folded back
+                p.rect(wx + 3, wy, wx + 5, wy + 9, GLASS0)
+                p.rect(wx + 3, wy, wx + 3, wy + 9, INK)
+                p.rect(wx + 6, wy, wx + 6, wy + 9, STONE1)
+            p.rect(x, wy + 11, x + 39, wy + 11, STONE1)      # sill course
+        p.rect(x, h, x, shop_y, STONE1)                      # party wall
+    p.rect(x0, shop_y, x1, bottom, WOOD0)                       # shop fronts
+    p.rect(x0, shop_y, x1, shop_y + 2, INK)
+    for sx in range(x0 + 4, x1 - 8, 16):
+        p.rect(sx, shop_y + 6, sx + 10, bottom - 2, GLASS0)
+        p.rect(sx + 1, shop_y + 7, sx + 9, shop_y + 8, GLASS1)
+
+
 def gaslamp(p, x, top, bottom):
     """A Paris lantern on a cast-iron post (unlit by day)."""
     p.rect(x, top + 8, x + 1, bottom, LAMP_PAL[1])
@@ -145,46 +176,11 @@ def morris(p, x, y):
     p.ellipse(x - 1, y, x + 12, y + 10, GREEN0)
     p.ellipse(x + 3, y - 3, x + 8, y + 2, GREEN1)
     p.rect(x - 1, y + 9, x + 12, y + 10, GREEN0)
-    for py, c in ((y + 13, CREAM), (y + 25, RED1), (y + 35, MIMOSA0)):
+    for py, c in ((y + 13, CREAM), (y + 25, CREAM), (y + 35, CREAM)):
         p.rect(x + 2, py, x + 9, py + 8, c)
         p.rect(x + 3, py + 2, x + 8, py + 2, INK)
         p.rect(x + 3, py + 5, x + 6, py + 5, INK)
     p.rect(x - 1, y + 45, x + 12, y + 47, GREEN0)
-
-
-HORSE = [   # 40x31, facing right; k ink, d dark, m mid, l light grey
-    "................................kk......",
-    "...............................kmk......",
-    "..............................kmmkk.....",
-    "............................kkmmmmmk....",
-    "..........................kkdmmmmlmmk...",
-    ".........................kddmmmmmkmmmk..",
-    "........................kdddmmmmmmmmmmk.",
-    ".......................kdddmmmmmmmmmmmmk",
-    "......................kdddmmmmkkmmmmmmmk",
-    "...........kkkkkkkkkkkddddmmmk..kmmmmddk",
-    ".........kkllllllllllldddmmmk....kdddddk",
-    "........klllllllllllllldmmmmk.....kkkkk.",
-    ".......kllllllmmmmlmmmmmmmmmmk..........",
-    "......klllllmmmmmmmmmmlmmmmmmmk.........",
-    ".....kdllllmmmlmmmmmmmmmmmmmmmk.........",
-    "....kddlllmmmmmmmmmlmmmmmmmmmmmk........",
-    "...kdkdllmmmmmmmmmmmmmmmmmlmmmmk........",
-    "...kdkdmmmmmmmmmmmmmmmmmmmmmmmmk........",
-    "..kdk.kdmmmmmmmmmmmmmmmmmmmmmmdk........",
-    "..kdk.kddmmmmmmmmmmmmmmmmmmmmddk........",
-    "..kk...kddmmmmmmmmmmmmmmmmmmmddk........",
-    "........kddmmkdk.kkkkkkkkkdkdmmdk.......",
-    "........kdmmkkdk.........kdkkdmmk.......",
-    "........kdmmk.kdk........kdk.kdmmk......",
-    ".......kddmk..kdk........kdk..kdmk......",
-    ".......kdmmk..kdk........kdk..kdmk......",
-    ".......kdmmk..kdk.......kddk..kdmk......",
-    ".......kdmmk..kddk......kddk..kdmk......",
-    "......klllllk.kdddk....kdddk.klllllk....",
-    "......kllllllkkddddk...kddddkkllllllk...",
-    "......kkkkkkkk.kkkkk...kkkkk.kkkkkkkk...",
-]
 
 
 def bitmap(p, x, y, rows, cmap, face=1):
@@ -195,111 +191,265 @@ def bitmap(p, x, y, rows, cmap, face=1):
                 p.dot(x + (dx if face > 0 else w - 1 - dx), y + dy, cmap[ch])
 
 
+# 3x5 capitals for painted signs (shop fascias, the omnibus boards).
+FONT3 = {
+    "A": ["010", "101", "111", "101", "101"], "B": ["110", "101", "110", "101", "110"],
+    "C": ["011", "100", "100", "100", "011"], "D": ["110", "101", "101", "101", "110"],
+    "E": ["111", "100", "110", "100", "111"], "F": ["111", "100", "110", "100", "100"],
+    "G": ["011", "100", "101", "101", "011"], "H": ["101", "101", "111", "101", "101"],
+    "I": ["111", "010", "010", "010", "111"], "L": ["100", "100", "100", "100", "111"],
+    "M": ["101", "111", "111", "101", "101"], "N": ["101", "111", "111", "111", "101"],
+    "O": ["010", "101", "101", "101", "010"], "P": ["110", "101", "110", "100", "100"],
+    "Q": ["010", "101", "101", "111", "011"], "R": ["110", "101", "110", "101", "101"],
+    "S": ["011", "100", "010", "001", "110"], "T": ["111", "010", "010", "010", "010"],
+    "U": ["101", "101", "101", "101", "111"], "V": ["101", "101", "101", "101", "010"],
+    "X": ["101", "101", "010", "101", "101"], "Y": ["101", "101", "010", "010", "010"],
+    "Z": ["111", "001", "010", "100", "111"], "'": ["010", "010", "000", "000", "000"],
+    "-": ["000", "000", "111", "000", "000"], " ": ["000"] * 5,
+}
+
+
+def sign_text(p, x, y, text, c):
+    """Painted capitals, 4 px a letter (shop signs of the 11-1-13 photos:
+    POMPES FUNEBRES, COURONNES, RESTAURANT on rue Saint-Martin)."""
+    for ch in text:
+        for ry, row in enumerate(FONT3[ch]):
+            for rx, v in enumerate(row):
+                if v == "1":
+                    p.dot(x + rx, y + ry, c)
+        x += 4
+    return x
+
+
+def sign_board(p, x0, y0, text, bg=None, fg=INK):
+    """A fascia board just big enough for its text (TEXT_PAL colours)."""
+    w = len(text) * 4 + 3
+    p.rect(x0, y0, x0 + w, y0 + 8, bg or TEXT_PAL[0])
+    p.box(x0, y0, x0 + w, y0 + 8, fg)
+    sign_text(p, x0 + 2, y0 + 2, text, fg)
+    return x0 + w
+
+
+def _blob(p, shapes, outline=True):
+    """Draw ('e'llipse | 'p'olygon | 'r'ect, colour, coords) shapes; with
+    outline, an ink silhouette 1 px larger first, so the figure reads."""
+    if outline:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            for kind, _c, pts in shapes:
+                if kind == "e":
+                    x0, y0, x1, y1 = pts
+                    p.ellipse(x0 + dx, y0 + dy, x1 + dx, y1 + dy, INK)
+                elif kind == "r":
+                    x0, y0, x1, y1 = pts
+                    p.rect(x0 + dx, y0 + dy, x1 + dx, y1 + dy, INK)
+                else:
+                    p.poly([(a + dx, b + dy) for a, b in pts], INK)
+    for kind, c, pts in shapes:
+        if kind == "e":
+            p.ellipse(*pts, c)
+        elif kind == "r":
+            p.rect(*pts, c)
+        else:
+            p.poly(pts, c)
+
+
+HORSE_BM = [
+    "....................................kmmmk.......",
+    "...................................kkmmmmk......",
+    "..................................kmmmmmmk......",
+    "................................kkmmmmmmmmk.....",
+    "...............................kmmmmmmmkmmmk....",
+    "..............................kmmmmmmmmmmmmk....",
+    ".............................kmmmmmmmmmmmmmmk...",
+    ".........kkkkkkk..........kkkkmmmmmmmmmmmmmmmk..",
+    ".......kkmmmmmmmkkkkkkkkkkmmmmmmmmmmmmmmmmmmmk..",
+    "....k.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.",
+    "...kdkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk",
+    "..kddmmmmmmmmlmmmmmmmmmmmmmlmmmlmmmmmmmmmmmmmmmk",
+    ".kddddmmmmmmmmmmmmmmmmmmmmmmllmmmmmmmmmkmmmmmmmm",
+    ".kddddmmmmmmmmmlmmmmmmmmmmmmlmmmmmmmmmmkkmmmmmmm",
+    ".kddddmmmmmmmmmmmmmmmmmmmlmmmmmmmmmmmmmkkmmmmmmm",
+    ".kddddmmmmmmmmmmmmmmmmmlmmmmmmmmmmmmmmk..kmmmmdm",
+    "kddddmmmmmmmlmmmmmmmmmmmmmmmmmmmmmmmmmk..kdmdmdk",
+    "kddddmmmmmmmmmmmmmmmmmmllmmmmmmmmmmmmdk...kdddk.",
+    "kddddmmmmmmmmmlmmmmmmmmmmmmlmmmmmmmmmk.....kkk..",
+    "kddddmmmmmmmmmmlmmmmmmmmmlmmmmmmmmmmmk..........",
+    "kdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk..........",
+    "kddddkdmmmmmmmmmmmddddddddmmmmmmmmmmmk..........",
+    "kddddkkdmmmmmmmmddkkkkkkkkdddddmmmmmmk..........",
+    "kdddk..kmmmmmmddkkdk.....kkkkkkmmmmmmk..........",
+    "kdddk..kdmmmmmkkdddk.....kddddkmmmmmmk..........",
+    "kdddk...kmmmmmkddddk.....kddddkdmmmmdk..........",
+    "kdddk...kmmmmmkddddk......kdddkkmmmmk...........",
+    "kdddk...kmmmmdkddddk......kdddkkmmmmk...........",
+    ".kkk....kmmmmkkddddk......kdddkkmmmmk...........",
+    "........kmmmmkkdddk.......kdddkkmmmmk...........",
+    "........kmmmmkkdddk.......kdddkkmmmmk...........",
+    "........kmmmmkkdddk.......kdddkkmmmmk...........",
+    ".......kllllllkmmmmk.....kmmmmkllllllk..........",
+    ".......kllllllkmmmmk.....kmmmmkllllllk..........",
+    ".......kllllllkmmmmk.....kmmmmkllllllk..........",
+    "........kkkkkkkkkkk.......kkkkkkkkkkk...........",
+]
+
+
 def horse(p, x, y, face=1, c=(HORSE0, HORSE1, HORSE2), deco=None):
-    """A heavy grey draught horse (40x31) seen from the side, facing right
-    (face=1) or left (-1); (x, y) = top-left. Collar and traces on top."""
+    """A heavy dapple-grey Percheron (48x36), side view, facing right
+    (face=1) or left (-1); (x, y) = top-left, hooves on y + 35. After the
+    11-1-13 photos: deep body, thick arched neck, broad head with blinkers,
+    a dark collar, white feathered fetlocks over big hooves."""
     c0, c1, c2 = c
-    bitmap(p, x, y, HORSE, {"k": INK, "d": c0, "m": c1, "l": c2}, face)
+    bitmap(p, x, y, HORSE_BM, {"k": INK, "d": c0, "m": c1, "l": c2}, face)
 
     def X(dx):
-        return x + dx if face > 0 else x + 39 - dx
-    for k in range(9):                                     # the collar
-        p.dot(X(24 + k // 3), y + 10 + k, INK)
-        p.dot(X(25 + k // 3), y + 10 + k, WOOD0)
-    p.line([(X(26), y + 15), (X(2), y + 15)], INK)         # trace
-    p.line([(X(36), y + 7), (X(24), y + 4)], INK)          # rein
-    if deco:                                               # flowers on the collar
+        return x + dx if face > 0 else x + 47 - dx
+    p.line([(X(30), y + 6), (X(36), y + 1)], c0, 2)               # mane on the crest
+    p.line([(X(39), y + 6), (X(42), y + 11)], c0)                 # cheek
+    p.rect(min(X(38), X(40)), y + 3, max(X(38), X(40)), y + 4, INK)   # blinker
+    for k in range(13):                                           # collar, leaning forward
+        cx = 31 + k // 3
+        p.dot(X(cx), y + 6 + k, INK)
+        p.dot(X(cx + 1), y + 6 + k, WOOD0)
+        p.dot(X(cx + 2), y + 6 + k, INK)
+    p.line([(X(31), y + 14), (X(4), y + 14)], INK)                # trace
+    p.line([(X(20), y + 9), (X(20), y + 21)], INK)                # belly band
+    p.line([(X(45), y + 14), (X(33), y + 6)], INK)                # rein
+    if deco:                                                      # flowers on the collar
         for k, col in enumerate(deco):
-            fx, fy = X(26 + k), y + 10 + k * 3
+            fx, fy = X(33 + k), y + 8 + k * 4
             p.ellipse(fx - 1, fy - 1, fx + 1, fy + 1, col)
 
 
-def pair(p, x, y, face=1, deco=None):
-    """Two horses abreast, seen from the side: the far one a little behind."""
-    horse(p, x + 4 * face, y - 2, face, c=(INK, HORSE0, HORSE1))
-    horse(p, x, y, face, deco=deco)
+def pair(p, x, y, face=1, deco=None, dark=False):
+    """Two horses abreast on the pole, side view: the far one a little behind
+    and darker. dark: a pair of dark horses (the leaders on rue Saint-Martin,
+    Meurisse 33455)."""
+    near = (BODY0, BODY1, BODY2) if dark else (HORSE0, HORSE1, HORSE2)
+    far = (INK, BODY0, BODY1) if dark else (INK, HORSE0, HORSE1)
+    horse(p, x + 4 * face, y - 2, face, c=far)
+    horse(p, x, y, face, c=near, deco=deco)
 
 
 def omnibus(p, x, y, deco=False, horses=2):
-    """A two-horse Paris omnibus with its upper deck (impériale), seen from
-    the side, facing right; about 100x56. Body colour kept neutral (the real
-    livery is not sourced: RESEARCH 7.3). (x, y) = top-left of the deck rail."""
-    # impériale: rail and passengers' heads
-    p.rect(x + 2, y, x + 64, y + 1, INK)
-    for rx in range(x + 2, x + 65, 4):
-        p.rect(rx, y, rx, y + 8, INK)
-    p.rect(x + 2, y + 8, x + 64, y + 9, INK)
-    if deco:                                         # the banner along the rail
-        p.rect(x + 8, y + 1, x + 58, y + 7, CREAM)
-        p.rect(x + 8, y + 1, x + 58, y + 1, RED1)
-        p.rect(x + 8, y + 7, x + 58, y + 7, RED1)
-        # "MERCI" in 3x5 capitals
-        letters = {"M": ["101", "111", "111", "101", "101"], "E": ["111", "100", "110", "100", "111"],
-                   "R": ["110", "101", "110", "101", "101"], "C": ["011", "100", "100", "100", "011"],
-                   "I": ["111", "010", "010", "010", "111"]}
-        lx = x + 22
-        for ch in "MERCI":
-            for ry, row in enumerate(letters[ch]):
-                for rx, v in enumerate(row):
-                    if v == "1":
-                        p.dot(lx + rx, y + 2 + ry, INK)
-            lx += 5
-        for fx in range(x + 4, x + 64, 6):           # mimosa along the rail
-            p.ellipse(fx, y - 3, fx + 3, y, MIMOSA1)
-    # body
-    p.rect(x, y + 10, x + 66, y + 40, BODY1)
-    p.rect(x, y + 10, x + 66, y + 12, BODY2)
-    p.rect(x, y + 38, x + 66, y + 40, BODY0)
-    for wx in range(x + 4, x + 60, 11):              # side windows
-        p.rect(wx, y + 15, wx + 8, y + 27, BODY2)
-        p.rect(wx + 1, y + 16, wx + 7, y + 26, GLASS0)
-        p.rect(wx + 1, y + 16, wx + 2, y + 21, GLASS1)
-    p.rect(x + 3, y + 30, x + 63, y + 35, BODY0)     # name board
-    p.rect(x + 5, y + 31, x + 61, y + 34, CREAM)
-    p.rect(x + 8, y + 32, x + 28, y + 32, INK)       # (lettering suggested, not spelled)
-    p.rect(x + 34, y + 32, x + 58, y + 32, INK)
-    # rear platform and the spiral stair to the deck (left end)
-    p.rect(x - 8, y + 26, x - 1, y + 42, BODY0)
-    p.rect(x - 9, y + 41, x, y + 42, INK)
-    for k in range(5):
-        p.rect(x - 7 + (k % 2) * 3, y + 4 + k * 5, x - 3 + (k % 2) * 3, y + 5 + k * 5, INK)
-    p.rect(x - 6, y + 2, x - 5, y + 28, INK)
-    # wheels: small at the front, big at the back
-    for cx, rr in ((x + 10, 10), (x + 55, 7)):
-        p.ellipse(cx - rr, y + 42 - rr, cx + rr, y + 42 + rr, INK)
-        p.ellipse(cx - rr + 2, y + 44 - rr, cx + rr - 2, y + 40 + rr, WOOD1)
-        for a in range(0, 8):
-            import math
-            p.line([(cx, y + 42), (cx + math.cos(a * 0.785) * (rr - 1), y + 42 + math.sin(a * 0.785) * (rr - 1))], INK)
-        p.ellipse(cx - 1, y + 41, cx + 1, y + 43, INK)
-    # the driver's high seat at the front, and the shaft to the horses
-    p.rect(x + 64, y + 4, x + 72, y + 12, BODY0)
-    p.rect(x + 66, y + 12, x + 68, y + 30, INK)
-    p.line([(x + 66, y + 34), (x + 90, y + 36)], INK, 2)
-    flowers = (MIMOSA1, RED2, VIOLET1) if deco else None
-    if horses >= 2:
-        pair(p, x + 70, y + 20, 1, deco=flowers)
+    """The CGO horse omnibus with its impériale, side view facing right,
+    after the Rol and Meurisse photos of 11-1-13 (RESEARCH 8): a dark
+    varnished box with a light lettering band under the deck, a huge rear
+    wheel and a small front one, the open rear platform with its iron spiral
+    stair, the destination plate at the stair head, men standing on the
+    deck, the driver's high seat at the front, two grey horses on a pole.
+    Dressed (deco): big laurel wreaths at the front corners with mimosa and
+    roses, and the placard on the deck - a horse's head in a laurel crown
+    and MERCI. (x, y) = top-left of the deck rail; wheels rest on y + 52."""
+    import math
+    # Body features repeat every 8 px (x should be a multiple of 8) so the
+    # picture fits the 128-tile budget of a room.
+    # --- passengers standing on the deck (bowlers, caps, one top hat)
+    for k, hx in enumerate(range(x + 4, x + 60, 8)):
+        hy = y - 6 + (k % 2)
+        p.rect(hx - 2, hy + 4, hx + 2, y + 6, INK)            # dark coat
+        p.rect(hx - 1, hy + 2, hx + 1, hy + 3, STONE3)        # face
+        if k == 3:                                            # top hat
+            p.rect(hx - 1, hy - 3, hx + 1, hy + 1, INK)
+            p.rect(hx - 2, hy + 1, hx + 2, hy + 1, INK)
+        elif k % 2:                                           # cap
+            p.rect(hx - 2, hy + 1, hx + 2, hy + 1, STONE1)
+            p.rect(hx - 1, hy, hx + 1, hy, STONE1)
+        else:                                                 # bowler
+            p.rect(hx - 1, hy - 1, hx + 1, hy + 1, INK)
+            p.rect(hx - 2, hy + 1, hx + 2, hy + 1, INK)
+    # --- deck rail (garden-seat backs), then the box
+    p.rect(x, y + 2, x + 63, y + 3, INK)
+    for rx in range(x, x + 64, 4):
+        p.rect(rx, y + 3, rx, y + 9, INK)
+    p.rect(x - 1, y + 9, x + 63, y + 10, INK)
+    p.rect(x, y + 11, x + 63, y + 14, TEXT_PAL[0])            # the light lettering band
+    p.rect(x + 4, y + 12, x + 27, y + 12, BODY1)              # (names suggested, not spelled:
+    p.rect(x + 36, y + 12, x + 59, y + 12, BODY1)             #  the 1913 wording is not sourced)
+    p.rect(x, y + 15, x + 63, y + 38, BODY1)
+    p.rect(x, y + 15, x + 63, y + 15, INK)
+    for wx in range(x + 1, x + 63, 8):                        # the saloon windows
+        p.rect(wx, y + 17, wx + 5, y + 29, INK)
+        p.rect(wx + 1, y + 18, wx + 4, y + 28, HORSE0)
+        p.rect(wx + 1, y + 18, wx + 2, y + 23, HORSE1)
+    p.rect(x, y + 31, x + 63, y + 38, BODY0)                  # lower panel
+    p.rect(x + 2, y + 32, x + 61, y + 36, BODY2)
+    p.rect(x + 3, y + 33, x + 60, y + 35, BODY0)
+    p.rect(x - 1, y + 38, x + 63, y + 40, INK)                # chassis
+    # --- rear platform and the iron spiral stair (left end)
+    p.rect(x - 10, y + 40, x, y + 42, INK)                    # platform floor
+    p.rect(x - 1, y + 15, x, y + 40, INK)                     # door post
+    for k in range(7):                                        # steps winding up
+        sx = x - 9 + int(4 * math.sin(k * 0.9))
+        sy = y + 37 - k * 4
+        p.rect(sx, sy, sx + 5, sy, INK)
+    p.line([(x - 10, y + 40), (x - 6, y + 22), (x - 1, y + 9)], INK)     # stringer
+    p.line([(x - 12, y + 36), (x - 12, y + 18), (x - 8, y + 6), (x - 2, y + 2)], INK)   # hand rail
+    p.ellipse(x - 9, y - 3, x - 1, y + 1, TEXT_PAL[0])        # destination plate
+    p.box(x - 9, y - 3, x - 1, y + 1, INK)
+    # --- wheels: huge at the back, small at the front
+    for cx, cy, rr in ((x + 14, y + 40, 12), (x + 54, y + 44, 8)):
+        p.ellipse(cx - rr, cy - rr, cx + rr, cy + rr, INK)
+        p.ellipse(cx - rr + 2, cy - rr + 2, cx + rr - 2, cy + rr - 2, BODY2)
+        for a in range(10):
+            p.line([(cx, cy), (cx + math.cos(a * 0.628) * (rr - 2), cy + math.sin(a * 0.628) * (rr - 2))], INK)
+        p.ellipse(cx - 2, cy - 2, cx + 2, cy + 2, INK)
+    # --- the driver's high seat at the front, the pole to the horses
+    p.rect(x + 62, y + 4, x + 70, y + 7, BODY0)               # seat
+    p.rect(x + 62, y + 8, x + 66, y + 30, BODY0)              # footboard post
+    p.rect(x + 63, y + 30, x + 72, y + 31, INK)
+    p.line([(x + 70, y + 2), (x + 74, y - 10)], INK)          # the whip in its socket
+    p.line([(x + 62, y + 40), (x + 92, y + 38)], INK, 2)      # pole
+    if deco:
+        # laurel wreaths at the front corners, mimosa and roses in them
+        for wx, wy, rw in ((x + 52, y - 10, 12), (x + 36, y - 6, 9)):
+            rr = random.Random(wx * 7)
+            for _ in range(rw * 3):                       # a bushy mass of laurel leaves
+                a, d = rr.uniform(0, 6.28), rr.uniform(0, rw)
+                fx, fy = wx + math.cos(a) * d, wy + rw + math.sin(a) * d * 1.2
+                p.ellipse(int(fx) - 2, int(fy) - 1, int(fx) + 2, int(fy) + 1, GREEN0 if rr.random() < 0.5 else GREEN1)
+            for _ in range(rw * 2):
+                a, d = rr.uniform(0, 6.28), rr.uniform(0, rw)
+                fx, fy = wx + math.cos(a) * d, wy + rw + math.sin(a) * d * 1.2
+                p.dot(int(fx), int(fy), MIMOSA1 if rr.random() < 0.65 else RED2)
+        # the placard: a horse's head in a laurel crown, MERCI underneath
+        bx0, by0 = x + 4, y - 18
+        p.rect(bx0, by0, bx0 + 21, by0 + 25, TEXT_PAL[0])
+        p.box(bx0, by0, bx0 + 21, by0 + 25, INK)
+        p.ellipse(bx0 + 3, by0 + 2, bx0 + 18, by0 + 16, GREEN1)       # laurel ring
+        p.ellipse(bx0 + 5, by0 + 4, bx0 + 16, by0 + 14, TEXT_PAL[0])
+        p.poly([(bx0 + 8, by0 + 5), (bx0 + 13, by0 + 6), (bx0 + 14, by0 + 13), (bx0 + 11, by0 + 13), (bx0 + 9, by0 + 9)], HORSE1)
+        p.dot(bx0 + 12, by0 + 7, INK)
+        sign_text(p, bx0 + 1, by0 + 18, "MERCI", INK)
+    flowers = (MIMOSA1, RED2) if deco else None
     if horses >= 4:                                  # the two extra horses in front
-        pair(p, x + 106, y + 20, 1, deco=flowers)
+        pair(p, x + 112, y + 17, 1, deco=flowers, dark=True)    # (drawn first: the wheelers' heads
+    if horses >= 2:                                  #  overlap the leaders' quarters)
+        pair(p, x + 72, y + 17, 1, deco=flowers)
 
 
 def crowd(p, x0, x1, y, seed, n=14):
-    """A row of heads and hats: bowlers, caps, big ladies' hats."""
+    """A row of people in dark winter coats, as in every 11-1-13 photo:
+    mostly bowlers, some caps and top hats, women in wide hats with a
+    plume. Stone palette only (ink, grey, pale faces)."""
     r = random.Random(seed)
-    for _ in range(n):
-        x = r.randrange(x0, x1)
+    xs = sorted(r.randrange(x0, x1) for _ in range(n))
+    for x in xs:
         k = r.random()
-        coat = (INK, STONE0, SLATE0, WOOD0)[r.randrange(4)]
-        p.rect(x - 3, y + 4, x + 3, y + 14, coat)
-        p.ellipse(x - 2, y, x + 2, y + 4, CREAM if r.random() < 0.5 else STONE3)
-        if k < 0.35:                                   # bowler
-            p.ellipse(x - 2, y - 2, x + 2, y + 1, INK)
-            p.rect(x - 4, y + 0, x + 4, y + 0, INK)
-        elif k < 0.6:                                  # cap
-            p.rect(x - 3, y - 1, x + 3, y + 0, STONE0)
-        else:                                          # a big hat with a plume
-            p.ellipse(x - 6, y - 2, x + 6, y + 1, (RED0, INK, VIOLET0)[r.randrange(3)])
-            p.line([(x + 2, y - 2), (x + 6, y - 6)], CREAM)
+        h = r.randrange(0, 3)
+        p.rect(x - 3, y + 4 - h, x + 3, y + 16, INK if r.random() < 0.7 else STONE0)   # coat
+        p.rect(x - 1, y + 5 - h, x + 1, y + 6 - h, STONE1)                             # collar
+        p.rect(x - 2, y + 1 - h, x + 2, y + 4 - h, STONE3)                             # face
+        if k < 0.45:                                   # bowler
+            p.rect(x - 2, y - 2 - h, x + 2, y + 0 - h, INK)
+            p.rect(x - 3, y + 0 - h, x + 3, y + 0 - h, INK)
+        elif k < 0.65:                                 # flat cap
+            p.rect(x - 2, y - 1 - h, x + 3, y + 0 - h, STONE1)
+        elif k < 0.75:                                 # top hat
+            p.rect(x - 2, y - 4 - h, x + 2, y + 0 - h, INK)
+            p.rect(x - 3, y + 0 - h, x + 3, y + 0 - h, INK)
+        else:                                          # a woman's wide hat with a plume
+            p.ellipse(x - 6, y - 2 - h, x + 6, y + 1 - h, INK)
+            p.line([(x + 1, y - 2 - h), (x + 5, y - 6 - h)], STONE3)
 
 
 def mask(walk_top, extra=None):
@@ -391,7 +541,7 @@ def rue():
         [INK, STONE1, STONE2, STONE3],     # 1 stone fronts
         [WET0, WET1, WET2, WET3],          # 2 wet setts
         LAMP_PAL,
-        [INK, GREEN0, GREEN1, GREEN2],     # 4 Morris column, shutters
+        [INK, GREEN0, GREEN1, CREAM],      # 4 Morris column and its posters
         TEXT_PAL,
         [INK, SLATE0, SLATE1, SLATE2],     # 6 roofs, glass
         [INK, WOOD1, MIMOSA0, CREAM],      # 7 bakery front, posters
@@ -408,8 +558,7 @@ def rue():
     p.dot(22, 89, MIMOSA1)
     p.dot(26, 89, MIMOSA1)
     # the bakery (right house): cream sign band, loaves in the window
-    p.rect(88, 80, 150, 84, CREAM)
-    p.rect(94, 81, 144, 83, WOOD1)
+    sign_board(p, 80, 76, "BOULANGERIE")
     for bx in range(92, 146, 9):
         p.ellipse(bx, 90, bx + 6, 93, MIMOSA0)
     rain(p, 0, 0, 159, 100, SKY3, seed=2, n=26)
@@ -497,7 +646,7 @@ def _eglise(deco):
         [INK, BODY0, BODY1, BODY2],        # 4 omnibus body
         TEXT_PAL,
         [INK, HORSE0, HORSE1, HORSE2],     # 6 grey horses, glass
-        [INK, MIMOSA1, RED2, VIOLET1] if deco else [INK, CREAM, WOOD1, GLASS1],   # 7 flowers / trim
+        [INK, GREEN1, MIMOSA1, RED2] if deco else [INK, CREAM, WOOD1, GLASS1],   # 7 flowers / trim
     ]
     p = Painter(SKY1)
     sky(p, 20, seed=6)
@@ -519,9 +668,9 @@ def _eglise(deco):
         p.rect(0, y, 159, y + 1, STONE3)
         p.rect(0, y + 2, 159, y + 2, STONE1)
     setts(p, 0, 89, 159, 143)
-    crowd(p, 118, 159, 80, seed=11, n=5)
+    crowd(p, 128, 159, 80, seed=11, n=5)
     omnibus(p, 16, 66, deco=deco, horses=2)
-    gaslamp(p, 8, 92, 132)
+    gaslamp(p, 150, 92, 132)
     puddle(p, 120, 132, 20)
     return pals, p.img, MASKS["eglise"]
 
@@ -649,22 +798,24 @@ def _faubourg(horses):
         [INK, BODY0, BODY1, BODY2],
         TEXT_PAL,
         [INK, HORSE0, HORSE1, HORSE2],
-        [INK, MIMOSA1, RED2, VIOLET1],
+        [INK, GREEN1, MIMOSA1, RED2],
     ]
     p = Painter(SKY1)
     sky(p, 24, seed=14)
-    facade(p, 0, 52, 20, 92, 21, wall=STONE2, shop=WOOD1)
-    facade(p, 56, 112, 16, 92, 22, wall=STONE3, shop=RED0)
-    facade(p, 116, 159, 22, 92, 23, wall=STONE2, shop=GREEN0)
+    # Older houses as on the 11-1-13 rue Saint-Martin photo (Meurisse 33455):
+    # plain plastered fronts, tall windows with folded shutters, painted
+    # fascia boards over the shops. Windows on an 8 px grid so tiles repeat.
+    old_houses(p, 0, 159, 8, 92, seed=21)
+    sign_board(p, 112, 56, "RESTAURANT")
     # the carriage gate to the courtyard (left house)
-    p.rect(2, 70, 24, 92, INK)
-    p.poly([(2, 70), (13, 64), (24, 70)], INK)
-    p.rect(4, 72, 22, 92, WOOD0)
-    p.rect(13, 72, 13, 92, INK)
+    p.rect(2, 64, 25, 92, INK)                          # porte cochere
+    p.rect(4, 66, 23, 92, STONE1)
+    for gx in range(4, 24, 4):
+        p.rect(gx, 66, gx, 92, INK)
+    p.rect(4, 76, 23, 76, INK)
     setts(p, 0, 93, 159, 143)
     p.rect(0, 92, 159, 94, STONE3)
-    crowd(p, 40, 159, 84, seed=15, n=12)
-    omnibus(p, 44 if horses == 2 else 14, 74, deco=True, horses=horses)
+    omnibus(p, 48 if horses == 2 else 0, 74, deco=True, horses=horses)
     puddle(p, 6, 130, 22)
     return pals, p.img, MASKS["faubourg" + ("2" if horses == 4 else "")]
 
@@ -744,15 +895,17 @@ def allemagne():
         p.rect(wx + 2, 84, wx + 20, 94, WARM3)
         p.rect(wx, 88, wx + 22, 88, RED0)
     p.rect(32, 80, 42, 96, INK)
-    p.rect(2, 78, 74, 80, CREAM)
+    sign_board(p, 2, 72, "CAFE")
+    sign_board(p, 44, 72, "VINS")
     # bakery: loaves
-    p.rect(86, 80, 152, 82, CREAM)
+    sign_board(p, 96, 72, "BOULANGERIE")
     for bx in range(90, 148, 8):
         p.ellipse(bx, 88, bx + 6, 92, MIMOSA0)
         p.ellipse(bx + 1, 88, bx + 5, 90, CREAM)
     p.rect(116, 84, 124, 96, INK)
     setts(p, 0, 97, 159, 143)
     p.rect(0, 96, 159, 98, STONE3)
+    crowd(p, 56, 112, 82, seed=19, n=7)
     gaslamp(p, 78, 60, 112)
     puddle(p, 30, 124, 20)
     return pals, p.img, MASKS["allemagne"]
@@ -803,35 +956,40 @@ def bistro():
 
 @scene("depot")
 def depot():
-    """The depot at La Villette end, at dusk (generic: its name and look
-    are not sourced). The omnibus is unharnessed, the horses wait, a long
-    table for the lunch."""
+    """The depot at La Villette end, late afternoon (generic: its name and
+    look are not sourced). The omnibus is unharnessed, the horses wait, a
+    long table for the lunch."""
     pals = [
-        [DUSK0, DUSK1, DUSK2, DUSK3],      # 0 evening sky
+        [STONE0, GLASS1, SKY1, SKY3],      # 0 glazed roof, grey daylight
         [INK, STONE1, STONE2, STONE3],
         [WET0, WET1, WET2, WET3],
         LAMP_PAL,
         [INK, BODY0, BODY1, BODY2],
         TEXT_PAL,
         [INK, HORSE0, HORSE1, HORSE2],
-        [INK, MIMOSA1, RED2, CREAM],
+        [INK, GREEN1, MIMOSA1, RED2],
     ]
-    p = Painter(DUSK2)
-    p.dither(0, 0, 159, 20, DUSK0, DUSK1)
-    p.dither(0, 21, 159, 46, DUSK1, DUSK2)
-    p.rect(0, 30, 159, 46, DUSK3)
-    # the shed: brick piers, a big glazed roof
-    p.rect(0, 10, 159, 80, STONE1)
-    p.poly([(0, 10), (80, -2), (159, 10)], STONE0)
-    for k in range(0, 160, 32):
-        p.rect(k, 10, k + 5, 80, STONE2)
-        p.ellipse(k + 6, 22, k + 31, 54, DUSK2)
-        p.rect(k + 6, 38, k + 31, 80, INK)
-        p.ellipse(k + 9, 25, k + 28, 50, DUSK3)
-        p.line([(k + 18, 25), (k + 18, 80)], STONE0)
+    p = Painter(SKY1)
+    # An iron-and-glass depot shed (generic: the La Villette depot's look is
+    # not sourced; Paris omnibus depots of the period were iron-framed halls
+    # with glazed roofs - see docs/episode2-1913/ART_SOURCES.md).
+    p.rect(0, 0, 159, 80, INK)                                   # dark hall
+    for y in range(0, 40, 8):                                    # glazed roof, grey light through it
+        p.rect(0, y, 159, y + 6, SKY3 if y < 16 else SKY1)
+        p.rect(0, y + 7, 159, y + 7, STONE0)
+    for x in range(0, 160, 8):
+        p.rect(x, 0, x, 39, STONE0)                               # glazing bars
+    p.rect(0, 40, 159, 43, STONE1)                               # iron girder
+    for x in range(0, 160, 8):
+        p.line([(x, 40), (x + 4, 43)], INK)                      # lattice
+        p.line([(x + 4, 43), (x + 8, 40)], INK)
+    for x in range(8, 160, 32):                                  # cast-iron columns
+        p.rect(x, 44, x + 2, 80, STONE1)
+        p.rect(x - 1, 44, x + 3, 46, STONE2)
+        p.rect(x - 1, 78, x + 3, 80, STONE2)
     setts(p, 0, 81, 159, 143)
     p.rect(0, 80, 159, 81, STONE3)
-    omnibus(p, 14, 50, deco=True, horses=0)
+    omnibus(p, 16, 50, deco=True, horses=0)
     horse(p, 92, 70, 1, deco=(MIMOSA1, RED2, CREAM))     # the horses, unharnessed
     horse(p, 116, 78, -1, deco=(MIMOSA1, RED2, CREAM))
     p.rect(10, 118, 90, 122, CREAM)                      # the lunch table

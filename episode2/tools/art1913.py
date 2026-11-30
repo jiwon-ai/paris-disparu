@@ -12,10 +12,10 @@ SKIN = (28, 21, 16)
 SPR_PALETTES = [
     [(0, 0, 0), INK, (6, 8, 15), SKIN],        # 0 the poet: navy coat
     [(0, 0, 0), INK, (14, 14, 16), SKIN],      # 1 grey suits and coats
-    [(0, 0, 0), INK, (21, 5, 7), SKIN],        # 2 red (hats, shawls)
+    [(0, 0, 0), INK, (15, 4, 6), SKIN],        # 2 dark red (shawls, hats): muted like the photos
     [(0, 0, 0), INK, (28, 28, 27), SKIN],      # 3 white aprons
     [(0, 0, 0), INK, (17, 11, 6), SKIN],       # 4 brown coats
-    [(0, 0, 0), INK, (7, 11, 22), SKIN],       # 5 blue smocks, uniforms
+    [(0, 0, 0), INK, (5, 8, 16), SKIN],        # 5 dark blue smocks, uniforms
     [(0, 0, 0), INK, (18, 18, 19), (27, 27, 27)],   # 6 grey horses, the cat
     [(0, 0, 0), INK, (31, 26, 6), (25, 14, 5)],     # 7 mimosa, croissants, notes
 ]
@@ -99,32 +99,32 @@ def bob(rows):
 
 
 # --------------------------------------------------- two-frame (VRAM bank 0)
-DRIVER = [   # Louis Hesse, the driver: tall hat, big moustache, caped coat, whip
-    "......####....#.",
-    "......####....#.",
-    ".....######..#..",
-    "....########.#..",
+DRIVER = [   # Louis Hesse, the driver: low light hat, moustache, a dark shoulder
+    ".............#..",   # cape (pelerine) over the coat, the whip (11-1-13 photos)
+    "......####..#...",
+    ".....#oooo#.#...",
+    "...#oooooooo##..",
     "....#ssssss#.#..",
     "....s#ss#ss..#..",
     "....##ssss##.#..",
     ".....#s##s#..#..",
-    "...##oooooo###..",
-    "..#oooooooooos..",
-    "..#ooooooooo#...",
-    "..#oooooooooo#..",
-    "...#oooooooo#...",
-    "....#oooooo#....",
+    "..##########.#..",
+    ".#####o#####s#..",
+    "##############..",
+    ".#oooooooooo#...",
+    "..#oooooooo#....",
+    "...#oooooo#.....",
     ".....##..##.....",
     "....###..###....",
 ]
-DRIVER_1 = [r[:12] + "...." for r in DRIVER[:8]] + DRIVER[8:]
-DRIVER_1[0] = "......####......"
-DRIVER_1[1] = "......####...##."
-DRIVER_1[2] = ".....######.#..."
-DRIVER_1[3] = "....########.#.."
-DRIVER_1[4] = "....#ssssss#..#."
-DRIVER_1[5] = "....s#ss#ss...#."
-DRIVER_1[6] = "....##ssss##..#."
+DRIVER_1 = list(DRIVER)
+DRIVER_1[0] = "................"
+DRIVER_1[1] = "......####....##"
+DRIVER_1[2] = ".....#oooo#.##.."
+DRIVER_1[3] = "...#oooooooo#..."
+DRIVER_1[4] = "....#ssssss##..."
+DRIVER_1[5] = "....s#ss#ss.#..."
+DRIVER_1[6] = "....##ssss##.#.."
 DRIVER_1[7] = ".....#s##s#..#.."
 
 SINGER = [   # a singing passenger: bowler, mouth open, an arm up

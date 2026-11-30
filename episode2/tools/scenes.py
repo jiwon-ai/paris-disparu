@@ -97,8 +97,10 @@ def _quantise(px, tx, ty, pal):
     return err, rows
 
 
-def convert(img, palettes, limit=128):
-    """Picture -> (tiles, tile map, palette map). Tiles are 8 strings of digits."""
+def convert(img, palettes, limit=128, flips=False):
+    """Picture -> (tiles, tile map, palette map). Tiles are 8 strings of digits.
+    With flips, a tile that is a mirror of one already kept reuses it: the
+    attribute gets the CGB flip bits (0x20 horizontal, 0x40 vertical)."""
     px = img.load()
     pals = [[rgb8(c) for c in p] for p in palettes]
     keys, tmap, amap = [], [], []
@@ -115,24 +117,41 @@ def convert(img, palettes, limit=128):
             amap.append(best[1])
     uniq = []
     index = {}
-    for k in keys:
+    tmap = []
+    for i, k in enumerate(keys):
+        if flips and k not in index:
+            for bits, v in ((0x20, tuple(r[::-1] for r in k)), (0x40, k[::-1]),
+                            (0x60, tuple(r[::-1] for r in k[::-1]))):
+                if v in index:
+                    amap[i] |= bits
+                    k = v
+                    break
         if k not in index:
             index[k] = len(uniq)
             uniq.append(k)
-    tmap = [index[k] for k in keys]
+        tmap.append(index[k])
     # Too many tiles: fold the tile whose loss shows least (times used x
     # pixels differing from its nearest neighbour) into that neighbour.
     alive = list(range(len(uniq)))
     remap = list(range(len(uniq)))
     if len(alive) > limit:
+        # Distance = colour error of drawing tile b where tile a stands, in
+        # a's palette (its first use), so a face on a dark coat costs more
+        # than two close greys.
         flat = [[int(c) for r in t for c in r] for t in uniq]
-        def dist(a, b):
-            return sum(x != y for x, y in zip(flat[a], flat[b]))
+        upal = [None] * len(uniq)
+        for t, a in zip(tmap, amap):
+            if upal[t] is None:
+                upal[t] = palettes[a & 7]
         n = len(uniq)
+        cd = [[[sum((p[i][c] - p[j][c]) ** 2 for c in range(3)) for j in range(4)]
+               for i in range(4)] for p in upal]
         D = [[0] * n for _ in range(n)]
         for a in range(n):
-            for b in range(a + 1, n):
-                D[a][b] = D[b][a] = dist(a, b)
+            fa, ca = flat[a], cd[a]
+            for b in range(n):
+                if a != b:
+                    D[a][b] = sum(ca[x][y] for x, y in zip(fa, flat[b]))
         use = [0] * n
         for t in tmap:
             use[t] += 1
@@ -162,7 +181,9 @@ def preview(tiles, tmap, amap, palettes, path, scale=3):
         tx, ty = i % 20, i // 20
         for y in range(8):
             for x in range(8):
-                px[tx * 8 + x, ty * 8 + y] = rgb8(palettes[a][int(tiles[t][y][x])])
+                sx = 7 - x if a & 0x20 else x
+                sy = 7 - y if a & 0x40 else y
+                px[tx * 8 + x, ty * 8 + y] = rgb8(palettes[a & 7][int(tiles[t][sy][sx])])
     img.resize((W * scale, H * scale), Image.NEAREST).save(path)
 
 
@@ -181,7 +202,7 @@ def build(name):
     palettes, img, mask = SCENES[name]()
     assert len(palettes) == 8 and palettes[5] == TEXT_PAL and palettes[3] == LAMP_PAL, name
     assert len(mask) == 18 and all(len(r) == 20 for r in mask), name
-    tiles, tmap, amap, n = convert(img, palettes)
+    tiles, tmap, amap, n = convert(img, palettes, flips=True)
     solid = [1 if ch in "#P" else 0 for r in mask for ch in r]
     prio = [1 if ch in "pP" else 0 for r in mask for ch in r]
     return tiles, tmap, amap, solid, prio, palettes, n
